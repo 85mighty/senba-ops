@@ -310,6 +310,8 @@ export class Editor {
   // ---------------- 띠(체어레일)·걸레받이: 벽/기둥별. 기본(검정·평면)과 다른 면만 GLB 띠를 숨기고 직접 그린다
   // 주방·화장실 안쪽 벽은 실제로 띠가 없다(타일·회색 벽) — 그 벽만의 띠 설정을 하지 않았으면 전체 설정(띠·하부 벽)을 적용하지 않는다
   plainService(id) { return !!serviceOf(this.meta, id) && !this.s.hasOwnTrim(id); }
+  // 화장실·주방 바닥 구역 안(가장자리 15 cm 포함)에 선 기둥 — 홀 마감(허리 판넬·천장 몰딩)을 입히지 않는다. 기둥에 직접 띠 설정을 하면 예외
+  serviceColumn(col) { if (this.s.hasOwnTrim(col.id)) return false; const fp = this.s.footprint(col); const cx = (fp.x[0] + fp.x[1]) / 2, cz = (fp.z[0] + fp.z[1]) / 2; return (this.meta.service_floors || []).some((r) => cx > r.x[0] - 0.15 && cx < r.x[1] + 0.15 && cz > r.z[0] - 0.15 && cz < r.z[1] + 0.15); }
   isDefaultTrim(t) { return t.rail.color === '#1c1c1c' && t.rail.style === 'flat' && t.base.color === '#1c1c1c' && t.base.style === 'flat' && !['air_panel', 'wainscot'].includes(t.lower?.style); }
   // 방법 ③ — エアサーモパネルlite(두께 7 mm, 폭 313 mm)를 바닥부터 검은 띠 위끝까지 세워 붙임.
   // 띠·걸레받이는 판 뒤 받침(벽에서 BAND_PROJ 만큼 뜸)이 되어 가려지고, 위끝은 전용 見切り材(깊이 25 × 높이 12 mm)로 덮는다.
@@ -409,7 +411,7 @@ export class Editor {
       }
     };
     for (const w of this.walls()) addBands([w], w.id, this.holesOf(w).length > 0 || !!w.virtual);   // 막기 벽은 스캔 띠가 없어 직접 그림
-    for (const col of this.columns()) { const c = this.s.getColumn(col.id), fullMirror = (c.mirror ?? (col.id === this.meta.central_wide_column)) && c.mirrorFit !== 'upper' && this.i.layers.mirror_4_sides.visible;
+    for (const col of this.columns()) { if (this.serviceColumn(col)) continue; const c = this.s.getColumn(col.id), fullMirror = (c.mirror ?? (col.id === this.meta.central_wide_column)) && c.mirrorFit !== 'upper' && this.i.layers.mirror_4_sides.visible;
       if (fullMirror && ['air_panel', 'wainscot'].includes(this.s.trimOf(col.id).lower.style)) continue;   // 바닥까지 거울인 기둥은 판 대신 거울
       addBands(this.i.columnFaces(col).map((f) => ({ ...f, two_sided: false })), col.id, false, true); }
     this.crown();
@@ -424,7 +426,7 @@ export class Editor {
       for (const [a, b, c, d] of subtractRects([f.from - ext, f.to + ext, C - 0.13, C], ext ? [] : this.holesOf(f))) if (rec.pieces.push([+a.toFixed(3), +b.toFixed(3)])) for (const [y0, y1, dep] of steps) { const y0c = Math.max(y0, c), y1c = Math.min(y1, d); if (y1c - y0c < 0.004) continue;
         const m = new THREE.Mesh(new THREE.BoxGeometry(b - a, y1c - y0c, dep), this._crownM); this.placeOnWall(m, ww, (a + b) / 2, (y0c + y1c) / 2, dep / 2); m.userData.surface = sid; m.userData.crown = true; this.bands.add(m); } };
     for (const w of this.walls()) { if (this.wallTop(w) < C - 0.05 || this.plainService(w.id)) continue; for (const sd of (w.two_sided ? [w.inward, -w.inward] : [w.inward])) run(w, w.id, sd, 0); }
-    for (const col of this.columns()) for (const f of this.i.columnFaces(col)) run({ ...f, two_sided: false }, col.id, f.inward, 0.07);
+    for (const col of this.columns()) { if (this.serviceColumn(col)) continue; for (const f of this.i.columnFaces(col)) run({ ...f, two_sided: false }, col.id, f.inward, 0.07); }
   }
   // 하부 벽(띠 사이) 마감 오버레이 — 벽/기둥별
   addLower(face, sid, sides) {
