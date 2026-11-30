@@ -65,17 +65,18 @@ export function buildProp(p) {
       break;
     }
     case 'board': case 'couple_set': {
-      // 센바 작업 보드: 약 90×130 cm 합판 보드(크라프트색)에 물감 묻은 짙은 틀, 낮은 받침에 기대어 벽에 비스듬히 세움
-      const mkBoard = (x) => { const b = new THREE.Group(); const fr = box(0.9, 1.3, 0.035, std(0x3a4654, { roughness: 0.9 })); const face = box(0.74, 1.14, 0.01, std(0xc9a06a, { roughness: 0.95 }), 0, 0, 0.02);
-        b.add(fr, face); b.add(box(0.74, 0.02, 0.012, std(0x5a6a7a), 0, 0.2, 0.025)); b.add(box(0.74, 0.02, 0.012, std(0x5a6a7a), 0, -0.25, 0.025));
+      // 센바 작업 보드(이젤): 실물 가로 60 cm(11/30 실측) × 높이 약 130 cm 합판 보드(크라프트색)에 물감 묻은 짙은 틀, 낮은 받침에 기대어 벽에 비스듬히 세움
+      const BW = 0.6, SETW = 1.71, bx = SETW / 2 - BW / 2;   // 2인 세트: 이젤 한 쌍 + 가운데 테이블(카트)의 바깥~바깥 가로 1.71 m(11/30 실측) → 이젤 중심 ±0.555, 사이 0.51 에 카트(폭 0.45)
+      const mkBoard = (x) => { const b = new THREE.Group(); const fr = box(BW, 1.3, 0.035, std(0x3a4654, { roughness: 0.9 })); const face = box(BW - 0.12, 1.14, 0.01, std(0xc9a06a, { roughness: 0.95 }), 0, 0, 0.02);
+        b.add(fr, face); b.add(box(BW - 0.12, 0.02, 0.012, std(0x5a6a7a), 0, 0.2, 0.025)); b.add(box(BW - 0.12, 0.02, 0.012, std(0x5a6a7a), 0, -0.25, 0.025));
         b.position.set(x, 0.72, 0); b.rotation.x = -0.14;                                    // 뒤로 8° 기댐
-        const stand = box(0.6, 0.05, 0.5, std(c || 0x5a3e28), x, 0.025, 0.2); g.add(stand); g.add(box(0.06, 0.5, 0.05, std(c || 0x5a3e28), x - 0.25, 0.25, 0.15)); g.add(box(0.06, 0.5, 0.05, std(c || 0x5a3e28), x + 0.25, 0.25, 0.15));
+        const stand = box(BW - 0.1, 0.05, 0.5, std(c || 0x5a3e28), x, 0.025, 0.2); g.add(stand); g.add(box(0.06, 0.5, 0.05, std(c || 0x5a3e28), x - (BW / 2 - 0.1), 0.25, 0.15)); g.add(box(0.06, 0.5, 0.05, std(c || 0x5a3e28), x + (BW / 2 - 0.1), 0.25, 0.15));
         return b; };
       if (p.type === 'board') g.add(mkBoard(0));
       else {
-        g.add(mkBoard(-0.75)); g.add(mkBoard(0.75));
-        for (const [x, z, r] of [[-0.75, 0.75, 0.15], [0.75, 0.75, -0.15]]) { const ch = buildProp({ id: p.id, type: 'chair', x, z, rot: Math.PI + r, scale: 1, color: null }); ch.name = 'sub'; g.add(ch); }
-        const cart = buildProp({ id: p.id, type: 'cart', x: 0, z: 0.55, rot: 0, scale: 1, color: null }); cart.name = 'sub'; g.add(cart);
+        g.add(mkBoard(-bx)); g.add(mkBoard(bx));
+        for (const [x, z, r] of [[-bx, 0.8, 0.1], [bx, 0.8, -0.1]]) { const ch = buildProp({ id: p.id, type: 'chair', x, z, rot: Math.PI + r, scale: 1, color: null }); ch.name = 'sub'; g.add(ch); }
+        const cart = buildProp({ id: p.id, type: 'cart', x: 0, z: 0.22, rot: 0, scale: 1, color: null }); cart.name = 'sub'; g.add(cart);   // 테이블(카트)은 두 이젤 사이
         g.add(zoneOutline(COUPLE_ZONE.w, COUPLE_ZONE.d, COUPLE_ZONE.back, '2인 세트 공간 2.657 × 1.935 m'));
         if (p.spot) {   // 체험 스폿 번호(11/11): 바닥 표지판 + 앞 오른쪽 모서리에 작은 번호 스탠드
           const num = '①②③④⑤⑥⑦⑧⑨'[p.spot - 1] || String(p.spot); const zf = COUPLE_ZONE.back + COUPLE_ZONE.d;
