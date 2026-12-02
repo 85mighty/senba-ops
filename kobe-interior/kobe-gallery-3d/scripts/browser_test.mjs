@@ -249,6 +249,8 @@ try {
     if (sc.n !== 7 || sc.cable !== 0 || sc.win !== 1 || sc.w2 !== 2 || sc.e !== 2) throw new Error('F안 벽 조명 배치 이상 ' + JSON.stringify(sc)); }
   { const cr = await pf.evaluate(() => { let n = 0; window.__editor.bands.traverse((o) => { if (o.userData.crown) n++; }); return { on: !!window.__store.design.global.crown, ceil: window.__store.design.surfaces.ceiling?.paint, n }; });
     if (!cr.on || cr.ceil !== '#ffffff' || cr.n < 40) throw new Error('F안 천장 몰딩/흰 천장 이상 ' + JSON.stringify(cr)); }
+  { const sg = await pf.evaluate(() => { const ps = window.__store.design.props; let letters = 0, glow = 0; window.__editor.props.traverse((o) => { if (o.userData.signLetter) letters++; if (o.userData.signGlow) glow++; }); const p = ps.find((q) => q.type === 'halo_sign'); return { n: ps.filter((q) => q.type === 'halo_sign').length, old: ps.filter((q) => q.type === 'brand_sign').length, letters, glow, x: p?.x, z: p?.z }; });
+    if (sg.n !== 1 || sg.old !== 0 || sg.letters !== 8 || sg.glow !== 1 || Math.abs(sg.z + 0.088) > 0.01) throw new Error('F안 간접 조명 간판 이상 ' + JSON.stringify(sg)); }
   if (r.active !== 'F' || r.lower?.style !== 'wainscot' || r.sage !== '#6b8272' || r.damask !== 'tex:wall_damask_red' || !r.hasE || r.ws < 200) throw new Error('F안 이상 ' + JSON.stringify(r));
   await pf.close(); console.log('F안 OK', JSON.stringify(r));
 }
