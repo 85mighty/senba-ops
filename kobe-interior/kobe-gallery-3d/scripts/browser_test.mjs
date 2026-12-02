@@ -259,14 +259,16 @@ try {
       const V = window.__viewer; V.camera.position.set(-0.6, 1.5, 0.3); V.controls.target.set(-1.71, 1.2, 0.34); V.controls.update(); V.camera.updateMatrixWorld(); const q = new window.__THREE.Vector3(-1.655, 1.0, 0.75).project(V.camera); const rc = V.renderer.domElement.getBoundingClientRect();
       const g = e.dragTargetAt({ clientX: rc.left + (q.x + 1) / 2 * rc.width, clientY: rc.top + (1 - q.y) / 2 * rc.height }); return { hasArch: !!arch, threw, drag: g?.userData?.pick || null, errs: window.__viewerErrors.length - errs0 }; });
     if (!r.hasArch || r.threw || r.errs || r.drag?.id === 'hall_arch') throw new Error('아치를 눌렀을 때 오류/끌기 ' + JSON.stringify(r)); }
-  { // 간판: F안은 아크릴 판 방식 + 배선 표시로 시작하고, 버튼으로 판 없이·배선 숨김으로 바꿀 수 있다
-    const r = await pf.evaluate(async () => { const e = window.__editor, s = window.__store; const cnt = () => { const c = { panel: 0, bolt: 0, wire: 0, label: 0 }; e.props.traverse((o) => { if (o.userData.signPanel) c.panel++; if (o.userData.signBolt) c.bolt++; if (o.userData.signWire) c.wire++; if (o.userData.signLabel) c.label++; }); return c; };
+  { // 간판: F안은 타공 박스 방식 + 배선 표시로 시작하고, '방식' 버튼으로 글자 개별 → 아크릴 판 → 타공 박스 순으로 돈다. 배선 표시는 끄고 켤 수 있다
+    const r = await pf.evaluate(async () => { const e = window.__editor, s = window.__store; const cnt = () => { const c = { panel: 0, bolt: 0, wire: 0, label: 0, box: 0, letters: 0, glow: 0 }; e.props.traverse((o) => { if (o.userData.signPanel) c.panel++; if (o.userData.signBolt) c.bolt++; if (o.userData.signWire) c.wire++; if (o.userData.signLabel) c.label++; if (o.userData.signBox) c.box++; if (o.userData.signLetter) c.letters++; if (o.userData.signGlow) c.glow++; }); return c; };
+      const mt = () => s.design.props.find((q) => q.type === 'halo_sign').mount; const wait = () => new Promise((q) => setTimeout(q, 200));
       const p = s.design.props.find((q) => q.type === 'halo_sign'); const start = { mount: p.mount, wire: p.wire, ...cnt() }; e.select({ kind: 'prop', id: p.id });
-      document.querySelector('#fabPanel').click(); await new Promise((q) => setTimeout(q, 200)); const wall = { mount: s.design.props.find((q) => q.type === 'halo_sign').mount, ...cnt() };
-      document.querySelector('#fabWire').click(); await new Promise((q) => setTimeout(q, 200)); const off = cnt();
-      document.querySelector('#fabPanel').click(); document.querySelector('#fabWire').click(); await new Promise((q) => setTimeout(q, 200)); e.select(null); return { start, wall, off, end: cnt() }; });
-    if (r.start.mount !== 'panel' || !r.start.wire || r.start.panel !== 1 || r.start.bolt !== 6 || r.start.wire < 6 || r.start.label !== 3) throw new Error('간판 아크릴 판/배선 표시 이상 ' + JSON.stringify(r));
-    if (r.wall.mount !== 'wall' || r.wall.panel !== 0 || r.wall.wire < 6 || r.off.wire !== 0 || r.off.label !== 0 || r.end.panel !== 1 || r.end.label !== 3) throw new Error('간판 판·배선 전환 이상 ' + JSON.stringify(r)); }
+      document.querySelector('#fabPanel').click(); await wait(); const wall = { mount: mt(), ...cnt() };
+      document.querySelector('#fabWire').click(); await wait(); const off = cnt();
+      document.querySelector('#fabPanel').click(); await wait(); const pan = { mount: mt(), ...cnt() };
+      document.querySelector('#fabPanel').click(); document.querySelector('#fabWire').click(); await wait(); e.select(null); return { start, wall, off, pan, end: { mount: mt(), ...cnt() } }; });
+    if (r.start.mount !== 'box' || !r.start.wire || r.start.box !== 1 || r.start.panel !== 0 || r.start.letters !== 8 || r.start.glow !== 1 || r.start.label !== 3) throw new Error('간판 타공 박스/배선 표시 이상 ' + JSON.stringify(r));
+    if (r.wall.mount !== 'wall' || r.wall.box !== 0 || r.wall.wire < 6 || r.off.wire !== 0 || r.off.label !== 0 || r.pan.mount !== 'panel' || r.pan.panel !== 1 || r.pan.bolt !== 6 || r.end.mount !== 'box' || r.end.box !== 1 || r.end.label !== 3) throw new Error('간판 방식·배선 전환 이상 ' + JSON.stringify(r)); }
 
   { // 벽 소품(간판): 버튼으로 옮겨도 벽면(z)에서 떨어지지 않고, 크기·조명·원위치가 동작한다. 벽에서 떨어진 간판은 패치 함수가 벽에 다시 붙인다
     const r = await pf.evaluate(async () => { const e = window.__editor, s = window.__store; const p = s.design.props.find((q) => q.type === 'halo_sign'); const z0 = p.z, x0 = p.x, y0 = p.y; e.select({ kind: 'prop', id: p.id });

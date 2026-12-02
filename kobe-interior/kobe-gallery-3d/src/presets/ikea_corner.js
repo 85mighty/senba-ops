@@ -335,4 +335,9 @@ export function applyHaloSignPanel(base) {
 export function applyNoRecMirror(base) {
   const d = JSON.parse(JSON.stringify(base || {})); d.props = (d.props || []).filter((p) => p.id !== 'rec_mirror'); d.editedAt = Date.now(); return d;
 }
+// 12/2: 간판 업체(한국)가 이 크기의 한자는 채널 글자로 못 만든다고 해서 — 타공 박스 방식(검은 박스에 글자를 뚫어 안에서 비춤)으로
+export function applyHaloSignBox(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'halo_sign') p.mount = 'box';
+  d.editedAt = Date.now(); return d;
+}
 
