@@ -52,6 +52,11 @@ button.danger { border-color:#7a2e2e; color:#ff9d9d; }
 #propFab .fabhint { flex-basis:100%; text-align:center; font-size:13px; color:var(--mute); }
 #propFab .fabhint b { color:var(--fg); margin-right:6px; }
 #propFab button { padding:10px 14px; font-size:15px; min-width:48px; }
+#propFab .fabwall { flex-basis:100%; min-width:min(330px, calc(100vw - 44px)); display:flex; flex-wrap:wrap; justify-content:center; gap:6px; align-items:center; }
+#propFab .fabwall button { padding:9px 0; min-width:46px; }
+#propFab .fabwall button.ghost { padding:9px 12px; }
+#propFab .fabwall[hidden], #propFab button[hidden] { display:none; }
+#propFab #fabInfo { flex-basis:100%; text-align:center; font-size:12px; color:var(--mute); }
 .slotbar { display:flex; gap:4px; align-items:center; margin-left:2px; }
 .slotbar button { padding:6px 9px; font-size:13px; }
 .slotbar button.on { background:#3b4a42; border-color:var(--acc); color:var(--acc); font-weight:600; }

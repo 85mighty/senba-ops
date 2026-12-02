@@ -320,4 +320,10 @@ export function applyHaloSign(base) {
   const d = JSON.parse(JSON.stringify(base || {})); d.props = (d.props || []).filter((p) => !['brand_sign', 'halo_sign'].includes(p.type)); d.props.push({ ...HALO_SIGN });
   d.editedAt = Date.now(); return d;
 }
+// 12/2: 끌다가 벽에서 떨어진 간판(바닥을 따라 움직이던 때)을 벽면으로 되돌린다 — 벽면에 붙어 있으면 그대로 둔다(높이·좌우·크기·조명은 유지)
+export function applyHaloSignSnap(base) {
+  const d = JSON.parse(JSON.stringify(base || {}));
+  for (const p of d.props || []) if (p.type === 'halo_sign' && (Math.abs(p.z - HALO_SIGN.z) > 0.005 || Math.abs(p.rot || 0) > 0.01)) { p.x = HALO_SIGN.x; p.z = HALO_SIGN.z; p.rot = 0; if (p.y == null) p.y = HALO_SIGN.y; }
+  d.editedAt = Date.now(); return d;
+}
 
