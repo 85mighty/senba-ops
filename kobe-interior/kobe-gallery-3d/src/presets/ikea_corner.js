@@ -331,4 +331,8 @@ export function applyHaloSignPanel(base) {
   const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'halo_sign') { p.mount = 'panel'; p.wire = true; }
   d.editedAt = Date.now(); return d;
 }
+// 12/2: F안 — 레지 위 금테 둥근 거울(rec_mirror)을 뗀다(간판만 남김). E안에는 그대로
+export function applyNoRecMirror(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); d.props = (d.props || []).filter((p) => p.id !== 'rec_mirror'); d.editedAt = Date.now(); return d;
+}
 

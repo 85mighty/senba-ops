@@ -252,6 +252,7 @@ try {
     if (!cr.on || cr.ceil !== '#ffffff' || cr.n < 40) throw new Error('F안 천장 몰딩/흰 천장 이상 ' + JSON.stringify(cr)); }
   { const sg = await pf.evaluate(() => { const ps = window.__store.design.props; let letters = 0, glow = 0; window.__editor.props.traverse((o) => { if (o.userData.signLetter) letters++; if (o.userData.signGlow) glow++; }); const p = ps.find((q) => q.type === 'halo_sign'); return { n: ps.filter((q) => q.type === 'halo_sign').length, old: ps.filter((q) => q.type === 'brand_sign').length, letters, glow, x: p?.x, z: p?.z }; });
     if (sg.n !== 1 || sg.old !== 0 || sg.letters !== 8 || sg.glow !== 1 || Math.abs(sg.z + 0.088) > 0.01) throw new Error('F안 간접 조명 간판 이상 ' + JSON.stringify(sg)); }
+  { const rm = await pf.evaluate(() => window.__store.design.props.filter((p) => p.type === 'round_mirror').length); if (rm !== 0) throw new Error('F안에 레지 위 둥근 거울이 남아 있음 ' + rm); }
   { // 간판: F안은 아크릴 판 방식 + 배선 표시로 시작하고, 버튼으로 판 없이·배선 숨김으로 바꿀 수 있다
     const r = await pf.evaluate(async () => { const e = window.__editor, s = window.__store; const cnt = () => { const c = { panel: 0, bolt: 0, wire: 0, label: 0 }; e.props.traverse((o) => { if (o.userData.signPanel) c.panel++; if (o.userData.signBolt) c.bolt++; if (o.userData.signWire) c.wire++; if (o.userData.signLabel) c.label++; }); return c; };
       const p = s.design.props.find((q) => q.type === 'halo_sign'); const start = { mount: p.mount, wire: p.wire, ...cnt() }; e.select({ kind: 'prop', id: p.id });
