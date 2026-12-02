@@ -313,3 +313,11 @@ export function applyCrown(base) {
   const d = JSON.parse(JSON.stringify(base || {})); d.surfaces = d.surfaces || {}; d.surfaces.ceiling = { ...(d.surfaces.ceiling || {}), paint: '#ffffff' };
   d.global = { ...(d.global || {}), crown: true }; d.editedAt = Date.now(); return d;
 }
+
+// 12/2: 들어서자마자 보이는 레지 뒤 벽(N2 남면)에 붓글씨 입체 간판 — 船場美術館(세로 1.175 m) + 작은 神戸店, 뒤쪽 전구색 간접 조명. 예전 금박 글씨(rec_sign)는 뗀다
+export const HALO_SIGN = { id: 'rec_sign', type: 'halo_sign', x: -2.22, y: 0.85, z: -0.09 + 0.002, rot: 0, scale: 1, color: null };
+export function applyHaloSign(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); d.props = (d.props || []).filter((p) => !['brand_sign', 'halo_sign'].includes(p.type)); d.props.push({ ...HALO_SIGN });
+  d.editedAt = Date.now(); return d;
+}
+

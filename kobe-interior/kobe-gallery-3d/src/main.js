@@ -11,7 +11,7 @@ import { TOUR_E, tourAt, playTour, tourDuration } from './tour.js';
 import { LANG, ONLY_SLOT, tr, installDomTranslator } from './i18n.js';
 installDomTranslator();   // 일본어 화면(ja.html)에서만 동작
 import presetCPhone from './presets/c_phone_20261027.json';
-import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown } from './presets/ikea_corner.js';
+import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign } from './presets/ikea_corner.js';
 
 // 저장소에 보관된 디자인 — 어느 기기에서든 불러올 수 있다. seedSlot: 그 안이 비어 있으면 처음 열 때 자동으로 채움
 const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10/27)', seedSlot: 'C', design: presetCPhone },
@@ -33,6 +33,7 @@ const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10
   { id: 'damask_wall', name: '레지 뒤 벽 → 다마스크 무늬 벽지', apply: applyDamaskWall, armText: (sl) => `${sl}안 레지 뒤 벽을 다마스크 벽지로 바꿉니다. 다시 누르세요` },
   { id: 'plain_crimson', name: '레지 뒤 벽 → 무지 크림슨(원래대로)', apply: applyPlainCrimson, armText: (sl) => `${sl}안 레지 뒤 벽을 무지 크림슨으로 되돌립니다. 다시 누르세요` },
   { id: 'sconces_more', name: '벽 조명 확장 (창 벽 기둥 1 + 서·동쪽 벽 2개씩, 내장형)', apply: applySconcesMore, armText: (sl) => `${sl}안에 벽 조명 5개를 더합니다(내장형). 다시 누르세요` },
+  { id: 'halo_sign', name: '간판: 船場美術館 + 神戸店 (입체 글씨 · 간접 조명)', apply: applyHaloSign, armText: (sl) => `${sl}안 레지 뒤 벽에 간접 조명 간판을 답니다(예전 금박 글씨는 뗌). 다시 누르세요` },
   { id: 'crown', name: '천장 흰색 + 천장 몰딩(廻り縁)', apply: applyCrown, armText: (sl) => `${sl}안 천장을 흰색으로, 천장 모서리에 흰 몰딩을 둘렀습니다. 다시 누르세요` },
   { id: 'speakers', name: '스피커 4대 (홀 네 구석 천장 쪽)', apply: applySpeakers, armText: (sl) => `${sl}안 네 구석에 스피커 4대를 답니다. 다시 누르세요` },
   { id: 'sconces', name: '벽 조명 2개 (사진 코너 거울 양옆)', apply: applySconces, armText: (sl) => `${sl}안 거울 양옆에 벽 조명 2개를 답니다. 다시 누르세요` },
@@ -82,7 +83,8 @@ const PATCHES = [{ id: 'd_upper_mirrors_20261028', slot: 'D', apply: applyUpperM
   { id: 'f_sconces_two_20261126', slot: 'F', apply: applySconcesMore, msg: 'F안: 서·동쪽 벽 조명을 2개씩으로, 내장형(전선관 없음)으로 바꿨습니다' },
   { id: 'e_speakers_fix_20261126', slot: 'E', apply: applySpeakers, msg: 'E안: 스피커 SP4 를 레지 뒤 안쪽 구석(W11)으로 옮겼습니다' },
   { id: 'f_speakers_fix_20261126', slot: 'F', apply: applySpeakers, msg: 'F안: 스피커 SP4 를 레지 뒤 안쪽 구석(W11)으로 옮겼습니다' } ,
-  { id: 'f_crown_20261126', slot: 'F', apply: applyCrown, msg: 'F안: 천장을 흰색으로, 천장 모서리를 따라 흰 몰딩(廻り縁)을 둘렀습니다' } ];
+  { id: 'f_crown_20261126', slot: 'F', apply: applyCrown, msg: 'F안: 천장을 흰색으로, 천장 모서리를 따라 흰 몰딩(廻り縁)을 둘렀습니다' },
+  { id: 'f_halo_sign_20261202', slot: 'F', apply: applyHaloSign, msg: 'F안: 레지 뒤 벽에 船場美術館 + 神戸店 간접 조명 간판을 달았습니다' } ];
 
 const $ = (s) => document.querySelector(s);
 const errors = []; window.__viewerErrors = errors; window.__viewerReady = false;

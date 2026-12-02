@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { tr } from './i18n.js';
+import { SIGN_UPM, SIGN_GLYPHS } from './sign_glyphs.js';
 
 const std = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...opts });
 const box = (w, h, d, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return m; };
@@ -168,6 +169,30 @@ export function buildProp(p) {
       const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.08, metalness: 0.55, roughness: 0.35, emissive: 0x3a2a08, emissiveIntensity: 0.35, side: THREE.DoubleSide });
       const plane = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 1.12), mat); plane.position.set(0, 0.56, 0.004); g.add(plane);
+      break;
+    }
+    case 'halo_sign': {     // 12/2: 船場美術館(세로, 붓글씨 해서) + 작은 神戸店 — 벽에서 2 cm 띄운 입체 금색 글씨 + 뒤쪽 전구색 간접 조명(백라이트 채널 사인). '높이(y)' = 館 아래 끝
+      const CH = 0.235, SUB = 0.088, DEPTH = 0.025, OFF = 0.02;   // 큰 글자 한 칸 23.5 cm(5자 = 1.175 m), 작은 글자 8.8 cm(3자 = 0.264 m), 글씨 두께 2.5 cm, 벽에서 2 cm 띄움
+      const cells = [...'船場美術館'].map((ch, i) => ({ ch, s: CH / SIGN_UPM, x: -CH / 2, y: (4 - i) * CH })).concat([...'神戸店'].map((ch, i) => ({ ch, s: SUB / SIGN_UPM, x: -CH / 2 - 0.05 - SUB, y: 0.02 + (2 - i) * SUB })));
+      const parse = (d) => [...d.matchAll(/([MLHVQCZ])([^MLHVQCZ]*)/g)].map((m) => [m[1], (m[2].match(/-?[\d.]+/g) || []).map(Number)]);
+      const gold = buildProp._signGold || (buildProp._signGold = new THREE.MeshStandardMaterial({ color: p.color || 0xf2d68c, metalness: 0.6, roughness: 0.32, emissive: 0xa67a22, emissiveIntensity: 0.9 }));
+      const side = buildProp._signSide || (buildProp._signSide = new THREE.MeshStandardMaterial({ color: 0x8a6a1e, metalness: 0.7, roughness: 0.45 }));
+      for (const c of cells) { const sp = new THREE.ShapePath(); let cx = 0, cy = 0; const X = (v) => c.x + v * c.s, Y = (v) => c.y + (v + 120) * c.s;   // 글꼴 기준선 아래 0.12 em 을 칸 바닥으로
+        for (const [k, n] of parse(SIGN_GLYPHS[c.ch].d)) {
+          if (k === 'M') { sp.moveTo(X(n[0]), Y(n[1])); cx = n[0]; cy = n[1]; }
+          else if (k === 'L') for (let i = 0; i < n.length; i += 2) { sp.lineTo(X(n[i]), Y(n[i + 1])); cx = n[i]; cy = n[i + 1]; }
+          else if (k === 'H') for (const v of n) { sp.lineTo(X(v), Y(cy)); cx = v; }
+          else if (k === 'V') for (const v of n) { sp.lineTo(X(cx), Y(v)); cy = v; }
+          else if (k === 'Q') for (let i = 0; i < n.length; i += 4) { sp.quadraticCurveTo(X(n[i]), Y(n[i + 1]), X(n[i + 2]), Y(n[i + 3])); cx = n[i + 2]; cy = n[i + 3]; }
+          else if (k === 'C') for (let i = 0; i < n.length; i += 6) { sp.bezierCurveTo(X(n[i]), Y(n[i + 1]), X(n[i + 2]), Y(n[i + 3]), X(n[i + 4]), Y(n[i + 5])); cx = n[i + 4]; cy = n[i + 5]; }
+        }
+        const geo = new THREE.ExtrudeGeometry(sp.toShapes(false), { depth: DEPTH, bevelEnabled: false, curveSegments: 2 }); const m = new THREE.Mesh(geo, [gold, side]); m.position.z = OFF; m.userData.signLetter = true; g.add(m); }
+      // 뒤쪽 간접 조명: 같은 윤곽을 흐리게(그림자 번짐) 그린 판을 벽에 붙여 더하기 혼합 — Safari 에 canvas filter 가 없어 shadowBlur 로 번지게 한다
+      { const W = 0.80, H = 1.48, x0 = -CH / 2 - 0.05 - SUB - 0.13, y0 = -0.15, PX = 640; const cv = document.createElement('canvas'); cv.width = Math.round(PX * W / H); cv.height = PX; const k = PX / H; const c2 = cv.getContext('2d');
+        for (const [blur, alpha] of [[k * 0.09, 0.8], [k * 0.045, 0.9], [k * 0.02, 0.9], [k * 0.008, 0.7]]) { c2.shadowColor = `rgba(255,196,110,${alpha})`; c2.shadowBlur = blur; c2.shadowOffsetX = cv.width * 2; c2.fillStyle = '#000';
+          for (const c of cells) { c2.save(); c2.translate((c.x - x0) * k - cv.width * 2, (H - (c.y - y0)) * k - 120 * c.s * k); c2.scale(c.s * k, -c.s * k); c2.fill(new Path2D(SIGN_GLYPHS[c.ch].d)); c2.restore(); } }
+        const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+        const glow = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); glow.position.set(x0 + W / 2, y0 + H / 2, 0.003); glow.userData.signGlow = true; g.add(glow); }
       break;
     }
     case 'oval_mirror': {   // 금테 타원 거울(바로크 장식, 약 64×92 cm) — 벽에 붙임(+Z 앞), '높이(y)' = 거울 아래 끝
