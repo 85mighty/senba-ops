@@ -252,6 +252,15 @@ try {
     if (!cr.on || cr.ceil !== '#ffffff' || cr.n < 40) throw new Error('F안 천장 몰딩/흰 천장 이상 ' + JSON.stringify(cr)); }
   { const sg = await pf.evaluate(() => { const ps = window.__store.design.props; let letters = 0, glow = 0; window.__editor.props.traverse((o) => { if (o.userData.signLetter) letters++; if (o.userData.signGlow) glow++; }); const p = ps.find((q) => q.type === 'halo_sign'); return { n: ps.filter((q) => q.type === 'halo_sign').length, old: ps.filter((q) => q.type === 'brand_sign').length, letters, glow, x: p?.x, z: p?.z }; });
     if (sg.n !== 1 || sg.old !== 0 || sg.letters !== 8 || sg.glow !== 1 || Math.abs(sg.z + 0.088) > 0.01) throw new Error('F안 간접 조명 간판 이상 ' + JSON.stringify(sg)); }
+  { // 간판: F안은 아크릴 판 방식 + 배선 표시로 시작하고, 버튼으로 판 없이·배선 숨김으로 바꿀 수 있다
+    const r = await pf.evaluate(async () => { const e = window.__editor, s = window.__store; const cnt = () => { const c = { panel: 0, bolt: 0, wire: 0, label: 0 }; e.props.traverse((o) => { if (o.userData.signPanel) c.panel++; if (o.userData.signBolt) c.bolt++; if (o.userData.signWire) c.wire++; if (o.userData.signLabel) c.label++; }); return c; };
+      const p = s.design.props.find((q) => q.type === 'halo_sign'); const start = { mount: p.mount, wire: p.wire, ...cnt() }; e.select({ kind: 'prop', id: p.id });
+      document.querySelector('#fabPanel').click(); await new Promise((q) => setTimeout(q, 200)); const wall = { mount: s.design.props.find((q) => q.type === 'halo_sign').mount, ...cnt() };
+      document.querySelector('#fabWire').click(); await new Promise((q) => setTimeout(q, 200)); const off = cnt();
+      document.querySelector('#fabPanel').click(); document.querySelector('#fabWire').click(); await new Promise((q) => setTimeout(q, 200)); e.select(null); return { start, wall, off, end: cnt() }; });
+    if (r.start.mount !== 'panel' || !r.start.wire || r.start.panel !== 1 || r.start.bolt !== 6 || r.start.wire < 6 || r.start.label !== 3) throw new Error('간판 아크릴 판/배선 표시 이상 ' + JSON.stringify(r));
+    if (r.wall.mount !== 'wall' || r.wall.panel !== 0 || r.wall.wire < 6 || r.off.wire !== 0 || r.off.label !== 0 || r.end.panel !== 1 || r.end.label !== 3) throw new Error('간판 판·배선 전환 이상 ' + JSON.stringify(r)); }
+
   { // 벽 소품(간판): 버튼으로 옮겨도 벽면(z)에서 떨어지지 않고, 크기·조명·원위치가 동작한다. 벽에서 떨어진 간판은 패치 함수가 벽에 다시 붙인다
     const r = await pf.evaluate(async () => { const e = window.__editor, s = window.__store; const p = s.design.props.find((q) => q.type === 'halo_sign'); const z0 = p.z, x0 = p.x, y0 = p.y; e.select({ kind: 'prop', id: p.id });
       document.querySelector('#fabR').click(); document.querySelector('#fabU').click(); document.querySelector('#fabLg').click(); const moved = { x: p.x, y: p.y, z: p.z, scale: p.scale, wallBtns: !document.querySelector('#fabWall').hidden, rotHidden: document.querySelector('#fabRotL').hidden };

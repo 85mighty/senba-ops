@@ -326,4 +326,9 @@ export function applyHaloSignSnap(base) {
   for (const p of d.props || []) if (p.type === 'halo_sign' && (Math.abs(p.z - HALO_SIGN.z) > 0.005 || Math.abs(p.rot || 0) > 0.01)) { p.x = HALO_SIGN.x; p.z = HALO_SIGN.z; p.rot = 0; if (p.y == null) p.y = HALO_SIGN.y; }
   d.editedAt = Date.now(); return d;
 }
+// 12/2: 간판을 투명 아크릴 판에 붙여 다는 방식으로 + 배선(판 뒤 구멍 → 벽 속 → 벽 위 전원 장치) 표시
+export function applyHaloSignPanel(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'halo_sign') { p.mount = 'panel'; p.wire = true; }
+  d.editedAt = Date.now(); return d;
+}
 
