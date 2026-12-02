@@ -174,8 +174,9 @@ export function buildProp(p) {
       break;
     }
     case 'halo_sign': {     // 12/2: 船場美術館(세로, 붓글씨 해서) + 작은 神戸店 — 벽에서 2 cm 띄운 입체 금색 글씨 + 뒤쪽 전구색 간접 조명(백라이트 채널 사인). '높이(y)' = 館 아래 끝
-      const CH = 0.235, SUB = 0.088, DEPTH = 0.025, OFF = 0.02;   // 큰 글자 한 칸 23.5 cm(5자 = 1.175 m), 작은 글자 8.8 cm(3자 = 0.264 m), 글씨 두께 2.5 cm, 벽에서 2 cm 띄움
-      const cells = [...'船場美術館'].map((ch, i) => ({ ch, s: CH / SIGN_UPM, x: -CH / 2, y: (4 - i) * CH })).concat([...'神戸店'].map((ch, i) => ({ ch, s: SUB / SIGN_UPM, x: -CH / 2 - 0.05 - SUB, y: 0.02 + (2 - i) * SUB })));
+      const boxed = p.mount === 'box'; const F = boxed ? 210 / 235 : 1;   // 타공 박스는 업체 규격 500 × 1200 에 여백(위아래 약 9 cm, 좌우 약 8.4 cm)이 남게 글자를 89 % 로 줄인다(큰 글자 한 칸 21 cm)
+      const CH = 0.235 * F, SUB = 0.088 * F, GAP = 0.05 * F, DEPTH = 0.025, OFF = 0.02;   // 큰 글자 한 칸 23.5 cm(5자 = 1.175 m), 작은 글자 8.8 cm(3자 = 0.264 m), 글씨 두께 2.5 cm, 벽에서 2 cm 띄움
+      const cells = [...'船場美術館'].map((ch, i) => ({ ch, s: CH / SIGN_UPM, x: -CH / 2, y: (4 - i) * CH })).concat([...'神戸店'].map((ch, i) => ({ ch, s: SUB / SIGN_UPM, x: -CH / 2 - GAP - SUB, y: 0.02 * F + (2 - i) * SUB })));
       const parse = (d) => [...d.matchAll(/([MLHVQCZ])([^MLHVQCZ]*)/g)].map((m) => [m[1], (m[2].match(/-?[\d.]+/g) || []).map(Number)]);
       // 조명 방식(p.light): 'warm' = 금색 글씨 + 뒤쪽 전구색 간접 조명(背面発光) / 'white' = 글씨 앞면이 흰색으로 빛남(正面発光, 옆면은 금속) + 벽에 흰 빛 번짐
       const white = p.light === 'white'; const M = buildProp._signM || (buildProp._signM = {});
@@ -184,8 +185,9 @@ export function buildProp(p) {
       const glowRGB = white ? '205,232,255' : '255,196,110';
       // 다는 방식(p.mount): 'wall' = 글자를 벽에 하나씩 / 'panel' = 투명 아크릴 판(8 mm)에 글자를 붙여 판째로 다보 볼트 6개로 고정(전선 한 가닥)
       //   'box' = 타공 박스(12/2, 간판 업체 제안 — 이 크기의 한자는 채널 글자로 못 만든다): 검은 금속 박스(두께 5 cm)에 글자를 뚫고 안에서 비춤 + 박스 뒤로 빛이 번짐
-      const panel = p.mount === 'panel', boxed = p.mount === 'box'; const LZ = panel ? 0.04 : OFF, LD = panel ? 0.02 : DEPTH;
-      const PX0 = -CH / 2 - 0.05 - SUB - 0.045, PX1 = CH / 2 + 0.075, PY0 = -0.07, PY1 = 5 * CH + 0.07, TRX = CH / 2 + 0.02;   // 판·박스 크기 약 49 × 131.5 cm, TRX = 전선 줄기 자리(글자 오른쪽)
+      const panel = p.mount === 'panel'; const LZ = panel ? 0.04 : OFF, LD = panel ? 0.02 : DEPTH;
+      const BXC = -(GAP + SUB) / 2, BYC = 2.485 * CH;   // 글자 묶음(큰 글자 + 작은 글자)의 가운데 — 박스는 이 점을 중심으로 500 × 1200
+      const PX0 = boxed ? BXC - 0.25 : -CH / 2 - GAP - SUB - 0.045, PX1 = boxed ? BXC + 0.25 : CH / 2 + 0.075, PY0 = boxed ? BYC - 0.6 : -0.07, PY1 = boxed ? BYC + 0.6 : 5 * CH + 0.07, TRX = CH / 2 + 0.02;   // 아크릴 판 약 49 × 131.5 cm / 타공 박스 50 × 120 cm, TRX = 전선 줄기 자리(글자 오른쪽)
       const BOXD = 0.05, BOXZ = 0.02 + BOXD;   // 박스 앞면 z(벽에서 2 cm 띄움 + 두께 5 cm)
       const lit = boxed ? (white ? (M.lw || (M.lw = new THREE.MeshBasicMaterial({ color: 0xf4faff, toneMapped: false }))) : (M.lg || (M.lg = new THREE.MeshBasicMaterial({ color: 0xffdf9e, toneMapped: false })))) : null;
       for (const c of cells) { const sp = new THREE.ShapePath(); let cx = 0, cy = 0; const X = (v) => c.x + v * c.s, Y = (v) => c.y + (v + 120) * c.s;   // 글꼴 기준선 아래 0.12 em 을 칸 바닥으로
