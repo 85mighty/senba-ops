@@ -11,7 +11,7 @@ import { TOUR_E, tourAt, playTour, tourDuration } from './tour.js';
 import { LANG, ONLY_SLOT, tr, installDomTranslator } from './i18n.js';
 installDomTranslator();   // 일본어 화면(ja.html)에서만 동작
 import presetCPhone from './presets/c_phone_20261027.json';
-import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel } from './presets/ikea_corner.js';
+import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror } from './presets/ikea_corner.js';
 
 // 저장소에 보관된 디자인 — 어느 기기에서든 불러올 수 있다. seedSlot: 그 안이 비어 있으면 처음 열 때 자동으로 채움
 const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10/27)', seedSlot: 'C', design: presetCPhone },
@@ -86,7 +86,8 @@ const PATCHES = [{ id: 'd_upper_mirrors_20261028', slot: 'D', apply: applyUpperM
   { id: 'f_crown_20261126', slot: 'F', apply: applyCrown, msg: 'F안: 천장을 흰색으로, 천장 모서리를 따라 흰 몰딩(廻り縁)을 둘렀습니다' },
   { id: 'f_halo_sign_20261202', slot: 'F', apply: applyHaloSign, msg: 'F안: 레지 뒤 벽에 船場美術館 + 神戸店 간접 조명 간판을 달았습니다' },
   { id: 'f_halo_sign_snap_20261202', slot: 'F', apply: applyHaloSignSnap, msg: 'F안: 벽에서 떨어진 간판을 벽에 다시 붙였습니다(이제 벽면 위에서만 움직입니다)' },
-  { id: 'f_sign_panel_20261202', slot: 'F', apply: applyHaloSignPanel, msg: 'F안: 간판을 아크릴 판 방식으로 바꾸고 배선을 표시했습니다(간판을 누르면 아래 버튼으로 되돌릴 수 있습니다)' } ];
+  { id: 'f_sign_panel_20261202', slot: 'F', apply: applyHaloSignPanel, msg: 'F안: 간판을 아크릴 판 방식으로 바꾸고 배선을 표시했습니다(간판을 누르면 아래 버튼으로 되돌릴 수 있습니다)' },
+  { id: 'f_no_rec_mirror_20261202', slot: 'F', apply: applyNoRecMirror, msg: 'F안: 레지 위 둥근 거울을 뗐습니다' } ];
 
 const $ = (s) => document.querySelector(s);
 const errors = []; window.__viewerErrors = errors; window.__viewerReady = false;
