@@ -807,7 +807,8 @@
   "hidden_scan_blobs": {
     "enclosure_8": "주방 수납 코너(회색 장·카운터)가 천장까지 막힌 상자로 복원됨 → 주방 설비로 대체",
     "fixture_candidate_14": "싱크대 하부 파편",
-    "fixture_candidate_17": "수전 배관 파편"
+    "fixture_candidate_17": "수전 배관 파편",
+    "wall_z_11": "벽 12 — 입구 자동문 바깥(계단참) 남쪽 벽. 12/2: 3D 에서 시야를 가려 숨김(실제 건물 벽은 그대로 — 도면에는 회색으로 남는다)"
   },
   "service_walls": {
     "wall_x_6": "주방",

@@ -389,7 +389,7 @@ export class Editor {
     // 스캔 띠(GLB)는 기본(검정·평면) 띠이면서 창·문이 없는 벽에서만 쓴다. 창·문이 있으면 띠를 끊어야 해서 직접 그린다
     const byId = new Map(this.allWalls().map((w) => [w.id, w]));
     if (rec) rec.traverse((o) => { const m = o.isMesh && o.name.match(/^(.*)_(chairrail|baseboard)(_b)?$/); if (!m) return; const w = byId.get(m[1]);
-      if (w && (isFixtureWall(this.meta, w.id) || this.plainService(w.id))) o.userData.keepVisible = false; else if (w && isExteriorWall(this.meta, w)) o.userData.keepVisible = true;
+      if (w && (isFixtureWall(this.meta, w.id) || this.plainService(w.id) || this.meta.hidden_scan_blobs?.[w.id])) o.userData.keepVisible = false; else if (w && isExteriorWall(this.meta, w)) o.userData.keepVisible = true;
       else o.userData.keepVisible = this.isDefaultTrim(this.s.trimOf(m[1])) && !(w && this.holesOf(w).length); });
     const railT = this.meta.chair_rail_thickness_m || 0.08; const base = this.base, chair = this.chair;
     const mats = {}; const mk = (color) => mats[color] || (mats[color] = new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: color === '#c9a24a' ? 0.6 : 0.0 }));
