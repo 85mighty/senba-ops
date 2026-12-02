@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { PALETTE_WALL, PALETTE_FLOOR, PALETTE_CEIL, PALETTE_CURTAIN, PALETTE_TRIM, PALETTE_LOWER, FRAME_STYLES, PROP_TYPES } from './design.js';
-import { buildProp, buildWindow, buildCurtain, measureLine } from './props.js';
+import { buildProp, buildWindow, buildCurtain, measureLine, WALL_MOUNT } from './props.js';
 import { disposeTree } from './viewer.js';
 import { isFixtureWall, isExteriorWall, exteriorSpans, doorOpenings, openingOn, serviceOf, subtractRects, floorKept, inExterior, closureWallsAll, closureOn, closureWalls, closureOf, closureShift, closureXform, inOutside, isDemolished } from './scope.js';
 import { buildFixtures, cutWallOpening, buildPassCurtain, cutRegion, buildWashroomTile } from './fixtures.js';
@@ -541,15 +541,30 @@ export class Editor {
   beginDrag(g, ev) {
     const d = { g, x: ev.clientX, y: ev.clientY, lx: ev.clientX, ly: ev.clientY, active: false, moved: false };
     d.timer = setTimeout(() => { if (this.drag !== d) return; d.active = true; this.v.controls.enabled = false;
+      const wp = this.wallPropOf(g);
+      if (wp) {   // 벽 소품: 지금 붙어 있는 벽면(소품 정면 방향이 법선) 위에서만 — 좌우·위아래로 미끄러진다
+        const n = new THREE.Vector3(Math.sin(wp.rot || 0), 0, Math.cos(wp.rot || 0)); d.wall = { plane: new THREE.Plane().setFromNormalAndCoplanarPoint(n, g.position.clone()), tan: new THREE.Vector3(Math.cos(wp.rot || 0), 0, -Math.sin(wp.rot || 0)), p0: g.position.clone() };
+        const q = this.planePoint({ clientX: d.lx, clientY: d.ly }, d.wall.plane); d.off = q ? g.position.clone().sub(q) : new THREE.Vector3(); d.y0 = g.position.y; this.toast('옮기는 중 — 벽면 위에서 좌우·위아래로 움직입니다'); return; }
       const p = this.floorPoint({ clientX: d.lx, clientY: d.ly }); d.off = p ? g.position.clone().sub(p).setY(0) : new THREE.Vector3(); d.y0 = g.position.y; g.position.y = d.y0 + 0.04;   // 살짝 들어 올려 '잡힘' 표시
       this.toast('옮기는 중 — 손을 떼면 그 자리에 놓습니다'); }, Editor.LONG_PRESS);
     this.drag = d;
   }
-  cancelDrag() { const d = this.drag; if (!d) return; clearTimeout(d.timer); if (d.active) d.g.position.y = d.y0; this.drag = null; }
+  cancelDrag() { const d = this.drag; if (!d) return; clearTimeout(d.timer); if (d.active) { if (d.wall) d.g.position.copy(d.wall.p0); else d.g.position.y = d.y0; } this.drag = null; }
+  wallPropOf(g) { const pk = g?.userData?.pick; if (pk?.kind !== 'prop') return null; const p = this.s.design.props.find((x) => x.id === pk.id); return p && WALL_MOUNT.has(p.type) ? p : null; }
+  planePoint(ev, plane) { const r = this.v.renderer.domElement.getBoundingClientRect(); const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), this.v.camera); const pt = new THREE.Vector3(); return rc.ray.intersectPlane(plane, pt) ? pt : null; }
+  // 벽 소품 미세 조정(화면 아래 버튼): 벽면 따라 좌우(du)·위아래(dv) m, 크기 배율(ds). 처음 손대기 전 자리를 p.home 에 적어 두어 '원위치'로 되돌린다
+  nudgeWallProp(p, du, dv, ds) { if (!p.home) p.home = { x: p.x, y: p.y || 0, z: p.z, scale: p.scale || 1 }; const r = p.rot || 0;
+    p.x = +(p.x + Math.cos(r) * du).toFixed(3); p.z = +(p.z - Math.sin(r) * du).toFixed(3); p.y = +Math.min(this.ceil - 0.1, Math.max(0, (p.y || 0) + dv)).toFixed(3); p.scale = +Math.min(3, Math.max(0.3, (p.scale || 1) + ds)).toFixed(2); this.s.commit('prop-move'); this.updateFab(); }
+  resetWallProp(p) { const h = p.home || this.wallHome?.(p); if (!h) { this.toast('원위치 정보가 없습니다'); return; } p.x = h.x; p.y = h.y; p.z = h.z; p.scale = h.scale || 1; delete p.home; this.s.commit('prop-move'); this.updateFab(); this.toast('원위치로 되돌렸습니다'); }
+  updateFab() { const sel = this.selected; const p = sel?.kind === 'prop' ? this.s.design.props.find((x) => x.id === sel.id) : null; const wall = !!p && WALL_MOUNT.has(p.type); const w = $('#fabWall'); if (!w) return; w.hidden = !wall;
+    for (const id of ['fabRotL', 'fabRotR']) { const b = $('#' + id); if (b) b.hidden = wall; }   // 벽 소품은 돌리지 않는다(벽에서 떨어짐)
+    const lb = $('#fabLight'); if (lb) { lb.hidden = !(p && p.type === 'halo_sign'); lb.textContent = p?.light === 'white' ? '조명: 흰색 → 전구색' : '조명: 전구색 → 흰색'; }
+    const info = $('#fabInfo'); if (info && wall) info.textContent = `높이 ${Math.round((p.y || 0) * 100)} cm · 크기 ${Math.round((p.scale || 1) * 100)} %`; }
   dragMove(ev) {
     const d = this.drag; if (!d) return; d.lx = ev.clientX; d.ly = ev.clientY;
     if (!d.active) { if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 8) this.cancelDrag(); return; }   // 짧게 누르고 끌면 화면 회전
     if (!d.moved) { d.moved = true; disposeTree(this.hl); }
+    if (d.wall) { const q = this.planePoint(ev, d.wall.plane); if (!q) return; const v = q.add(d.off).sub(d.wall.p0); const u = v.dot(d.wall.tan); d.g.position.set(d.wall.p0.x + d.wall.tan.x * u, Math.min(this.ceil - 0.1, Math.max(0, d.wall.p0.y + v.y)), d.wall.p0.z + d.wall.tan.z * u); return; }
     const p = this.floorPoint(ev); if (!p) return;
     if (d.g.userData.pick.kind === 'closure') {   // 막기 벽: 벽 법선 방향으로만, 거리 표시를 같이 갱신
       const ax = d.g.userData.pick.axis === 'z' ? 'z' : 'x'; d.g.position[ax] = p[ax] + d.off[ax]; this.buildClosureGaps({ id: d.g.userData.pick.id, dz: d.g.position[ax] }); return;
@@ -558,10 +573,10 @@ export class Editor {
   }
   // 손을 떼면: 움직였으면 위치 저장, 그냥 눌렀으면 선택. 편집 모드가 꺼져 있으면 켠다
   endDrag() {
-    const d = this.drag; this.drag = null; if (!d) return false; clearTimeout(d.timer); if (d.active) d.g.position.y = d.y0; const pk = d.g.userData.pick;
+    const d = this.drag; this.drag = null; if (!d) return false; clearTimeout(d.timer); if (d.active && !d.wall) d.g.position.y = d.y0; const pk = d.g.userData.pick;
     if (!this.enabled) { const cb = $('#editMode'); if (cb) cb.checked = true; this.setEnabled(true); }
     if (d.moved) {
-      if (pk.kind === 'prop') { const p = this.s.design.props.find((x) => x.id === pk.id); if (p) { p.x = +d.g.position.x.toFixed(2); p.z = +d.g.position.z.toFixed(2); this.s.commit('prop-move'); } }
+      if (pk.kind === 'prop') { const p = this.s.design.props.find((x) => x.id === pk.id); if (p && d.wall) { if (!p.home) p.home = { x: p.x, y: p.y || 0, z: p.z, scale: p.scale || 1 }; p.x = +d.g.position.x.toFixed(3); p.z = +d.g.position.z.toFixed(3); p.y = +d.g.position.y.toFixed(3); this.s.commit('prop-move'); } else if (p) { p.x = +d.g.position.x.toFixed(2); p.z = +d.g.position.z.toFixed(2); this.s.commit('prop-move'); } }
       else if (pk.kind === 'closure') { const ax = pk.axis === 'z' ? 'z' : 'x'; this.nudgeClosure(pk.id, ax === 'x' ? d.g.position.x : 0, ax === 'z' ? d.g.position.z : 0, 0); this.toast(`벽을 ${(d.g.position[ax] * 100).toFixed(0)} cm 옮겼습니다`); }
       else { this.s.design.landmarks[pk.id] = { x: +d.g.position.x.toFixed(2), z: +d.g.position.z.toFixed(2), status: 'user' }; this.s.commit('landmark'); this.onLandmarks?.(); }
     }
@@ -676,7 +691,7 @@ export class Editor {
     if (sel?.kind === 'prop' || sel?.kind === 'landmark') this.reattach(sel);
     this.refreshHighlight(); this.renderInspector();
     document.querySelectorAll('#itemChips button').forEach((b) => b.classList.toggle('active', !!sel && b.dataset.id === (sel.seg || sel.id)));
-    const fab = $('#propFab'); if (fab) { fab.hidden = !(sel && (sel.kind === 'prop' || sel.kind === 'window')); const fh = $('#fabHint'); if (fh) fh.textContent = sel?.kind === 'window' ? '위치·폭·커튼은 ☰ 패널 아래에서' : '길게 누른 채 끌어서 옮기기'; if (sel?.kind === 'prop') { const p = this.s.design.props.find((x) => x.id === sel.id); $('#fabName').textContent = (PROP_TYPES.find((x) => x[1] === p?.type) || ['소품'])[0]; } if (sel?.kind === 'window') $('#fabName').textContent = '창'; }
+    const fab = $('#propFab'); if (fab) { fab.hidden = !(sel && (sel.kind === 'prop' || sel.kind === 'window')); const fh = $('#fabHint'); if (fh) fh.textContent = sel?.kind === 'window' ? '위치·폭·커튼은 ☰ 패널 아래에서' : '길게 누른 채 끌어서 옮기기'; if (sel?.kind === 'prop') { const p = this.s.design.props.find((x) => x.id === sel.id); $('#fabName').textContent = (PROP_TYPES.find((x) => x[1] === p?.type) || ['소품'])[0]; } if (sel?.kind === 'window') $('#fabName').textContent = '창'; } this.updateFab();
   }
   onDragEnd() {
     const o = this.tc.object; if (!o) return; const pk = o.userData.pick;
@@ -831,6 +846,8 @@ export class Editor {
       const quick = document.createElement('div'); quick.className = 'row wrap'; quick.append(btn('↺ 15°', () => this.rotateProp(p, -15)), btn('↻ 15°', () => this.rotateProp(p, 15)), btn('복제', () => this.duplicateProp(p)), btn('🗑 삭제', () => this.deleteProp(p.id), 'danger')); box.appendChild(quick);
       const rot = document.createElement('input'); rot.type = 'range'; rot.min = -180; rot.max = 180; rot.step = 5; rot.value = Math.round((p.rot || 0) * 180 / Math.PI); rot.addEventListener('input', () => { p.rot = rot.value * Math.PI / 180; const g = this.props.children.find((c) => c.userData.pick?.id === p.id); if (g) g.rotation.y = p.rot; }); rot.addEventListener('change', () => commit('prop')); row('회전', rot);
       row('크기', num(Math.round((p.scale || 1) * 100), 5, (v) => { p.scale = v / 100; commit('prop'); }, '%'));
+      if (WALL_MOUNT.has(p.type)) { row('높이', num(Math.round((p.y || 0) * 100), 1, (v) => { p.y = v / 100; commit('prop'); }, 'cm')); const rr = document.createElement('div'); rr.className = 'row wrap'; rr.append(btn('← 2', () => this.nudgeWallProp(p, -0.02, 0, 0)), btn('→ 2', () => this.nudgeWallProp(p, 0.02, 0, 0)), btn('↑ 2', () => this.nudgeWallProp(p, 0, 0.02, 0)), btn('↓ 2', () => this.nudgeWallProp(p, 0, -0.02, 0)), btn('원위치', () => this.resetWallProp(p), 'ghost')); box.appendChild(rr); }
+      if (p.type === 'halo_sign') row('조명', selectEl([['전구색 — 금색 글씨 뒤에서 빛남', 'warm'], ['흰색 — 글씨 앞면이 빛남', 'white']], p.light || 'warm', (v) => { p.light = v; commit('prop'); }));
       row('위치 X', num(Math.round(p.x * 100), 1, (v) => { p.x = v / 100; commit('prop'); })); row('위치 Z', num(Math.round(p.z * 100), 1, (v) => { p.z = v / 100; commit('prop'); }));
       row('색', this.palette([['기본', null], ['우드', '#b08a5a'], ['월넛', '#5c3d26'], ['블랙', '#1c1c1c'], ['화이트', '#f3f1ec'], ['와인', '#7a2e2e'], ['네이비', '#2f3a4f'], ['세이지', '#9aa58d']], p.color, (hex) => { p.color = hex; commit('prop'); }));
       const r = document.createElement('div'); r.className = 'row'; r.append(btn('복제', () => { const q = this.s.addProp({ ...p, id: undefined, x: p.x + 0.6 }); commit('prop'); this.select({ kind: 'prop', id: q.id }); }), btn('삭제', () => { this.s.removeProp(p.id); commit('prop'); this.select(null); }, 'danger')); box.appendChild(r);

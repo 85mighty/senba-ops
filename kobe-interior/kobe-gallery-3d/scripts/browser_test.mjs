@@ -251,6 +251,16 @@ try {
     if (!cr.on || cr.ceil !== '#ffffff' || cr.n < 40) throw new Error('F안 천장 몰딩/흰 천장 이상 ' + JSON.stringify(cr)); }
   { const sg = await pf.evaluate(() => { const ps = window.__store.design.props; let letters = 0, glow = 0; window.__editor.props.traverse((o) => { if (o.userData.signLetter) letters++; if (o.userData.signGlow) glow++; }); const p = ps.find((q) => q.type === 'halo_sign'); return { n: ps.filter((q) => q.type === 'halo_sign').length, old: ps.filter((q) => q.type === 'brand_sign').length, letters, glow, x: p?.x, z: p?.z }; });
     if (sg.n !== 1 || sg.old !== 0 || sg.letters !== 8 || sg.glow !== 1 || Math.abs(sg.z + 0.088) > 0.01) throw new Error('F안 간접 조명 간판 이상 ' + JSON.stringify(sg)); }
+  { // 벽 소품(간판): 버튼으로 옮겨도 벽면(z)에서 떨어지지 않고, 크기·조명·원위치가 동작한다. 벽에서 떨어진 간판은 패치 함수가 벽에 다시 붙인다
+    const r = await pf.evaluate(async () => { const e = window.__editor, s = window.__store; const p = s.design.props.find((q) => q.type === 'halo_sign'); const z0 = p.z, x0 = p.x, y0 = p.y; e.select({ kind: 'prop', id: p.id });
+      document.querySelector('#fabR').click(); document.querySelector('#fabU').click(); document.querySelector('#fabLg').click(); const moved = { x: p.x, y: p.y, z: p.z, scale: p.scale, wallBtns: !document.querySelector('#fabWall').hidden, rotHidden: document.querySelector('#fabRotL').hidden };
+      document.querySelector('#fabLight').click(); await new Promise((q) => setTimeout(q, 300)); let lit = null; e.props.traverse((o) => { if (o.userData.signLight) lit = o.userData.signLight; }); let sx = null; e.props.traverse((o) => { if (o.userData.pick?.id === p.id) sx = [o.scale.x, o.scale.z]; });
+      document.querySelector('#fabHome').click(); const p2 = s.design.props.find((q) => q.type === 'halo_sign'); const back = { x: p2.x, y: p2.y, z: p2.z, scale: p2.scale, home: !!p2.home }; p2.light = 'warm'; s.commit('prop'); e.select(null);
+      return { z0, x0, y0, moved, lit, sx, back }; });
+    if (Math.abs(r.moved.z - r.z0) > 1e-6 || Math.abs(r.moved.x - r.x0 - 0.02) > 1e-6 || Math.abs(r.moved.y - r.y0 - 0.02) > 1e-6 || r.moved.scale !== 1.05 || !r.moved.wallBtns || !r.moved.rotHidden) throw new Error('간판 미세 조정 이상 ' + JSON.stringify(r));
+    if (r.lit !== 'white' || Math.abs(r.sx[0] - 1.05) > 1e-6 || r.sx[1] !== 1) throw new Error('간판 흰색 조명/배율 이상 ' + JSON.stringify(r));
+    if (r.back.x !== r.x0 || r.back.y !== r.y0 || r.back.z !== r.z0 || r.back.scale !== 1 || r.back.home) throw new Error('간판 원위치 이상 ' + JSON.stringify(r)); }
+
   if (r.active !== 'F' || r.lower?.style !== 'wainscot' || r.sage !== '#6b8272' || r.damask !== 'tex:wall_damask_red' || !r.hasE || r.ws < 200) throw new Error('F안 이상 ' + JSON.stringify(r));
   await pf.close(); console.log('F안 OK', JSON.stringify(r));
 }
