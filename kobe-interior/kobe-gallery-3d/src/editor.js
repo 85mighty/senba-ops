@@ -534,7 +534,8 @@ export class Editor {
   // ---------------- 소품 끌어 옮기기: 화면 맨 앞에 보이는 것이 소품(편집 중이면 위치 핀도)일 때만 잡는다
   dragTargetAt(ev) {
     const hit = this.frontHit(ev); if (!hit) return null;
-    for (let o = hit.object; o; o = o.parent) { const k = o.userData.pick?.kind; if (k === 'prop' || k === 'landmark' || k === 'closure') return o; if (o === this.props || o === this.marks || o === this.closureG) break; }
+    for (let o = hit.object; o; o = o.parent) { const k = o.userData.pick?.kind; if (k === 'closure' && this.meta.closures.find((c) => c.id === o.userData.pick.id)?.arch) return null;   // 아치는 끌지 않는다(옆 벽에 맞물려 있고, 벽 목록에 없어 고르면 오류가 났다)
+      if (k === 'prop' || k === 'landmark' || k === 'closure') return o; if (o === this.props || o === this.marks || o === this.closureG) break; }
     return null;
   }
   // 길게 누르기(LONG_PRESS ms) 전에 손가락이 움직이면 화면 돌리기로 넘기고, 오래 누르고 있으면 그때부터 소품이 손가락을 따라온다
@@ -581,7 +582,7 @@ export class Editor {
       else if (pk.kind === 'closure') { const ax = pk.axis === 'z' ? 'z' : 'x'; this.nudgeClosure(pk.id, ax === 'x' ? d.g.position.x : 0, ax === 'z' ? d.g.position.z : 0, 0); this.toast(`벽을 ${(d.g.position[ax] * 100).toFixed(0)} cm 옮겼습니다`); }
       else { this.s.design.landmarks[pk.id] = { x: +d.g.position.x.toFixed(2), z: +d.g.position.z.toFixed(2), status: 'user' }; this.s.commit('landmark'); this.onLandmarks?.(); }
     }
-    if (pk.kind === 'closure') { const w = closureWalls(this.meta.closures.find((c) => c.id === pk.id), this.s.design)[0]; this.select({ kind: 'wall', id: w.id }); return true; }
+    if (pk.kind === 'closure') { const w = closureWalls(this.meta.closures.find((c) => c.id === pk.id), this.s.design)[0]; this.select(w && this.walls().some((x) => x.id === w.id) ? { kind: 'wall', id: w.id } : null); return true; }
     this.select({ kind: pk.kind, id: pk.id }); return true;
   }
   shade(hex, k) { const c = new THREE.Color(hex); c.multiplyScalar(k); return '#' + c.getHexString(); }
@@ -688,6 +689,7 @@ export class Editor {
   floorPoint(ev) { const r = this.v.renderer.domElement.getBoundingClientRect(); const p = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); const rc = new THREE.Raycaster(); rc.setFromCamera(p, this.v.camera); const pt = new THREE.Vector3(); return rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), pt) ? pt : null; }
   hitPoint(ev) { const h = this.v.pick(ev, (o) => o.userData.model === 'reconstructed' || o.userData.model === 'cleaned' || o.userData.model === 'original'); return h ? h.point.clone() : this.floorPoint(ev); }
   select(sel) {
+    if (sel?.kind === 'wall') { const w = this.walls().find((x) => x.id === sel.id); if (!w) sel = null; else if (sel.seg && !this.segmentsOf(w).some((x) => x.key === sel.seg)) sel = { kind: 'wall', id: sel.id }; }   // 목록에 없는 벽·없어진 칸을 가리키면 오류 대신 선택을 푼다
     this.selected = sel; this.tc.detach();
     if (sel?.kind === 'prop' || sel?.kind === 'landmark') this.reattach(sel);
     this.refreshHighlight(); this.renderInspector();
@@ -699,8 +701,10 @@ export class Editor {
     if (pk?.kind === 'prop') { const p = this.s.design.props.find((x) => x.id === pk.id); if (p) { p.x = +o.position.x.toFixed(2); p.z = +o.position.z.toFixed(2); this.s.commit('prop-move'); } }
     if (pk?.kind === 'landmark') { this.s.design.landmarks[pk.id] = { x: +o.position.x.toFixed(2), z: +o.position.z.toFixed(2), status: 'user' }; this.s.commit('landmark'); this.onLandmarks?.(); }
   }
+  // 다시 그린 뒤(벽을 끄거나 칸 수를 바꾼 뒤) 고른 벽·칸이 없어졌으면 선택을 푼다 — 없는 벽을 읽다가 '로딩 오류'가 뜨던 문제
+  dropStaleSel() { const sel = this.selected; if (sel?.kind !== 'wall') return; const w = this.walls().find((x) => x.id === sel.id); if (!w) this.selected = null; else if (sel.seg && !this.segmentsOf(w).some((x) => x.key === sel.seg)) this.selected = { kind: 'wall', id: sel.id }; }
   refreshHighlight() {
-    disposeTree(this.hl); const sel = this.selected; if (!sel) return;
+    disposeTree(this.hl); this.dropStaleSel(); const sel = this.selected; if (!sel) return;
     const mat = new THREE.LineBasicMaterial({ color: 0x4fd8ff, depthTest: false }); const add = (geo, pos, rot) => { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), mat); e.position.copy(pos); if (rot) e.rotation.copy(rot); e.renderOrder = 999; this.hl.add(e); };
     if (sel.kind === 'wall') { const w = this.walls().find((x) => x.id === sel.id); const seg = sel.seg ? this.segmentsOf(w).find((s) => s.key === sel.seg) : { from: w.from, to: w.to }; const q = this.wallQuad(w, seg.from, seg.to, 0.02, this.ceil - 0.02, 0.05, mat); add(q.geometry, q.position, q.rotation); }
     if (sel.kind === 'column') { const col = this.columns().find((x) => x.id === sel.id); const fp = this.s.footprint(col); add(new THREE.BoxGeometry(fp.x[1] - fp.x[0] + 0.08, this.ceil, fp.z[1] - fp.z[0] + 0.08), new THREE.Vector3((fp.x[0] + fp.x[1]) / 2, this.ceil / 2, (fp.z[0] + fp.z[1]) / 2)); }
@@ -754,7 +758,7 @@ export class Editor {
     return d;
   }
   renderInspector() {
-    const box = $('#inspector'); if (!box) return; const sel = this.selected; box.innerHTML = '';
+    const box = $('#inspector'); if (!box) return; this.dropStaleSel(); const sel = this.selected; box.innerHTML = '';
     if (!sel) { box.innerHTML = '<div class="hint">③/④ 화면에서 벽·기둥·천장·바닥·창·소품을 클릭하거나 위 번호를 누르세요.</div>'; return; }
     const h = (html) => { const d = document.createElement('div'); d.innerHTML = html; box.appendChild(d); return d; };
     const row = (label, node) => { const d = document.createElement('div'); d.className = 'irow'; const l = document.createElement('span'); l.textContent = label; d.append(l, node); box.appendChild(d); return d; };
