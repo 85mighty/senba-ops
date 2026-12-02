@@ -174,7 +174,7 @@ export function buildProp(p) {
       break;
     }
     case 'halo_sign': {     // 12/2: 船場美術館(세로, 붓글씨 해서) + 작은 神戸店 — 벽에서 2 cm 띄운 입체 금색 글씨 + 뒤쪽 전구색 간접 조명(백라이트 채널 사인). '높이(y)' = 館 아래 끝
-      const boxed = p.mount === 'box'; const F = boxed ? 210 / 235 : 1;   // 타공 박스는 업체 규격 500 × 1200 에 여백(위아래 약 9 cm, 좌우 약 8.4 cm)이 남게 글자를 89 % 로 줄인다(큰 글자 한 칸 21 cm)
+      const boxed = p.mount === 'box', wood = p.mount === 'wood', slab = boxed || wood; const F = slab ? 210 / 235 : 1;   // 타공 박스는 업체 규격 500 × 1200 에 여백(위아래 약 9 cm, 좌우 약 8.4 cm)이 남게 글자를 89 % 로 줄인다(큰 글자 한 칸 21 cm)
       const CH = 0.235 * F, SUB = 0.088 * F, GAP = 0.05 * F, DEPTH = 0.025, OFF = 0.02;   // 큰 글자 한 칸 23.5 cm(5자 = 1.175 m), 작은 글자 8.8 cm(3자 = 0.264 m), 글씨 두께 2.5 cm, 벽에서 2 cm 띄움
       const cells = [...'船場美術館'].map((ch, i) => ({ ch, s: CH / SIGN_UPM, x: -CH / 2, y: (4 - i) * CH })).concat([...'神戸店'].map((ch, i) => ({ ch, s: SUB / SIGN_UPM, x: -CH / 2 - GAP - SUB, y: 0.02 * F + (2 - i) * SUB })));
       const parse = (d) => [...d.matchAll(/([MLHVQCZ])([^MLHVQCZ]*)/g)].map((m) => [m[1], (m[2].match(/-?[\d.]+/g) || []).map(Number)]);
@@ -187,7 +187,8 @@ export function buildProp(p) {
       //   'box' = 타공 박스(12/2, 간판 업체 제안 — 이 크기의 한자는 채널 글자로 못 만든다): 검은 금속 박스(두께 5 cm)에 글자를 뚫고 안에서 비춤 + 박스 뒤로 빛이 번짐
       const panel = p.mount === 'panel'; const LZ = panel ? 0.04 : OFF, LD = panel ? 0.02 : DEPTH;
       const BXC = -(GAP + SUB) / 2, BYC = 2.485 * CH;   // 글자 묶음(큰 글자 + 작은 글자)의 가운데 — 박스는 이 점을 중심으로 500 × 1200
-      const PX0 = boxed ? BXC - 0.25 : -CH / 2 - GAP - SUB - 0.045, PX1 = boxed ? BXC + 0.25 : CH / 2 + 0.075, PY0 = boxed ? BYC - 0.6 : -0.07, PY1 = boxed ? BYC + 0.6 : 5 * CH + 0.07, TRX = CH / 2 + 0.02;   // 아크릴 판 약 49 × 131.5 cm / 타공 박스 50 × 120 cm, TRX = 전선 줄기 자리(글자 오른쪽)
+      const PX0 = slab ? BXC - 0.25 : -CH / 2 - GAP - SUB - 0.045, PX1 = slab ? BXC + 0.25 : CH / 2 + 0.075, PY0 = slab ? BYC - 0.6 : -0.07, PY1 = slab ? BYC + 0.6 : 5 * CH + 0.07, TRX = CH / 2 + 0.02;   // 아크릴 판 약 49 × 131.5 cm / 타공 박스 50 × 120 cm, TRX = 전선 줄기 자리(글자 오른쪽)
+      const WOODZ = 0.045; const ink = wood ? (M.ink || (M.ink = new THREE.MeshStandardMaterial({ color: 0x0d0906, roughness: 0.95 }))) : null;   // 원목 현판: 앞면 z 4.5 cm, 새긴 글자는 먹색
       const BOXD = 0.05, BOXZ = 0.02 + BOXD;   // 박스 앞면 z(벽에서 2 cm 띄움 + 두께 5 cm)
       const lit = boxed ? (white ? (M.lw || (M.lw = new THREE.MeshBasicMaterial({ color: 0xf4faff, toneMapped: false }))) : (M.lg || (M.lg = new THREE.MeshBasicMaterial({ color: 0xffdf9e, toneMapped: false })))) : null;
       for (const c of cells) { const sp = new THREE.ShapePath(); let cx = 0, cy = 0; const X = (v) => c.x + v * c.s, Y = (v) => c.y + (v + 120) * c.s;   // 글꼴 기준선 아래 0.12 em 을 칸 바닥으로
@@ -199,14 +200,27 @@ export function buildProp(p) {
           else if (k === 'Q') for (let i = 0; i < n.length; i += 4) { sp.quadraticCurveTo(X(n[i]), Y(n[i + 1]), X(n[i + 2]), Y(n[i + 3])); cx = n[i + 2]; cy = n[i + 3]; }
           else if (k === 'C') for (let i = 0; i < n.length; i += 6) { sp.bezierCurveTo(X(n[i]), Y(n[i + 1]), X(n[i + 2]), Y(n[i + 3]), X(n[i + 4]), Y(n[i + 5])); cx = n[i + 4]; cy = n[i + 5]; }
         }
-        if (boxed) { const m = new THREE.Mesh(new THREE.ShapeGeometry(sp.toShapes(false), 3), lit); m.position.z = BOXZ + 0.0008; m.userData.signLetter = true; g.add(m); continue; }   // 타공: 뚫린 글자 모양이 그대로 빛남(평면)
+        if (slab) { const m = new THREE.Mesh(new THREE.ShapeGeometry(sp.toShapes(false), 3), wood ? ink : lit); m.position.z = (wood ? WOODZ : BOXZ) + 0.0008; m.userData.signLetter = true; g.add(m); continue; }   // 타공: 뚫린 글자 모양이 그대로 빛남(평면)
         const geo = new THREE.ExtrudeGeometry(sp.toShapes(false), { depth: LD, bevelEnabled: false, curveSegments: 2 }); const m = new THREE.Mesh(geo, [gold, side]); m.position.z = LZ; m.userData.signLetter = true; g.add(m); }
       // 뒤쪽 간접 조명: 같은 윤곽을 흐리게(그림자 번짐) 그린 판을 벽에 붙여 더하기 혼합 — Safari 에 canvas filter 가 없어 shadowBlur 로 번지게 한다
-      if (!boxed) { const W = 0.80, H = 1.48, x0 = -CH / 2 - 0.05 - SUB - 0.13, y0 = -0.15, PX = 640; const cv = document.createElement('canvas'); cv.width = Math.round(PX * W / H); cv.height = PX; const k = PX / H; const c2 = cv.getContext('2d');
+      if (!slab) { const W = 0.80, H = 1.48, x0 = -CH / 2 - 0.05 - SUB - 0.13, y0 = -0.15, PX = 640; const cv = document.createElement('canvas'); cv.width = Math.round(PX * W / H); cv.height = PX; const k = PX / H; const c2 = cv.getContext('2d');
         for (const [blur, alpha] of [[k * 0.09, 0.8], [k * 0.045, 0.9], [k * 0.02, 0.9], [k * 0.008, 0.7]]) { c2.shadowColor = `rgba(${glowRGB},${alpha})`; c2.shadowBlur = blur; c2.shadowOffsetX = cv.width * 2; c2.fillStyle = '#000';
           for (const c of cells) { c2.save(); c2.translate((c.x - x0) * k - cv.width * 2, (H - (c.y - y0)) * k - 120 * c.s * k); c2.scale(c.s * k, -c.s * k); c2.fill(new Path2D(SIGN_GLYPHS[c.ch].d)); c2.restore(); } }
         const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
         const glow = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); glow.position.set(x0 + W / 2, y0 + H / 2, 0.003); glow.userData.signGlow = true; g.add(glow); }
+      if (wood) {   // 원목 현판(12/2): 가장자리가 자연스럽게 굽은 통원목 판(약 50 × 120 × 3.5 cm)에 글자를 새기고 먹을 채움 — 조명·배선 없음(위 스포트라이트로 비춤)
+        if (!M.wd) { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 640; const c2 = cv.getContext('2d'); const gr = c2.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, '#8a5a30'); gr.addColorStop(0.3, '#b07c46'); gr.addColorStop(0.62, '#a06c3a'); gr.addColorStop(1, '#7a4c28'); c2.fillStyle = gr; c2.fillRect(0, 0, 256, 640);
+          let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+          for (let i = 0; i < 70; i++) { const x0 = rnd() * 256, amp = 3 + rnd() * 9, ph = rnd() * 6, fq = 0.004 + rnd() * 0.01; c2.strokeStyle = rnd() < 0.7 ? `rgba(60,34,14,${0.10 + rnd() * 0.22})` : `rgba(230,180,120,${0.08 + rnd() * 0.12})`; c2.lineWidth = 0.6 + rnd() * 1.8; c2.beginPath(); for (let y = 0; y <= 640; y += 8) { const x = x0 + amp * Math.sin(y * fq + ph) + 3 * Math.sin(y * 0.05 + ph * 2); if (y) c2.lineTo(x, y); else c2.moveTo(x, y); } c2.stroke(); }
+          for (const [kx, ky, kr] of [[70, 80, 9], [190, 520, 7]]) { const g2 = c2.createRadialGradient(kx, ky, 1, kx, ky, kr * 2.2); g2.addColorStop(0, 'rgba(40,22,10,0.85)'); g2.addColorStop(1, 'rgba(40,22,10,0)'); c2.fillStyle = g2; c2.beginPath(); c2.ellipse(kx, ky, kr * 1.4, kr * 2.4, 0, 0, Math.PI * 2); c2.fill(); }
+          M.wd = new THREE.CanvasTexture(cv); M.wd.colorSpace = THREE.SRGBColorSpace; M.wd.wrapS = M.wd.wrapT = THREE.RepeatWrapping; }
+        const pw = PX1 - PX0, ph = PY1 - PY0; const tex = M.wd.clone(); tex.needsUpdate = true; tex.repeat.set(1 / pw, 1 / ph); tex.offset.set(-PX0 / pw, -PY0 / ph);
+        const wob = (t, k) => 0.013 * Math.sin(t * 9.2 + k) + 0.008 * Math.sin(t * 23.7 + k * 2.1) + 0.005 * Math.sin(t * 51 + k); const N = 28; const sh = new THREE.Shape();
+        for (let i = 0; i <= N; i++) { const x = PX1 + wob(i / N, 1), y = PY0 + ph * i / N; if (i) sh.lineTo(x, y); else sh.moveTo(x, y); }
+        for (let i = 0; i <= N; i++) sh.lineTo(PX0 + wob(i / N, 4), PY1 - ph * i / N); sh.closePath();
+        const face = new THREE.MeshStandardMaterial({ map: tex, color: new THREE.Color(1.45, 1.4, 1.4), roughness: 0.8 }), bark = M.bk || (M.bk = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x4a3018).multiplyScalar(1.5), roughness: 0.95 }));
+        const sm = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1, curveSegments: 2 }), [face, bark]); sm.position.z = 0.006; sm.userData.signWood = true; g.add(sm);
+      }
       if (boxed) {   // 박스 본체 + 박스 뒤에서 벽으로 번지는 빛(사각 테두리 후광)
         const pw = PX1 - PX0, ph = PY1 - PY0, pcx = (PX0 + PX1) / 2, pcy = (PY0 + PY1) / 2; const bm = M.bx || (M.bx = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.55, metalness: 0.35 }));
         const bxm = box(pw, ph, BOXD, bm, pcx, pcy, 0.02 + BOXD / 2); bxm.userData.signBox = true; g.add(bxm);
@@ -222,7 +236,7 @@ export function buildProp(p) {
         for (const [w, h, x, y] of [[pw, 0.004, pcx, PY0 + 0.002], [pw, 0.004, pcx, PY1 - 0.002], [0.004, ph, PX0 + 0.002, pcy], [0.004, ph, PX1 - 0.002, pcy]]) g.add(box(w, h, 0.0085, edge, x, y, 0.024));   // 판 테두리(빛을 받아 밝게 보임)
         for (const x of [PX0 + 0.025, PX1 - 0.025]) for (const y of [PY0 + 0.03, pcy, PY1 - 0.03]) { const b = cyl(0.011, 0.011, 0.038, bolt, x, y, 0.019, 14); b.rotation.x = Math.PI / 2; b.userData.signBolt = true; g.add(b); }   // 다보 볼트 6개(벽에서 2 cm 띄움)
       }
-      if (p.wire) {   // 배선 보기(설명용): 주황 실선 = 보이는 쪽(판 뒤) 전선, 주황 점선 = 벽 속 전선. 실제로는 글자·판 뒤에 숨긴다
+      if (p.wire && !wood) {   // 배선 보기(설명용): 주황 실선 = 보이는 쪽(판 뒤) 전선, 주황 점선 = 벽 속 전선. 실제로는 글자·판 뒤에 숨긴다
         const kS = p.scale || 1, yTop = (2.15 - (p.y || 0)) / kS; const wm = M.wr || (M.wr = new THREE.MeshBasicMaterial({ color: 0xff8a1e, toneMapped: false })); const T = 0.009;
         const seg = (x0, y0, x1, y1, z, dashed) => { const L = Math.hypot(x1 - x0, y1 - y0); if (L < 0.002) return; const hz = Math.abs(x1 - x0) > Math.abs(y1 - y0); const n = dashed ? Math.max(1, Math.round(L / 0.05)) : 1;
           for (let i = 0; i < n; i++) { const a = i / n, b = dashed ? (i + 0.6) / n : 1; const mx = x0 + (x1 - x0) * (a + b) / 2, my = y0 + (y1 - y0) * (a + b) / 2, l = L * (b - a); const m = box(hz ? l : T, hz ? T : l, 0.004, wm, mx, my, z); m.userData.signWire = true; g.add(m); } };
@@ -236,7 +250,7 @@ export function buildProp(p) {
         const lab = (t, y) => { const m = labelPlate(t, 0.38, 0.108, '#2b2118', '#ffd9a8'); m.position.set(PX0 - 0.24, y, 0.006); m.userData.signLabel = true; g.add(m); };
         lab('전원 장치 + 콘센트\n(벽 위)', yTop - 0.065); lab(boxed ? '박스 뒤 구멍 1개\n→ 벽 속 배선' : panel ? '판 뒤 구멍 1개\n→ 벽 속 배선' : '글자마다 구멍\n→ 벽 속 배선', 0.89); lab('주황 = 전선\n점선 = 벽 속', 0.76);
       }
-      g.userData.signLight = white ? 'white' : 'warm';
+      g.userData.signLight = wood ? 'none' : white ? 'white' : 'warm';
       break;
     }
     case 'oval_mirror': {   // 금테 타원 거울(바로크 장식, 약 64×92 cm) — 벽에 붙임(+Z 앞), '높이(y)' = 거울 아래 끝
