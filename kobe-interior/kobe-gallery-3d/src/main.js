@@ -11,7 +11,7 @@ import { TOUR_E, tourAt, playTour, tourDuration } from './tour.js';
 import { LANG, ONLY_SLOT, tr, installDomTranslator } from './i18n.js';
 installDomTranslator();   // 일본어 화면(ja.html)에서만 동작
 import presetCPhone from './presets/c_phone_20261027.json';
-import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower } from './presets/ikea_corner.js';
+import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2 } from './presets/ikea_corner.js';
 
 // 저장소에 보관된 디자인 — 어느 기기에서든 불러올 수 있다. seedSlot: 그 안이 비어 있으면 처음 열 때 자동으로 채움
 const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10/27)', seedSlot: 'C', design: presetCPhone },
@@ -89,7 +89,8 @@ const PATCHES = [{ id: 'd_upper_mirrors_20261028', slot: 'D', apply: applyUpperM
   { id: 'f_sign_panel_20261202', slot: 'F', apply: applyHaloSignPanel, msg: 'F안: 간판을 아크릴 판 방식으로 바꾸고 배선을 표시했습니다(간판을 누르면 아래 버튼으로 되돌릴 수 있습니다)' },
   { id: 'f_no_rec_mirror_20261202', slot: 'F', apply: applyNoRecMirror, msg: 'F안: 레지 위 둥근 거울을 뗐습니다' },
   { id: 'f_sign_box_20261202', slot: 'F', apply: applyHaloSignBox, msg: 'F안: 간판을 타공 박스 방식으로 바꿨습니다(간판을 누르면 아래 방식 버튼으로 바꿀 수 있습니다)' },
-  { id: 'f_sign_power_20261212', slot: 'F', apply: applyHaloSignPower, msg: 'F안: 간판 전원을 조명 스위치와 같은 회로로 바꿨습니다(콘센트 없음)' } ];
+  { id: 'f_sign_power_20261212', slot: 'F', apply: applyHaloSignPower, msg: 'F안: 간판 전원을 조명 스위치와 같은 회로로 바꿨습니다(콘센트 없음)' },
+  { id: 'f_register_v2_20261212', slot: 'F', apply: applyRegisterV2, msg: 'F안: 레지를 1.52 m(+ 보조 상판 0.45)로 바꾸고 밑에 물감 선반을 넣었습니다' } ];
 
 const $ = (s) => document.querySelector(s);
 const errors = []; window.__viewerErrors = errors; window.__viewerReady = false;
@@ -161,7 +162,7 @@ canvas.addEventListener('pointerup', (e) => {
   if (finishDrag(e)) return;
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return; downAt = null;
   if (editor && (viewer.mode === 'reconstructed' || viewer.mode === 'interior') && !editor.placing && !editor.measuring) {   // 문을 누르면 열고 닫기
-    const door = editor.doorAt(e); if (door) { const open = editor.toggleDoor(door); const sw = door.userData.swing, curtain = sw.kind === 'scale'; toast(curtain ? `${sw.label || '커튼'} ${open ? '걷힘' : '쳐짐'}` : sw.prop ? `${sw.label} ${open ? '올림 — 상판 0.8 m 연장' : '내림'}` : `${door.name === 'stall_door_leaf' ? '양변기 칸 문' : '화장실 문'} ${open ? '열림' : '닫힘'}`); return; }
+    const door = editor.doorAt(e); if (door) { const open = editor.toggleDoor(door); const sw = door.userData.swing, curtain = sw.kind === 'scale'; toast(curtain ? `${sw.label || '커튼'} ${open ? '걷힘' : '쳐짐'}` : sw.prop ? `${sw.label} ${open ? `올림 — 상판 ${sw.ext || 0.8} m 연장` : '내림'}` : `${door.name === 'stall_door_leaf' ? '양변기 칸 문' : '화장실 문'} ${open ? '열림' : '닫힘'}`); return; }
   }
   if (editor && editor.enabled && (viewer.mode === 'reconstructed' || viewer.mode === 'interior')) { editor.onClick(e); return; }
 });

@@ -252,6 +252,12 @@ try {
     if (!cr.on || cr.ceil !== '#ffffff' || cr.n < 40) throw new Error('F안 천장 몰딩/흰 천장 이상 ' + JSON.stringify(cr)); }
   { const sg = await pf.evaluate(() => { const ps = window.__store.design.props; let letters = 0, glow = 0; window.__editor.props.traverse((o) => { if (o.userData.signLetter) letters++; if (o.userData.signGlow) glow++; }); const p = ps.find((q) => q.type === 'halo_sign'); return { n: ps.filter((q) => q.type === 'halo_sign').length, old: ps.filter((q) => q.type === 'brand_sign').length, letters, glow, x: p?.x, z: p?.z }; });
     if (sg.n !== 1 || sg.old !== 0 || sg.letters !== 8 || sg.glow !== 1 || Math.abs(sg.z + 0.088) > 0.01) throw new Error('F안 간접 조명 간판 이상 ' + JSON.stringify(sg)); }
+  { // 12/12 F안 레지: 고정 1.52 × 0.445 × H 1.011 + 보조 상판 0.45, 남쪽 끝은 남쪽 벽·손님 쪽 면은 벽 2 에서 1.05, 2L 물감 36병·눕힌 포장 상자 2묶음. E안 레지는 그대로
+    const rg = await pf.evaluate(() => { const s = window.__store, e = window.__editor; const r = s.design.props.find((p) => p.type === 'register'); const g = e.props.children.find((o) => o.userData?.propId === r.id) || e.props;
+      let leaf = null, board = null, paint = null, stacks = 0; g.traverse((o) => { if (o.name === 'register_leaf') leaf = o; if (o.name === 'register_leaf_board') board = o; if (o.name === 'register_paint_2l') paint = o; if (o.name === 'register_flat_boxes') stacks++; });
+      const E = s.getSlot('E').props.find((p) => p.type === 'register');
+      return { v: r.v, x: r.x, z: r.z, leaf: !!leaf, ext: leaf?.userData.swing?.ext, lw: board?.geometry.parameters.width, n: paint?.count, stacks, ev: E?.v, ez: E?.z }; });
+    if (rg.v !== 2 || Math.abs(rg.x + 3.127) > 1e-3 || Math.abs(rg.z - 1.24) > 1e-3 || !rg.leaf || rg.ext !== 0.45 || Math.abs(rg.lw - 0.45) > 1e-6 || rg.n !== 36 || rg.stacks !== 2 || rg.ev === 2 || Math.abs(rg.ez - 1.45) > 1e-3) throw new Error('F안 새 레지 이상 ' + JSON.stringify(rg)); }
   { const rm = await pf.evaluate(() => window.__store.design.props.filter((p) => p.type === 'round_mirror').length); if (rm !== 0) throw new Error('F안에 레지 위 둥근 거울이 남아 있음 ' + rm); }
   { // 아치(벽 목록에 없는 벽)를 눌러도 오류가 나지 않는다 — 끌기 대상이 아니고, 없는 벽을 고르면 선택이 풀린다
     const r = await pf.evaluate(() => { const e = window.__editor; const errs0 = window.__viewerErrors.length; let arch = null; e.closureG.traverse((o) => { if (o.userData.pick?.kind === 'closure' && o.userData.pick.id === 'hall_arch') arch = o; });
