@@ -379,3 +379,9 @@ export function applyPhotoCageSconces(base) {
   d.editedAt = Date.now(); return d;
 }
 
+// 12/12: 사진 코너 2개를 뺀 나머지 벽등(W2 2개 · 동쪽 벽 2개 · 창 벽 1개)은 황동 삿갓 벽등(구즈넥 팔)으로
+export function applyBrassConeSconces(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'wall_sconce' && p.id !== 'sc_l' && p.id !== 'sc_r' && p.style !== 'cage') { p.style = 'brass'; p.color = null; }
+  d.editedAt = Date.now(); return d;
+}
+

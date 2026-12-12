@@ -407,6 +407,20 @@ export function buildProp(p) {
         const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshBasicMaterial({ map: buildProp._glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.45 })); glow.position.set(0, -0.2, 0.006); g.add(glow);   // 갓 아래로 벽에 번지는 빛
         break;
       }
+      if (p.style === 'brass') {   // 12/12: 황동 삿갓 벽등(참고 사진 — 둥근 두 단 받침 + 위로 솟았다 내려오는 구즈넥 팔 + 소켓 컵 + 납작한 삿갓 갓, 갓 아래 알전구). 갓 지름 약 23 cm · 높이 약 24 cm · 벽에서 약 29 cm. 갓 중심이 로컬 y 0
+        const col = c || 0xc9a24e, br = std(col, { metalness: 0.85, roughness: 0.3 }), HZ = 0.17, PY = 0.07;
+        const disc = (r0, r1, d, z) => { const m = cyl(r0, r1, d, br, 0, PY, z, 28); m.rotation.x = Math.PI / 2; return m; };
+        g.add(disc(0.056, 0.056, 0.01, 0.005), disc(0.03, 0.047, 0.016, 0.018), disc(0.012, 0.012, 0.012, 0.03));   // 둥근 벽 받침(가장자리 단 + 볼록한 가운데 + 팔 뿌리)
+        for (const dx of [-0.036, 0.036]) g.add(disc(0.004, 0.004, 0.004, 0.012).translateX(dx));                   // 나사 2개
+        { const P = [[PY, 0.03], [PY + 0.004, 0.058], [PY + 0.04, 0.078], [PY + 0.1, 0.088], [PY + 0.135, 0.112], [PY + 0.138, 0.142], [PY + 0.105, 0.166], [0.098, HZ]].map(([y, z]) => new THREE.Vector3(0, y, z));
+          g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 28, 0.0062, 8), br)); }       // 구즈넥 팔
+        g.add(cyl(0.021, 0.028, 0.072, br, 0, 0.064, HZ, 20), cyl(0.034, 0.034, 0.012, br, 0, 0.026, HZ, 24));      // 소켓 컵 + 갓 위 칼라
+        const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.115, 0.045, 40, 1, true), new THREE.MeshStandardMaterial({ color: col, metalness: 0.85, roughness: 0.3, side: THREE.DoubleSide })); shade.position.set(0, 0, HZ); g.add(shade);   // 납작한 삿갓 갓
+        { const rim = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.003, 6, 40), br); rim.rotation.x = Math.PI / 2; rim.position.set(0, -0.0225, HZ); g.add(rim); }
+        { const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.024, 14, 12), std(0xfff0c8, { emissive: 0xffc878, emissiveIntensity: 2.0 })); bulb.position.set(0, -0.03, HZ); g.add(bulb); }   // 갓 아래로 살짝 나온 알전구
+        const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshBasicMaterial({ map: buildProp._glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.45 })); glow.position.set(0, -0.22, 0.006); g.add(glow);   // 갓 아래로 벽에 번지는 빛
+        break;
+      }
       const brass = std(c || 0xb08d4a, { metalness: 0.8, roughness: 0.32 }), cream = std(0xf1ead9, { roughness: 0.6 }), ivory = std(0xe2dfd6, { roughness: 0.7 });
       const glass = new THREE.MeshStandardMaterial({ color: 0xf4fafa, transparent: true, opacity: 0.5, roughness: 0.05, metalness: 0.1 });
       g.add(box(0.06, 0.075, 0.04, ivory, -0.004, -0.245, 0.02));                                              // 아이보리 박스(전선 접속함)
