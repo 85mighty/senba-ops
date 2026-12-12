@@ -367,3 +367,9 @@ export function applyPhotoBackWainscot(base) {
   d.editedAt = Date.now(); return d;
 }
 
+// 12/12: 간판 전원 확정 — 전원 장치(SMPS)는 간판 뒤(박스 안)에 숨기고, 레일 조명과 같은 회로에서 100V 를 벽 속으로 받는다 → 레일 조명을 켜고 끄면 간판도 같이, 벽 밖으로 나오는 선 없음
+export function applyHaloSignRail(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'halo_sign') p.power = 'rail';
+  d.editedAt = Date.now(); return d;
+}
+

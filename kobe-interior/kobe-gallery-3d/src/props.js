@@ -290,14 +290,18 @@ export function buildProp(p) {
         const zv = panel ? 0.017 : 0.0045, yHole = (panel || boxed) ? PY1 - 0.035 : yTop;
         if (!boxed) for (let i = 0; i < 5; i++) seg(CH / 2 - 0.035, i * CH + CH / 2, TRX, i * CH + CH / 2, zv, !panel);   // 글자마다 한 가닥 → 줄기
         if (!boxed) seg(TRX, CH / 2, TRX, yHole, zv, !panel);   // 타공 박스는 전선이 박스 안에 있어 보이지 않는다
-        if (panel || boxed) { const gr = cyl(0.012, 0.012, 0.006, std(0x1c1c1c), TRX, yHole, 0.004, 14); gr.rotation.x = Math.PI / 2; g.add(gr); seg(TRX, yHole, TRX, yTop, 0.0045, true); }   // 판 뒤 구멍 1개 → 벽 속
-        { const m = box(T, 0.045, 0.004, wm, TRX, yTop + 0.0225, 0.0045); m.userData.signWire = true; g.add(m); const m2 = box(T, T, 0.03, wm, TRX, yTop + 0.045, -0.009); g.add(m2); }   // 벽 위끝을 넘어 전원 장치로
-        g.add(box(0.16, 0.04, 0.028, std(0x2b2b2b, { roughness: 0.5 }), TRX - 0.02, yTop + 0.02, -0.018));    // 전원 장치(SMPS, 슬림형) — 벽 위끝 앞쪽 턱에 올림
-        const sw = p.power === 'switch';   // 전원 방식(12/12): 'switch' = 매장 조명 스위치와 같은 회로에서 100V 배선을 벽 속으로 받아 전원 장치에 직결 / 그 밖 = 콘센트에 꽂기
-        if (sw) { seg(TRX - 0.1, yTop + 0.02, TRX - 0.38, yTop + 0.02, -0.018, true); const pl = box(0.045, 0.07, 0.012, std(0xf1eee6, { roughness: 0.6 }), TRX - 0.405, yTop + 0.02, -0.018); pl.userData.signWire = true; g.add(pl); g.add(box(0.012, 0.03, 0.006, std(0x9a9a92), TRX - 0.405, yTop + 0.02, -0.0105)); }   // 점선 = 조명 스위치 회로로 가는 100V 배선(벽 속), 흰 판 = 스위치를 뜻하는 표시
+        // 전원 방식(12/12): 'rail' = 전원 장치(SMPS)를 간판 뒤(박스 안)에 숨기고 레일 조명과 같은 회로의 100V 를 벽 속으로 받는다 — 벽 밖으로 나오는 선이 없다(간판 업체 사장님 확인)
+        //                   'switch' = 매장 조명 스위치와 같은 회로에서 100V 배선을 벽 속으로 받아 벽 위 전원 장치에 직결 / 그 밖 = 벽 위 전원 장치를 콘센트에 꽂기
+        const rail = p.power === 'rail', sw = p.power === 'switch', yIn = yTop - 0.045;
+        if (panel || boxed) { const gr = cyl(0.012, 0.012, 0.006, std(0x1c1c1c), TRX, yHole, 0.004, 14); gr.rotation.x = Math.PI / 2; g.add(gr); seg(TRX, yHole, TRX, rail ? yIn : yTop, 0.0045, true); }   // 판 뒤 구멍 1개 → 벽 속
+        if (rail) seg(TRX, yIn, TRX - 0.42, yIn, 0.0045, true);   // 벽 속에서 레일 조명 회로로 가는 100V 배선(점선) — 벽 위로 넘어가는 선·벽 위 전원 장치 없음
+        else { const m = box(T, 0.045, 0.004, wm, TRX, yTop + 0.0225, 0.0045); m.userData.signWire = true; g.add(m); const m2 = box(T, T, 0.03, wm, TRX, yTop + 0.045, -0.009); g.add(m2);   // 벽 위끝을 넘어 전원 장치로
+          g.add(box(0.16, 0.04, 0.028, std(0x2b2b2b, { roughness: 0.5 }), TRX - 0.02, yTop + 0.02, -0.018)); }   // 전원 장치(SMPS, 슬림형) — 벽 위끝 앞쪽 턱에 올림
+        if (rail) {} else if (sw) { seg(TRX - 0.1, yTop + 0.02, TRX - 0.38, yTop + 0.02, -0.018, true); const pl = box(0.045, 0.07, 0.012, std(0xf1eee6, { roughness: 0.6 }), TRX - 0.405, yTop + 0.02, -0.018); pl.userData.signWire = true; g.add(pl); g.add(box(0.012, 0.03, 0.006, std(0x9a9a92), TRX - 0.405, yTop + 0.02, -0.0105)); }   // 점선 = 조명 스위치 회로로 가는 100V 배선(벽 속), 흰 판 = 스위치를 뜻하는 표시
         else { g.add(box(0.07, 0.04, 0.028, std(0xf1eee6, { roughness: 0.6 }), TRX - 0.17, yTop + 0.02, -0.018)); g.add(box(0.05, T, T, wm, TRX - 0.12, yTop + 0.02, -0.018)); }   // 콘센트 + 플러그 코드
         const lab = (t, y) => { const m = labelPlate(t, 0.38, 0.108, '#2b2118', '#ffd9a8'); m.position.set(PX0 - 0.24, y, 0.006); m.userData.signLabel = true; g.add(m); };
-        lab(sw ? '전원 장치(SMPS)\n(벽 위)' : '전원 장치 + 콘센트\n(벽 위)', yTop - 0.065); if (sw) lab('조명 스위치와\n같은 회로', yTop - 0.2); lab(boxed ? '박스 뒤 구멍 1개\n→ 벽 속 배선' : panel ? '판 뒤 구멍 1개\n→ 벽 속 배선' : '글자마다 구멍\n→ 벽 속 배선', 0.89); lab('주황 = 전선\n점선 = 벽 속', 0.76);
+        if (rail) { lab('전원 장치(SMPS)\n간판 뒤에 숨김', yTop - 0.065); lab('레일 조명과 같은 회로\n같이 켜지고 꺼짐', yTop - 0.2); }
+        else { lab(sw ? '전원 장치(SMPS)\n(벽 위)' : '전원 장치 + 콘센트\n(벽 위)', yTop - 0.065); if (sw) lab('조명 스위치와\n같은 회로', yTop - 0.2); } lab(boxed ? '박스 뒤 구멍 1개\n→ 벽 속 배선' : panel ? '판 뒤 구멍 1개\n→ 벽 속 배선' : '글자마다 구멍\n→ 벽 속 배선', 0.89); lab(rail && boxed ? '점선 = 벽 속 전선\n밖으로 안 나옴' : '주황 = 전선\n점선 = 벽 속', 0.76);
       }
       g.userData.signLight = wood ? 'none' : white ? 'white' : 'warm';
       break;
