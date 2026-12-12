@@ -527,12 +527,22 @@ export class Editor {
   scheduleAutoHide() { if (this._ah) return; this._ah = setTimeout(() => { this._ah = null; this.runAutoHide(); }, 120); }
   runAutoHide() {
     const cam = this.v.camera.position, tgt = this.v.controls.target; const next = new Set();
+    const rb = this.meta.room_bounds, C = this.meta.ceiling_height_m || 2.38;
+    const outside = cam.y > C + 0.05 || !rb || cam.x < rb.x[0] || cam.x > rb.x[1] || cam.z < rb.z[0] || cam.z > rb.z[1] || inExterior(this.meta, cam.x, cam.z) || inOutside(this.meta, cam.x, cam.z);
+    const len = cam.distanceTo(tgt), spread = 0.7 * Math.tan(((this.v.camera.fov || 55) * Math.PI) / 360) * Math.max(this.v.camera.aspect || 1, 0.75);
     for (const w of this.walls()) {
       if (w.two_sided) continue; const ax = w.axis === 'x' ? 0 : 2; const other = 2 - ax; const c = [cam.x, cam.y, cam.z], t = [tgt.x, tgt.y, tgt.z];
       const sideCam = (c[ax] - w.offset) * w.inward, sideTgt = (t[ax] - w.offset) * w.inward;
       const inSpan = (p) => p[other] > w.from - 0.3 && p[other] < w.to + 0.3;
       // 카메라가 벽 바깥(안쪽 반대)이고 주시점이 안쪽이면 이 벽이 시야를 막는다
-      if (sideCam < 0.05 && sideTgt > 0 && (inSpan(c) || inSpan(t))) next.add(w.id);
+      if (!(sideCam < 0.05 && sideTgt > 0)) continue;
+      if (inSpan(c) || inSpan(t)) { next.add(w.id); continue; }
+      // 12/12: 매장 밖·천장 위에서 비스듬히 내려다볼 때(예: 남서쪽에서 레지 밑 선반 보기)는 카메라도 주시점도 벽 길이 범위 밖이라 위 조건에 안 걸린다
+      //  → 시선(카메라→주시점)이 벽 평면을 지나는 점이 벽 길이 범위 근처(거리에 비례한 화면 폭만큼 여유)면 숨긴다
+      if (!outside || Math.abs(t[ax] - c[ax]) < 1e-6) continue;
+      const k = (w.offset - c[ax]) / (t[ax] - c[ax]); if (k <= 0 || k >= 1) continue;
+      const u = c[other] + k * (t[other] - c[other]), m = 0.3 + spread * k * len;
+      if (u > w.from - m && u < w.to + m) next.add(w.id);
     }
     const changed = next.size !== this._autoHidden.size || [...next].some((x) => !this._autoHidden.has(x));
     if (changed) { this._autoHidden = next; this.applyHidden(); }
