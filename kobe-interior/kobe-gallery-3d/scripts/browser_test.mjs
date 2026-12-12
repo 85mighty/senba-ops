@@ -248,6 +248,10 @@ try {
     // 12/12: 창 벽(W9)에도 액자 프레임 — 창 아래마다 3 칸, 낮은 프레임이라 창(아래끝 0.55)으로 올라가지 않는다
     if (fr.n < 10 || fr.cross !== 0 || (fr.noFrame || []).includes('wall_z_8') || !fr.wf || fr.wf.length !== 6 || fr.win !== 48 || fr.winTop > 0.45 || fr.wy.some((y) => y[0] < 0.11 || y[1] > 0.45)
       || fr.wf.filter((f) => f[0] > -3.71 && f[1] < -0.93).length !== 3 || fr.wf.filter((f) => f[0] > -0.71 && f[1] < 2.07).length !== 3) throw new Error('F안 액자 프레임 배치 이상 ' + JSON.stringify(fr)); }
+  // 12/12: F안은 입구 레드 카펫 없음(견적 외) — E안은 그대로
+  { const cp = await pf.evaluate(() => { const e = window.__editor, s = window.__store; const cnt = () => { let n = 0; e.closureG.traverse((o) => { if (o.isMesh && o.userData.surface === 'floor' && o.geometry.type === 'PlaneGeometry') n++; }); return n; };
+      const f = cnt(), off = !!s.design.floorOff?.reception; window.__switchSlot('E'); const en = cnt(); window.__switchSlot('F'); return { f, off, en, back: cnt() }; });
+    if (cp.f !== 0 || !cp.off || cp.en !== 2 || cp.back !== 0) throw new Error('F안 레드 카펫 제거 이상 ' + JSON.stringify(cp)); }
   // 12/12: '거울 기둥' 강조(분홍 선·글씨)는 기본 꺼짐, 켜면 실제 거울 기둥(wide_column_11) 자리에만
   { const hl = await pf.evaluate(() => { const V = window.__viewer; const cnt = () => { let n = 0; V.highlight.traverse((c) => { if (c.isLineSegments || c.isSprite) n++; }); return n; }; const off = cnt(); V.updateHighlight(true); let x = null; V.highlight.traverse((c) => { if (c.isLineSegments) x = c.position.x; }); const on = cnt(); V.updateHighlight(false);
       return { off, on, x, central: V.meta.central_wide_column, box: document.querySelector('#highlightColumn').checked }; });

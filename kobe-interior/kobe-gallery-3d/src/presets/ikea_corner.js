@@ -397,6 +397,7 @@ export function applyQuoteOnly(base) {
 export function restoreFurniture(base) {
   const d = JSON.parse(JSON.stringify(base || {})); const back = (d.stash || {}).furniture || []; const ids = new Set((d.props || []).map((p) => p.id));
   d.props = [...(d.props || []), ...back.filter((p) => !ids.has(p.id))]; if (d.stash) { delete d.stash.furniture; if (!Object.keys(d.stash).length) delete d.stash; }
+  delete d.floorOff;                                                                                   // 입구 레드 카펫도 같이 돌아온다
   d.editedAt = Date.now(); return d;
 }
 
@@ -409,3 +410,6 @@ export function applyHaloSignWireOff(base) {
 // 12/12: 창 벽(W9) 허리 판넬에도 액자 프레임 — 창 아래는 낮은 판넬 높이에 맞춘 낮은 프레임(11/26 의 '창 벽은 프레임 없이' 를 되돌림)
 export function applyWindowFrames(base) { const d = JSON.parse(JSON.stringify(base || {})); const lo = (d.global || {}).lower; if (!lo) return d;
   d.global = { ...d.global, lower: { ...lo, noFrame: (lo.noFrame || []).filter((id) => id !== 'wall_z_8') } }; d.editedAt = Date.now(); return d; }
+
+// 12/12: 입구·레지 앞 레드 카펫(리셉션 막기의 floor)을 걷는다 — 견적에 없는 항목. 바닥은 원래 마루 그대로
+export function applyNoCarpet(base) { const d = JSON.parse(JSON.stringify(base || {})); d.floorOff = { ...(d.floorOff || {}), reception: true }; d.editedAt = Date.now(); return d; }
