@@ -446,3 +446,13 @@ export function applyN2SconceCenter(base) {
   for (const p of d.props || []) if (p.type === 'wall_sconce' && Math.abs(p.z - N2_HALL_Z) < 0.1 && p.x > -3.9 && p.x < -1.7) { p.x = COLUMN_WALL2_MID_X; p.z = N2_HALL_Z - 0.004; p.rot = Math.PI; n++; }
   if (n) d.editedAt = Date.now(); return d;
 }
+
+// 12/12 확정: 체험 스폿 ② 팀은 레지 뒤 벽(N2) 홀 쪽 면 앞에서 그리고, 벽등은 그 팀의 이젤과 이젤 사이 = 큰 기둥 ↔ 벽 2 한가운데(x −2.426)에 단다.
+//  · 이 면에 벽등이 아직 없으면(기본 배치) 벽 2 의 남쪽 벽등(sx_w2_2)을 이 자리로 옮긴다 — 이미 있으면 그대로
+//  · 스폿 ② 2인 세트(cs_w2)가 예전 기본 자리(벽 2 쪽)에 그대로면 N2 앞 가운데로 옮긴다(치워 둔 보관함 안에 있어도) — 세트 폭 1.71 이라 기둥·벽 2 와 양쪽 약 0.67 씩 남는다
+export function applyN2TeamLamp(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); const onN2 = (p) => p.type === 'wall_sconce' && Math.abs(p.z - N2_HALL_Z) < 0.1 && p.x > -3.9 && p.x < -1.7;
+  if (!(d.props || []).some(onN2)) { const sc = (d.props || []).find((p) => p.id === 'sx_w2_2' && p.type === 'wall_sconce' && p.x < -3.9); if (sc) { sc.x = COLUMN_WALL2_MID_X; sc.z = N2_HALL_Z - 0.004; sc.rot = Math.PI; } }
+  for (const list of [d.props || [], d.stash?.furniture || []]) for (const p of list) if (p.id === 'cs_w2' && Math.abs(p.x - COUPLE_SET_W2.x) < 0.02 && Math.abs(p.z - COUPLE_SET_W2.z) < 0.02) { p.x = COLUMN_WALL2_MID_X; p.z = N2_HALL_Z - 0.15; p.rot = Math.PI; }
+  d.editedAt = Date.now(); return d;
+}
