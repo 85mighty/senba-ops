@@ -456,3 +456,12 @@ export function applyN2TeamLamp(base) {
   for (const list of [d.props || [], d.stash?.furniture || []]) for (const p of list) if (p.id === 'cs_w2' && Math.abs(p.x - COUPLE_SET_W2.x) < 0.02 && Math.abs(p.z - COUPLE_SET_W2.z) < 0.02) { p.x = COLUMN_WALL2_MID_X; p.z = N2_HALL_Z - 0.15; p.rot = Math.PI; }
   d.editedAt = Date.now(); return d;
 }
+
+// 12/12 확정: 스피커 SP4 는 레지 구석이 아니라 입구 자동문 쪽 — 입구 통로 동쪽 벽(wall_x_4, x −1.761) × 자동문(안쪽 면 z 2.94) 구석 천장 쪽, 통로·레지 쪽(북서)을 향한다.
+// 레지 남쪽 벽의 기본 자리(x −3.05 또는 전선관을 피해 옮긴 −3.35, z 1.836)에 그대로 있을 때만 옮긴다 — 편집으로 이미 옮긴 스피커는 그대로
+export const SP4_ENTRANCE = { x: +(-1.7606 - 0.17).toFixed(3), z: +(2.9377 - 0.17).toFixed(3), rot: -Math.PI * 3 / 4 };
+export function applySpeakerEntrance(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); const sp = (d.props || []).find((p) => p.id === 'sp_4' && p.type === 'wall_speaker');
+  if (sp && Math.abs(sp.z - 1.836) < 0.02 && (Math.abs(sp.x + 3.05) < 0.02 || Math.abs(sp.x + 3.35) < 0.02)) { sp.x = SP4_ENTRANCE.x; sp.z = SP4_ENTRANCE.z; sp.rot = SP4_ENTRANCE.rot; }
+  d.editedAt = Date.now(); return d;
+}
