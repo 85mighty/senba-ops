@@ -156,7 +156,9 @@ def draw_elev(fig, e, x_mm, y_mm, scale):
         l, r = sorted([tx(a), tx(b)]); ax.add_patch(Rectangle((l, c), r - l, d - c, fc=HONEY_L, ec=INK, lw=0.5))
         ax.add_patch(Rectangle((l, c), r - l, 0.11 - c, fc=HONEY, ec="none")); ax.add_patch(Rectangle((l, d - 0.075), r - l, 0.075, fc=HONEY, ec="none"))
     yb, yt = e.get("yb", 0.19), e.get("yt", 0.795)
-    for (l0, r0) in e["frames"]:
+    fy = e.get("frameY") or []
+    for i, (l0, r0) in enumerate(e["frames"]):
+        yb, yt = fy[i] if i < len(fy) else (e.get("yb", 0.19), e.get("yt", 0.795))   # 窓下は低い額縁
         l, r = sorted([tx(l0), tx(r0)]); ax.add_patch(Rectangle((l, yb), r - l, yt - yb, fc="none", ec="#5a3410", lw=1.0))
         ax.text((l + r) / 2, (yb + yt) / 2, f"{(r - l) * 1000:.0f}", ha="center", va="center", fontsize=5.8, color="#5a3410")
     # 横方向の寸法（端 → 額縁 → 間 → 額縁 … → 端）
