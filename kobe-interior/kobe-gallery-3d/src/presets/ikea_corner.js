@@ -340,7 +340,7 @@ export function applyHaloSignBox(base) {
   const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'halo_sign') p.mount = 'box';
   d.editedAt = Date.now(); return d;
 }
-// 12/12: 고베 레지를 신사이바시와 같은 높이·깊이로 — 고정 1.52 × 0.445 × H 1.011 + 북쪽 보조 상판 0.45, 밑은 물감 선반(300/230/230/71), 맨 위 칸에 포장 상자를 눕혀 26장.
+// 12/12: 고베 레지를 신사이바시와 같은 높이·깊이로 — 고정 1.52 × 0.445 × H 1.011 + 북쪽 보조 상판 0.45, 밑은 물감 선반(330/230/230/119, 바닥 받침 없음), 맨 위 칸에 포장 상자를 눕혀 44장.
 // 남쪽 끝은 그대로 남쪽 벽(z 2.0), 손님 쪽 면도 그대로 벽 2 에서 1.05(x −2.9045)
 export const REGISTER_V2 = { x: -2.9045 - 0.2225, z: 2.0 - 0.76, rot: Math.PI / 2 };
 export function applyRegisterV2(base) {
