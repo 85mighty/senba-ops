@@ -11,7 +11,7 @@ import { TOUR_E, tourAt, playTour, tourDuration } from './tour.js';
 import { LANG, ONLY_SLOT, tr, installDomTranslator } from './i18n.js';
 installDomTranslator();   // 일본어 화면(ja.html)에서만 동작
 import presetCPhone from './presets/c_phone_20261027.json';
-import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox } from './presets/ikea_corner.js';
+import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox, applyN2SconceCenter } from './presets/ikea_corner.js';
 
 // 저장소에 보관된 디자인 — 어느 기기에서든 불러올 수 있다. seedSlot: 그 안이 비어 있으면 처음 열 때 자동으로 채움
 const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10/27)', seedSlot: 'C', design: presetCPhone },
@@ -102,7 +102,8 @@ const PATCHES = [{ id: 'd_upper_mirrors_20261028', slot: 'D', apply: applyUpperM
   { id: 'f_no_carpet_20261212', slot: 'F', apply: applyNoCarpet, msg: 'F안: 입구 레드 카펫을 걷었습니다(견적에 없는 항목)' },
   { id: 'f_register_line_20261212', slot: 'F', apply: applyRegisterLine, msg: 'F안: 레지 손님 쪽 면을 입구 통로 벽 선과 일직선으로 맞췄습니다' },
   { id: 'f_washroom_round_mirror_20261212', slot: 'F', apply: applyWashroomRoundMirror, msg: 'F안: 화장실 앞 거울을 골드 테 원형 거울(지름 50 cm)로 바꿨습니다' },
-  { id: 'f_conduit_box_20261212', slot: 'F', apply: applyConduitBox, msg: 'F안: 레지 남쪽 벽에 기존 노출 전선관과 둥근 박스를 넣었습니다' } ];
+  { id: 'f_conduit_box_20261212', slot: 'F', apply: applyConduitBox, msg: 'F안: 레지 남쪽 벽에 기존 노출 전선관과 둥근 박스를 넣었습니다' },
+  { id: 'f_n2_sconce_center_20261212', slot: 'F', apply: applyN2SconceCenter, msg: 'F안: 레지 뒤 벽(홀 쪽) 벽등을 기둥과 벽 2 사이 한가운데로 맞췄습니다' } ];
 
 const $ = (s) => document.querySelector(s);
 const errors = []; window.__viewerErrors = errors; window.__viewerReady = false;

@@ -286,6 +286,11 @@ try {
       V.camera.position.copy(p0); V.controls.target.copy(t0); V.controls.update(); e.setAutoHide(on0); if (on0) e.runAutoHide(); return { sw, inside }; });
     if (!ah.sw.includes('wall_z_10') || !ah.sw.includes('wall_x_2') || !ah.sw.includes('wall_x_1') || ah.inside.includes('wall_x_4') || ah.inside.includes('wall_z_10')) throw new Error('자동 숨김(비스듬히 보기) 이상 ' + JSON.stringify(ah)); }
   { const rm = await pf.evaluate(() => window.__store.design.props.filter((p) => p.type === 'round_mirror' && p.id !== 'wr_mirror').length); if (rm !== 0) throw new Error('F안에 레지 위 둥근 거울이 남아 있음 ' + rm); }
+  // 12/12: 레지 뒤 벽(N2) 홀 쪽 면의 벽등은 큰 기둥 ↔ 벽 2 한가운데(x −2.426)로 — 그 면에 등이 없으면 그대로(순수 함수 검사 + 3D 에서 중점 확인)
+  { const { applyN2SconceCenter, COLUMN_WALL2_MID_X } = await import('../src/presets/ikea_corner.js');
+    const moved = applyN2SconceCenter({ props: [{ id: 'a', type: 'wall_sconce', x: -2.7, y: 1.7, z: -0.2, rot: 3 }, { id: 'b', type: 'wall_sconce', x: -3.95, y: 1.7, z: -1.64, rot: 1.57 }] }).props;
+    const mid = await pf.evaluate(() => { const s = window.__store, V = window.__viewer; const fp = s.footprint(V.meta.elements.find((e) => e.id === 'wide_column_11')); const w2 = V.meta.elements.find((e) => e.id === 'wall_x_1').offset; return (fp.x[0] + w2) / 2; });
+    if (moved[0].x !== COLUMN_WALL2_MID_X || Math.abs(moved[0].z + 0.194) > 1e-9 || moved[1].x !== -3.95 || moved[1].z !== -1.64 || Math.abs(mid - COLUMN_WALL2_MID_X) > 0.002) throw new Error('N2 벽등 가운데 맞춤 이상 ' + JSON.stringify({ moved, mid, COLUMN_WALL2_MID_X })); }
   // 12/12: 기존 설비 — 레지 남쪽 벽의 노출 전선관 + 둥근 박스(박스 중심 1.35, 관은 천장까지)
   { const cb = await pf.evaluate(() => { const s = window.__store, e = window.__editor, T = window.__THREE; const m = s.design.props.find((p) => p.type === 'conduit_box'); let bb = null; e.props.children.forEach((c) => { if (c.userData.pick?.id === 'cb_reg') bb = new T.Box3().setFromObject(c); });
       return { m, top: bb ? +bb.max.y.toFixed(2) : null, bot: bb ? +bb.min.y.toFixed(3) : null, zmin: bb ? +bb.min.z.toFixed(3) : null, zmax: bb ? +bb.max.z.toFixed(3) : null, e: s.getSlot('E').props.some((p) => p.type === 'conduit_box'), sp4: s.design.props.find((p) => p.id === 'sp_4')?.x, patch: (window.__viewer.meta.paint_patches || []).length }; });
