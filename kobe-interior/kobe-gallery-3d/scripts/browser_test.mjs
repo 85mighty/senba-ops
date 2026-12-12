@@ -241,11 +241,13 @@ try {
   if (errs.length) throw new Error('F안 오류: ' + errs.join(' | '));
   { const fr = await pf.evaluate(() => { const T = window.__THREE, e = window.__editor; e.bands.updateMatrixWorld(true); const frames = []; e.bands.traverse((o) => { if (o.userData.wsFrame) frames.push(o); });
       const walls = e.walls().map((w) => { const t = 0.1; const a = w.two_sided ? w.offset - t / 2 : Math.min(w.offset, w.offset - w.inward * t), b = w.two_sided ? w.offset + t / 2 : Math.max(w.offset, w.offset - w.inward * t); return { id: w.id, ax: w.axis, a, b, from: w.from, to: w.to }; });
-      let win = 0, cross = 0; for (const o of frames) { if (o.userData.surface === 'wall_z_8') win++; const bb = new T.Box3().setFromObject(o);
+      let win = 0, cross = 0, winTop = 0; for (const o of frames) { const bb = new T.Box3().setFromObject(o); if (o.userData.surface === 'wall_z_8') { win++; winTop = Math.max(winTop, bb.max.y); }
         for (const w of walls) { if (w.id === o.userData.surface) continue; const lo = w.ax === 'x' ? [w.a, w.b] : [w.from, w.to], lz = w.ax === 'x' ? [w.from, w.to] : [w.a, w.b];
           if (bb.min.x < lo[1] - 0.012 && bb.max.x > lo[0] + 0.012 && bb.min.z < lz[1] - 0.012 && bb.max.z > lz[0] + 0.012) { cross++; break; } } }
-      return { n: frames.length, win, cross }; });
-    if (fr.n < 10 || fr.win !== 0 || fr.cross !== 0) throw new Error('F안 액자 프레임 배치 이상 ' + JSON.stringify(fr)); }
+      const wl = e.wsLayout.find((l) => l.sid === 'wall_z_8'); return { n: frames.length, win, cross, winTop: +winTop.toFixed(3), wf: wl ? wl.frames : null, wy: wl ? wl.frameY : null, noFrame: window.__store.design.global.lower.noFrame }; });
+    // 12/12: 창 벽(W9)에도 액자 프레임 — 창 아래마다 3 칸, 낮은 프레임이라 창(아래끝 0.55)으로 올라가지 않는다
+    if (fr.n < 10 || fr.cross !== 0 || (fr.noFrame || []).includes('wall_z_8') || !fr.wf || fr.wf.length !== 6 || fr.win !== 48 || fr.winTop > 0.45 || fr.wy.some((y) => y[0] < 0.11 || y[1] > 0.45)
+      || fr.wf.filter((f) => f[0] > -3.71 && f[1] < -0.93).length !== 3 || fr.wf.filter((f) => f[0] > -0.71 && f[1] < 2.07).length !== 3) throw new Error('F안 액자 프레임 배치 이상 ' + JSON.stringify(fr)); }
   { const sc = await pf.evaluate(() => { const ps = window.__store.design.props.filter((p) => p.type === 'wall_sconce'); return { n: ps.length, cable: ps.filter((p) => p.cable).length, win: ps.filter((p) => Math.abs(p.x + 0.82) < 0.05 && p.z < -4.7).length, w2: ps.filter((p) => p.x < -3.8 && p.z > -4.7 && p.z < 0).length, e: ps.filter((p) => p.x > 2.2).length }; });
     if (sc.n !== 7 || sc.cable !== 0 || sc.win !== 1 || sc.w2 !== 2 || sc.e !== 2) throw new Error('F안 벽 조명 배치 이상 ' + JSON.stringify(sc)); }
   { const cr = await pf.evaluate(() => { let n = 0; window.__editor.bands.traverse((o) => { if (o.userData.crown) n++; }); return { on: !!window.__store.design.global.crown, ceil: window.__store.design.surfaces.ceiling?.paint, n }; });

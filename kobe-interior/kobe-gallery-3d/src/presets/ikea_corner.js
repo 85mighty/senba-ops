@@ -406,3 +406,6 @@ export function applyHaloSignWireOff(base) {
   d.editedAt = Date.now(); return d;
 }
 
+// 12/12: 창 벽(W9) 허리 판넬에도 액자 프레임 — 창 아래는 낮은 판넬 높이에 맞춘 낮은 프레임(11/26 의 '창 벽은 프레임 없이' 를 되돌림)
+export function applyWindowFrames(base) { const d = JSON.parse(JSON.stringify(base || {})); const lo = (d.global || {}).lower; if (!lo) return d;
+  d.global = { ...d.global, lower: { ...lo, noFrame: (lo.noFrame || []).filter((id) => id !== 'wall_z_8') } }; d.editedAt = Date.now(); return d; }

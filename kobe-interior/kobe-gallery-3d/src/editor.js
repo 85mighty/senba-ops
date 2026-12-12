@@ -373,16 +373,20 @@ export class Editor {
     //  · 직각으로 만나는 벽(두께 포함)·문·창 개구 구간은 빼고, 남은 구간마다 양 끝 여백 0.14 · 프레임 사이 0.16 · 목표 폭 0.72 로 개수를 정해 폭을 똑같이 나눈다 → 프레임이 옆 벽·모서리로 넘어가지 않는다
     const noFrame = (this.s.design.global?.lower?.noFrame || []).includes(sid); lay.yb = yb; lay.yt = yt; lay.noFrame = noFrame; if (noFrame) return;
     const spans = subtractRects([from, to, 0.003, H], (isCol ? [] : holes).concat(isCol ? [] : this.perpBlocked(mates.length ? { ...f, from, to } : f), archCut));
-    const margin = isCol ? 0.07 : 0.14, gap = 0.16, target = 0.72, frame = (l, r) => {
+    //  · 12/12: 창 아래처럼 판넬이 낮은 구간(위끝 d < H)은 그 높이에 맞춘 낮은 프레임을 넣는다(걸레받이 위 5 cm ~ 캡 아래 5 cm) — 프레임이 창으로 올라가지 않는다
+    const margin = isCol ? 0.07 : 0.14, gap = 0.16, target = 0.72, frame = (l, r, yb, yt) => {
       // 바깥 띠(폭 fw, 두께 8 mm) + 안쪽 단(폭 fi, 두께 +7 mm) — 계단 단면
       const fr = (a, b, y0, y1, d, o, mat) => { const m = box(a, b, y0, y1, d, o, mat); m.userData.wsFrame = true; return m; };
       fr(l, r, yb, yb + fw, 0.008, face); fr(l, r, yt - fw, yt, 0.008, face); fr(l, l + fw, yb, yt, 0.008, face); fr(r - fw, r, yb, yt, 0.008, face);
       const m = (fw - fi) / 2; fr(l + m, r - m, yb + m, yb + m + fi, 0.007, face + 0.008, hi); fr(l + m, r - m, yt - m - fi, yt - m, 0.007, face + 0.008, hi);
       fr(l + m, l + m + fi, yb + m, yt - m, 0.007, face + 0.008, hi); fr(r - m - fi, r - m, yb + m, yt - m, 0.007, face + 0.008, hi); };
-    for (const [a, b] of spans) {
+    lay.frameY = [];
+    for (const [a, b, c, d] of spans) {
+      const low = !isCol && d < H - 0.01; if (c > 0.01) continue;                                         // 바닥에서 시작하지 않는 조각(개구 위)은 프레임 없음
+      const y0 = low ? plinthH + 0.05 : yb, y1 = low ? d - capH - 0.05 : yt; if (y1 - y0 < 0.16) continue;
       const L = b - a - 2 * margin; if (L < 0.30) continue;
       const n = Math.max(1, Math.round((L + gap) / (target + gap))), w = (L - (n - 1) * gap) / n; if (w < 0.28) continue;
-      for (let k = 0; k < n; k++) { const l = a + margin + k * (w + gap); frame(l, l + w); lay.frames.push([+l.toFixed(3), +(l + w).toFixed(3)]); }
+      for (let k = 0; k < n; k++) { const l = a + margin + k * (w + gap); frame(l, l + w, y0, y1); lay.frames.push([+l.toFixed(3), +(l + w).toFixed(3)]); lay.frameY.push([+y0.toFixed(3), +y1.toFixed(3)]); }
     }
   }
   // 이 면(f)에 직각으로 닿아 있는 벽이 면 위에서 차지하는 구간들 [t0,t1,y0,y1] — 두께를 포함한다(프레임·몰딩이 옆 벽으로 넘어가지 않게)
