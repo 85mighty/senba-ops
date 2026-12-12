@@ -413,3 +413,11 @@ export function applyWindowFrames(base) { const d = JSON.parse(JSON.stringify(ba
 
 // 12/12: 입구·레지 앞 레드 카펫(리셉션 막기의 floor)을 걷는다 — 견적에 없는 항목. 바닥은 원래 마루 그대로
 export function applyNoCarpet(base) { const d = JSON.parse(JSON.stringify(base || {})); d.floorOff = { ...(d.floorOff || {}), reception: true }; d.editedAt = Date.now(); return d; }
+
+// 12/12: 레지 손님 쪽 면을 입구 통로 서쪽 벽(wall_x_2, x −2.850)의 허리 판넬 맨 바깥 선(캡 몰딩, 벽 면 + 6.2 cm = x −2.788)과 한 줄로 — 통로 벽을 타고 일직선으로 이어진다.
+// 이전(x −2.9045 = 벽 2 에서 1.05)은 스캔의 통로 벽(벽 2 에서 1.10)보다 5.4 cm, 판넬 선보다 11.6 cm 안쪽으로 들어가 있었다. 남쪽 끝(z 2.0)은 그대로
+export const REGISTER_LINE_X = -2.788;
+export function applyRegisterLine(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
+  if (r) { r.x = REGISTER_LINE_X - 0.2225; r.z = REGISTER_V2.z; r.rot = REGISTER_V2.rot; } d.editedAt = Date.now(); return d;
+}

@@ -11,7 +11,7 @@ import { TOUR_E, tourAt, playTour, tourDuration } from './tour.js';
 import { LANG, ONLY_SLOT, tr, installDomTranslator } from './i18n.js';
 installDomTranslator();   // 일본어 화면(ja.html)에서만 동작
 import presetCPhone from './presets/c_phone_20261027.json';
-import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet } from './presets/ikea_corner.js';
+import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine } from './presets/ikea_corner.js';
 
 // 저장소에 보관된 디자인 — 어느 기기에서든 불러올 수 있다. seedSlot: 그 안이 비어 있으면 처음 열 때 자동으로 채움
 const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10/27)', seedSlot: 'C', design: presetCPhone },
@@ -99,7 +99,8 @@ const PATCHES = [{ id: 'd_upper_mirrors_20261028', slot: 'D', apply: applyUpperM
   { id: 'f_quote_only_20261212', slot: 'F', apply: applyQuoteOnly, msg: 'F안: 견적에 없는 가구·소품(이젤·의자·테이블 등)을 치웠습니다 — 보관된 디자인에서 다시 놓을 수 있습니다' },
   { id: 'f_sign_wire_off_20261212', slot: 'F', apply: applyHaloSignWireOff, msg: 'F안: 간판 옆 배선 설명을 껐습니다(간판을 누르면 다시 볼 수 있음)' },
   { id: 'f_window_frames_20261212', slot: 'F', apply: applyWindowFrames, msg: 'F안: 창 벽 허리 판넬에도 액자 프레임을 넣었습니다(창 아래는 낮은 프레임)' },
-  { id: 'f_no_carpet_20261212', slot: 'F', apply: applyNoCarpet, msg: 'F안: 입구 레드 카펫을 걷었습니다(견적에 없는 항목)' } ];
+  { id: 'f_no_carpet_20261212', slot: 'F', apply: applyNoCarpet, msg: 'F안: 입구 레드 카펫을 걷었습니다(견적에 없는 항목)' },
+  { id: 'f_register_line_20261212', slot: 'F', apply: applyRegisterLine, msg: 'F안: 레지 손님 쪽 면을 입구 통로 벽 선과 일직선으로 맞췄습니다' } ];
 
 const $ = (s) => document.querySelector(s);
 const errors = []; window.__viewerErrors = errors; window.__viewerReady = false;
