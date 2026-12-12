@@ -268,9 +268,9 @@ try {
       document.querySelector('#fabWire').click(); await wait(); const off = cnt();
       document.querySelector('#fabPanel').click(); await wait(); const pan = { mount: mt(), ...cnt() };
       document.querySelector('#fabPanel').click(); document.querySelector('#fabWire').click(); await wait(); e.select(null); return { start, wd, wall, off, pan, end: { mount: mt(), ...cnt() } }; });
-    if (r.start.mount !== 'box' || !r.start.wire || r.start.box !== 1 || r.start.panel !== 0 || r.start.letters !== 8 || r.start.glow !== 1 || r.start.label !== 3 || r.start.size?.join() !== '0.5,1.2') throw new Error('간판 타공 박스/배선 표시 이상 ' + JSON.stringify(r));
+    if (r.start.mount !== 'box' || !r.start.wire || r.start.box !== 1 || r.start.panel !== 0 || r.start.letters !== 8 || r.start.glow !== 1 || r.start.label !== 4 || r.start.size?.join() !== '0.5,1.2') throw new Error('간판 타공 박스/배선 표시 이상 ' + JSON.stringify(r));
     if (r.wd.mount !== 'wood' || r.wd.wood !== 1 || r.wd.box !== 0 || r.wd.letters !== 8 || r.wd.glow !== 0 || r.wd.wire !== 0 || !r.wd.noLight) throw new Error('간판 원목 현판 이상 ' + JSON.stringify(r));
-    if (r.wall.mount !== 'wall' || r.wall.box !== 0 || r.wall.wood !== 0 || r.wall.wire < 6 || r.off.wire !== 0 || r.off.label !== 0 || r.pan.mount !== 'panel' || r.pan.panel !== 1 || r.pan.bolt !== 6 || r.end.mount !== 'box' || r.end.box !== 1 || r.end.label !== 3) throw new Error('간판 방식·배선 전환 이상 ' + JSON.stringify(r)); }
+    if (r.wall.mount !== 'wall' || r.wall.box !== 0 || r.wall.wood !== 0 || r.wall.wire < 6 || r.off.wire !== 0 || r.off.label !== 0 || r.pan.mount !== 'panel' || r.pan.panel !== 1 || r.pan.bolt !== 6 || r.end.mount !== 'box' || r.end.box !== 1 || r.end.label !== 4) throw new Error('간판 방식·배선 전환 이상 ' + JSON.stringify(r)); }
 
   { // 벽 소품(간판): 버튼으로 옮겨도 벽면(z)에서 떨어지지 않고, 크기·조명·원위치가 동작한다. 벽에서 떨어진 간판은 패치 함수가 벽에 다시 붙인다
     const r = await pf.evaluate(async () => { const e = window.__editor, s = window.__store; const p = s.design.props.find((q) => q.type === 'halo_sign'); const z0 = p.z, x0 = p.x, y0 = p.y; e.select({ kind: 'prop', id: p.id });
