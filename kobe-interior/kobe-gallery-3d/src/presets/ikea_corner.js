@@ -400,3 +400,9 @@ export function restoreFurniture(base) {
   d.editedAt = Date.now(); return d;
 }
 
+// 12/12: 간판 옆 배선 설명(라벨 4장·주황 점선)을 끈다 — 간판을 누르면 '배선 보기' 버튼으로 다시 볼 수 있다
+export function applyHaloSignWireOff(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'halo_sign') p.wire = false;
+  d.editedAt = Date.now(); return d;
+}
+
