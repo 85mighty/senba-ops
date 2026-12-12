@@ -228,8 +228,8 @@ export class Viewer {
   }
   setDims(on) { this.dims.visible = on; }
 
-  // ---------------- 중앙 기둥 강조
-  updateHighlight(on = this.highlightOn ?? true) {
+  // ---------------- 중앙 기둥 강조 (12/12: 기본 꺼짐 — 거울이 ③ 화면에도 보이므로 분홍 선·'거울 기둥' 글씨는 패널에서 켤 때만)
+  updateHighlight(on = this.highlightOn ?? false) {
     this.highlightOn = on; disposeTree(this.highlight); if (!on) return;
     const col = (this.meta.elements || []).find((e) => e.id === this.meta.central_wide_column); if (!col) return;
     const fp = this.footprintOf ? this.footprintOf(col) : col.footprint; const fx = fp.x, fz = fp.z, h = this.meta.ceiling_height_m || 3;   // 실측·편집 치수(편집기가 footprintOf 를 연결)

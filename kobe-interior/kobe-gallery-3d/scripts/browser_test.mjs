@@ -248,6 +248,10 @@ try {
     // 12/12: 창 벽(W9)에도 액자 프레임 — 창 아래마다 3 칸, 낮은 프레임이라 창(아래끝 0.55)으로 올라가지 않는다
     if (fr.n < 10 || fr.cross !== 0 || (fr.noFrame || []).includes('wall_z_8') || !fr.wf || fr.wf.length !== 6 || fr.win !== 48 || fr.winTop > 0.45 || fr.wy.some((y) => y[0] < 0.11 || y[1] > 0.45)
       || fr.wf.filter((f) => f[0] > -3.71 && f[1] < -0.93).length !== 3 || fr.wf.filter((f) => f[0] > -0.71 && f[1] < 2.07).length !== 3) throw new Error('F안 액자 프레임 배치 이상 ' + JSON.stringify(fr)); }
+  // 12/12: '거울 기둥' 강조(분홍 선·글씨)는 기본 꺼짐, 켜면 실제 거울 기둥(wide_column_11) 자리에만
+  { const hl = await pf.evaluate(() => { const V = window.__viewer; const cnt = () => { let n = 0; V.highlight.traverse((c) => { if (c.isLineSegments || c.isSprite) n++; }); return n; }; const off = cnt(); V.updateHighlight(true); let x = null; V.highlight.traverse((c) => { if (c.isLineSegments) x = c.position.x; }); const on = cnt(); V.updateHighlight(false);
+      return { off, on, x, central: V.meta.central_wide_column, box: document.querySelector('#highlightColumn').checked }; });
+    if (hl.off !== 0 || hl.on !== 2 || Math.abs(hl.x + 0.8) > 0.1 || hl.central !== 'wide_column_11' || hl.box) throw new Error('거울 기둥 강조 기본값 이상 ' + JSON.stringify(hl)); }
   { const sc = await pf.evaluate(() => { const ps = window.__store.design.props.filter((p) => p.type === 'wall_sconce'); return { n: ps.length, cable: ps.filter((p) => p.cable).length, win: ps.filter((p) => Math.abs(p.x + 0.82) < 0.05 && p.z < -4.7).length, w2: ps.filter((p) => p.x < -3.8 && p.z > -4.7 && p.z < 0).length, e: ps.filter((p) => p.x > 2.2).length }; });
     if (sc.n !== 7 || sc.cable !== 0 || sc.win !== 1 || sc.w2 !== 2 || sc.e !== 2) throw new Error('F안 벽 조명 배치 이상 ' + JSON.stringify(sc)); }
   { const cr = await pf.evaluate(() => { let n = 0; window.__editor.bands.traverse((o) => { if (o.userData.crown) n++; }); return { on: !!window.__store.design.global.crown, ceil: window.__store.design.surfaces.ceiling?.paint, n }; });
