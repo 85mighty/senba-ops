@@ -300,7 +300,7 @@ export function buildProp(p) {
         if (rail) {} else if (sw) { seg(TRX - 0.1, yTop + 0.02, TRX - 0.38, yTop + 0.02, -0.018, true); const pl = box(0.045, 0.07, 0.012, std(0xf1eee6, { roughness: 0.6 }), TRX - 0.405, yTop + 0.02, -0.018); pl.userData.signWire = true; g.add(pl); g.add(box(0.012, 0.03, 0.006, std(0x9a9a92), TRX - 0.405, yTop + 0.02, -0.0105)); }   // 점선 = 조명 스위치 회로로 가는 100V 배선(벽 속), 흰 판 = 스위치를 뜻하는 표시
         else { g.add(box(0.07, 0.04, 0.028, std(0xf1eee6, { roughness: 0.6 }), TRX - 0.17, yTop + 0.02, -0.018)); g.add(box(0.05, T, T, wm, TRX - 0.12, yTop + 0.02, -0.018)); }   // 콘센트 + 플러그 코드
         const lab = (t, y) => { const m = labelPlate(t, 0.38, 0.108, '#2b2118', '#ffd9a8'); m.position.set(PX0 - 0.24, y, 0.006); m.userData.signLabel = true; g.add(m); };
-        if (rail) { lab('전원 장치(SMPS)\n간판 뒤에 숨김', yTop - 0.065); lab('레일 조명과 같은 회로\n같이 켜지고 꺼짐', yTop - 0.2); }
+        if (rail) { lab('전원 장치(SMPS)\n간판 뒤에 숨김', yTop - 0.065); lab('레일 조명과 한 회로\n같이 켜지고 꺼짐', yTop - 0.2); }
         else { lab(sw ? '전원 장치(SMPS)\n(벽 위)' : '전원 장치 + 콘센트\n(벽 위)', yTop - 0.065); if (sw) lab('조명 스위치와\n같은 회로', yTop - 0.2); } lab(boxed ? '박스 뒤 구멍 1개\n→ 벽 속 배선' : panel ? '판 뒤 구멍 1개\n→ 벽 속 배선' : '글자마다 구멍\n→ 벽 속 배선', 0.89); lab(rail && boxed ? '점선 = 벽 속 전선\n밖으로 안 나옴' : '주황 = 전선\n점선 = 벽 속', 0.76);
       }
       g.userData.signLight = wood ? 'none' : white ? 'white' : 'warm';
