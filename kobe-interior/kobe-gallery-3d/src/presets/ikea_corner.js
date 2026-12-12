@@ -385,3 +385,24 @@ export function applyBrassConeSconces(base) {
   d.editedAt = Date.now(); return d;
 }
 
+// 12/12: 견적(中尾工務店 12/1)에 없는 가구·소품을 치운다 — 이젤·의자·테이블(체험 세트), 사이드보드와 그 위 소품, 큰 액자·좌대·흉상, 러그 등.
+//  남기는 것 = 공사·배선 견적에 있거나 벽·천장에 고정하는 것: 레지, 간판, 거울(벽·타원), 벽등, 스피커, 스포트라이트(레일 조명)
+//  치운 소품은 design.stash.furniture 에 보관 → '치운 가구·소품 다시 놓기' 로 되돌릴 수 있다
+export const QUOTE_KEEP_TYPES = ['register', 'halo_sign', 'brand_sign', 'round_mirror', 'oval_mirror', 'wall_mirror', 'wall_sconce', 'wall_speaker', 'spot_light', 'pendant'];
+export function applyQuoteOnly(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); const out = (d.props || []).filter((p) => !QUOTE_KEEP_TYPES.includes(p.type));
+  if (out.length) { d.props = (d.props || []).filter((p) => QUOTE_KEEP_TYPES.includes(p.type)); d.stash = { ...(d.stash || {}), furniture: [...((d.stash || {}).furniture || []), ...out] }; }
+  d.editedAt = Date.now(); return d;
+}
+export function restoreFurniture(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); const back = (d.stash || {}).furniture || []; const ids = new Set((d.props || []).map((p) => p.id));
+  d.props = [...(d.props || []), ...back.filter((p) => !ids.has(p.id))]; if (d.stash) { delete d.stash.furniture; if (!Object.keys(d.stash).length) delete d.stash; }
+  d.editedAt = Date.now(); return d;
+}
+
+// 12/12: 간판 옆 배선 설명(라벨 4장·주황 점선)을 끈다 — 간판을 누르면 '배선 보기' 버튼으로 다시 볼 수 있다
+export function applyHaloSignWireOff(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'halo_sign') p.wire = false;
+  d.editedAt = Date.now(); return d;
+}
+

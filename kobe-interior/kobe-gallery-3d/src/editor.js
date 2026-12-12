@@ -74,7 +74,9 @@ export class Editor {
     src.updateWorldMatrix(true, false); const g = src.geometry.index ? src.geometry.toNonIndexed() : src.geometry.clone(); g.applyMatrix4(src.matrixWorld);
     const p = g.attributes.position.array; const keep = [];
     for (let i = 0; i < p.length; i += 9) if (!inOutside(this.meta, (p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3)) keep.push(i);   // 매장 밖 바닥은 뺌
-    const out = new Float32Array(keep.length * 9); keep.forEach((i, k) => out.set(p.subarray(i, i + 9), k * 9));
+    // 12/12: 복원 격자에서 빠진 바닥 칸(meta.floor_patches — 벽 가장자리의 빈 줄)을 사각형으로 메운다
+    const fy = p.length ? p[1] : 0, extra = []; for (const r of this.meta.floor_patches || []) { const [x0, x1] = r.x, [z0, z1] = r.z; extra.push(x0, fy, z0, x0, fy, z1, x1, fy, z1, x0, fy, z0, x1, fy, z1, x1, fy, z0); }
+    const out = new Float32Array(keep.length * 9 + extra.length); keep.forEach((i, k) => out.set(p.subarray(i, i + 9), k * 9)); out.set(extra, keep.length * 9);
     this._floorTris = out; return this._floorTris;
   }
   tileGeometry(tile, last, paintOnly = false) {
@@ -348,6 +350,10 @@ export class Editor {
       if (run[0] !== sid) { if (lead && this.s.trimOf(lead.id).lower.style === 'wainscot' && !this.plainService(lead.id)) return; }
       else { mates = run.slice(1).map((id) => ws.find((w) => w.id === id)).filter((w) => w && w.axis === f.axis); for (const m of mates) { from = Math.min(from, m.from); to = Math.max(to, m.to); } } }
     const holes = this.holesOf(f).concat(...mates.map((m) => this.holesOf(m)));
+    // 12/12: 화장실 앞 포토 스폿(closures kind 'tile' 의 region — 타일·크림 페인트 + 크림 체어레일로 따로 마감)을 향한 경계 면에는 허리 판넬을 대지 않는다(꿀색 판넬이 타일·크림 벽 위로 비쳐 나왔다)
+    if (!isCol && !f.key) for (const c of this.meta.closures || []) { if (c.kind !== 'tile' || !c.region || !this.s.design.closures?.[c.id]) continue; const R = c.region, oth = f.axis === 'x' ? 'z' : 'x';
+      const pl = f.two_sided ? f.offset + sd * (this.meta.wall_thickness_m || 0.1) / 2 : f.offset; if (!((Math.abs(pl - R[f.axis][0]) < 0.06 && sd > 0) || (Math.abs(pl - R[f.axis][1]) < 0.06 && sd < 0))) continue;
+      holes.push([R[oth][0] - 0.001, R[oth][1] + 0.001, -1, 99]); }
     // 11/26: 아치 개구와 같은 줄로 이어지는 벽(날개벽 등)은 판넬이 금색 아치 다리 중심까지 닿아 몰딩 앞으로 튀어나온다 → 다리 굵기(반지름 3 cm)+여유만큼 판넬을 물려 금색 몰딩이 좌우를 가르게 한다
     if (!isCol && !f.key) { let a0 = 0, a1 = 0; for (const c of this.meta.closures || []) { if (!c.arch) continue; for (const aw of closureWalls(c, this.s.design)) { if (aw.axis !== f.axis || Math.abs(aw.offset - f.offset) > 0.25) continue; if (Math.abs(aw.to - f.from) < 0.03) a0 = 0.07; if (Math.abs(aw.from - f.to) < 0.03) a1 = 0.07; } } from += a0; to -= a1; }
     // 11/26: 이 벽에 직각으로 닿는 아치 벽(예: 날개벽에 붙은 화장실 아치)은 개구 두께 구간 + 금색 몰딩 폭만큼 판넬을 끊는다 — 안 끊으면 판넬이 아치 안쪽 금색 면 위로 지나간다
