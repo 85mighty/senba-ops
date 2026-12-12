@@ -258,6 +258,10 @@ try {
       const E = s.getSlot('E').props.find((p) => p.type === 'register');
       return { v: r.v, x: r.x, z: r.z, leaf: !!leaf, ext: leaf?.userData.swing?.ext, lw: board?.geometry.parameters.width, n: paint?.count, stacks, ev: E?.v, ez: E?.z }; });
     if (rg.v !== 2 || Math.abs(rg.x + 3.127) > 1e-3 || Math.abs(rg.z - 1.24) > 1e-3 || !rg.leaf || rg.ext !== 0.45 || Math.abs(rg.lw - 0.45) > 1e-6 || rg.n !== 36 || rg.stacks !== 2 || rg.ev === 2 || Math.abs(rg.ez - 1.45) > 1e-3) throw new Error('F안 새 레지 이상 ' + JSON.stringify(rg)); }
+  { // 12/12 F안 사진 코너 뒤 벽(벽 15 + 막은 주방 입구): 허리 판넬이 한 줄로 이어지고 액자 프레임 2개가 사이드보드 중심(-0.70) 기준 대칭, 주방 쪽 면에는 판넬 없음. E안은 그대로(전용 띠)
+    const pb = await pf.evaluate(() => { const s = window.__store, e = window.__editor; const ls = e.wsLayout.filter((l) => l.sid === 'wall_z_14' || l.sid === 'wall_kitchen_close'); const sb = s.design.props.find((p) => p.id === 'ik_sideboard');
+      return { n: ls.length, sid: ls[0]?.sid, side: ls[0]?.side, from: ls[0]?.from, to: ls[0]?.to, frames: ls[0]?.frames, trim: !!s.design.surfaces.wall_z_14?.trim || !!s.design.surfaces.wall_kitchen_close?.trim, sbz: sb?.z, eTrim: !!s.getSlot('E').surfaces.wall_z_14?.trim }; });
+    const fr = pb.frames || []; if (pb.n !== 1 || pb.sid !== 'wall_z_14' || pb.side !== -1 || Math.abs(pb.to - 0.26) > 0.01 || pb.from > -1.7 || fr.length !== 2 || Math.abs((fr[0][0] + fr[1][1]) / 2 + 0.70) > 0.01 || Math.abs((fr[0][1] - fr[0][0]) - (fr[1][1] - fr[1][0])) > 0.002 || pb.trim || Math.abs(pb.sbz - 1.466) > 1e-3 || !pb.eTrim) throw new Error('F안 사진 코너 뒤 벽 허리 판넬 이상 ' + JSON.stringify(pb)); }
   { const rm = await pf.evaluate(() => window.__store.design.props.filter((p) => p.type === 'round_mirror').length); if (rm !== 0) throw new Error('F안에 레지 위 둥근 거울이 남아 있음 ' + rm); }
   { // 아치(벽 목록에 없는 벽)를 눌러도 오류가 나지 않는다 — 끌기 대상이 아니고, 없는 벽을 고르면 선택이 풀린다
     const r = await pf.evaluate(() => { const e = window.__editor; const errs0 = window.__viewerErrors.length; let arch = null; e.closureG.traverse((o) => { if (o.userData.pick?.kind === 'closure' && o.userData.pick.id === 'hall_arch') arch = o; });

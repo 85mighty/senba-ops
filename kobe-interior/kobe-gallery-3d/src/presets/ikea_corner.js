@@ -353,3 +353,17 @@ export function applyHaloSignPower(base) {
   d.editedAt = Date.now(); return d;
 }
 
+// 12/12: 사진 코너 뒤 벽(벽 15 + 막은 주방 입구)도 다른 벽처럼 허리 판넬 + 액자 몰딩 — 이 두 벽에만 남아 있던 "초록 한 색" 전용 띠 설정을 지운다.
+//  · 두 벽은 한 평면이라 한 줄로 이어 그린다(join) → 프레임이 전체 폭(날개벽 사이 1.92 m) 기준으로 똑같이 나뉜다
+//  · 벽 15 는 양면 벽이라 주방 쪽 면에는 판넬을 대지 않는다(oneSide)
+//  · 판넬 걸레받이(5 cm)·캡(6 cm)이 나오는 만큼 사이드보드와 그 위 소품을 6 cm 앞으로
+export const PHOTO_BACK_WALLS = ['wall_z_14', 'wall_kitchen_close'];
+export function applyPhotoBackWainscot(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); d.surfaces = d.surfaces || {};
+  for (const id of PHOTO_BACK_WALLS) { const s = d.surfaces[id]; if (s) delete s.trim; }
+  const lo = (d.global || {}).lower || { paint: HONEY, style: 'wainscot' };
+  d.global = { ...(d.global || {}), lower: { ...lo, join: [...(lo.join || []).filter((r) => !r.some((id) => PHOTO_BACK_WALLS.includes(id))), PHOTO_BACK_WALLS], oneSide: { ...(lo.oneSide || {}), wall_z_14: -1 } } };
+  for (const p of d.props || []) if (['ik_sideboard', 'ik_sculpture', 'ik_deco'].includes(p.id) && p.z > 1.5) p.z = +(p.z - 0.06).toFixed(3);
+  d.editedAt = Date.now(); return d;
+}
+

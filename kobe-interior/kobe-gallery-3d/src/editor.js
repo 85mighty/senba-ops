@@ -342,6 +342,12 @@ export class Editor {
     const gain = new THREE.Color(Editor.WAINSCOT_GAIN[0], Editor.WAINSCOT_GAIN[1], Editor.WAINSCOT_GAIN[2]); const lit = new THREE.Color(color).multiply(gain);
     this._wsLit = this._wsLit || {}; const m0 = this._wsLit[color] || (this._wsLit[color] = new THREE.MeshStandardMaterial({ color: lit, roughness: 0.7, metalness: 0 }));   // 뒷판·몰딩 모두 같은 도장 색(단색)
     const ext = isCol ? face : 0; let from = f.from - ext, to = f.to + ext;
+    // 12/12: 한 평면으로 이어진 벽 묶음(design.global.lower.join — 예: 사진 코너 뒤 벽 15 + 막은 주방 입구)은 첫 벽이 전체 길이를 한 줄로 그린다 → 판넬이 이음 없이 이어지고 액자 프레임도 전체 폭 기준으로 나뉜다
+    const run = !isCol && !f.key ? (this.s.design.global?.lower?.join || []).find((r) => r.includes(sid)) : null; let mates = [];
+    if (run) { const ws = this.walls(), lead = ws.find((w) => w.id === run[0]);
+      if (run[0] !== sid) { if (lead && this.s.trimOf(lead.id).lower.style === 'wainscot' && !this.plainService(lead.id)) return; }
+      else { mates = run.slice(1).map((id) => ws.find((w) => w.id === id)).filter((w) => w && w.axis === f.axis); for (const m of mates) { from = Math.min(from, m.from); to = Math.max(to, m.to); } } }
+    const holes = this.holesOf(f).concat(...mates.map((m) => this.holesOf(m)));
     // 11/26: 아치 개구와 같은 줄로 이어지는 벽(날개벽 등)은 판넬이 금색 아치 다리 중심까지 닿아 몰딩 앞으로 튀어나온다 → 다리 굵기(반지름 3 cm)+여유만큼 판넬을 물려 금색 몰딩이 좌우를 가르게 한다
     if (!isCol && !f.key) { let a0 = 0, a1 = 0; for (const c of this.meta.closures || []) { if (!c.arch) continue; for (const aw of closureWalls(c, this.s.design)) { if (aw.axis !== f.axis || Math.abs(aw.offset - f.offset) > 0.25) continue; if (Math.abs(aw.to - f.from) < 0.03) a0 = 0.07; if (Math.abs(aw.from - f.to) < 0.03) a1 = 0.07; } } from += a0; to -= a1; }
     // 11/26: 이 벽에 직각으로 닿는 아치 벽(예: 날개벽에 붙은 화장실 아치)은 개구 두께 구간 + 금색 몰딩 폭만큼 판넬을 끊는다 — 안 끊으면 판넬이 아치 안쪽 금색 면 위로 지나간다
@@ -351,7 +357,7 @@ export class Editor {
     const box = (a, b, y0, y1, depth, offStart, mat = m0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(b - a, y1 - y0, depth), mat); this.placeOnWall(m, ww, (a + b) / 2, (y0 + y1) / 2, offStart + depth / 2); m.userData.surface = sid; this.bands.add(m); return m; };
     const plinthH = 0.11, capH = 0.075, yb = plinthH + 0.08, yt = H - capH - 0.08, fw = 0.035, fi = 0.015;
     const lay = { sid, side: sd, axis: f.axis, offset: f.offset, isCol: !!isCol, from, to, H, pieces: [], frames: [] }; (this.wsLayout = this.wsLayout || []).push(lay);   // 도면(腰壁 割付図)용 기록
-    for (const [a, b, c, d] of subtractRects([from, to, 0.003, H], this.holesOf(f).concat(archCut))) { lay.pieces.push([+a.toFixed(3), +b.toFixed(3), +c.toFixed(3), +d.toFixed(3)]);
+    for (const [a, b, c, d] of subtractRects([from, to, 0.003, H], holes.concat(archCut))) { lay.pieces.push([+a.toFixed(3), +b.toFixed(3), +c.toFixed(3), +d.toFixed(3)]);
       box(a, b, c, d - 0.04, tBack, off0);                                                               // 단색 뒷판
       box(a, b, c, plinthH - 0.025, 0.030, off0); box(a, b, plinthH - 0.025, plinthH, 0.040, off0);       // 걸레받이: 본체 + 윗 단(두 단 계단)
       box(a, b, d - 0.025, d, 0.050, off0, hi); box(a, b, d - 0.05, d - 0.025, 0.038, off0); box(a, b, d - capH, d - 0.05, 0.026, off0, hi);   // 위끝 캡: 3단 계단 몰딩
@@ -360,7 +366,7 @@ export class Editor {
     //  · 창 벽처럼 design.global.lower.noFrame 에 든 벽은 프레임 없이 판넬만
     //  · 직각으로 만나는 벽(두께 포함)·문·창 개구 구간은 빼고, 남은 구간마다 양 끝 여백 0.14 · 프레임 사이 0.16 · 목표 폭 0.72 로 개수를 정해 폭을 똑같이 나눈다 → 프레임이 옆 벽·모서리로 넘어가지 않는다
     const noFrame = (this.s.design.global?.lower?.noFrame || []).includes(sid); lay.yb = yb; lay.yt = yt; lay.noFrame = noFrame; if (noFrame) return;
-    const spans = subtractRects([from, to, 0.003, H], (isCol ? [] : this.holesOf(f)).concat(isCol ? [] : this.perpBlocked(f), archCut));
+    const spans = subtractRects([from, to, 0.003, H], (isCol ? [] : holes).concat(isCol ? [] : this.perpBlocked(mates.length ? { ...f, from, to } : f), archCut));
     const margin = isCol ? 0.07 : 0.14, gap = 0.16, target = 0.72, frame = (l, r) => {
       // 바깥 띠(폭 fw, 두께 8 mm) + 안쪽 단(폭 fi, 두께 +7 mm) — 계단 단면
       const fr = (a, b, y0, y1, d, o, mat) => { const m = box(a, b, y0, y1, d, o, mat); m.userData.wsFrame = true; return m; };
@@ -401,7 +407,8 @@ export class Editor {
         const sides = f.two_sided ? [f.inward, -f.inward] : [f.inward];
         for (const sd of sides) {
           if (g.lower.style === 'air_panel') { this.airPanel(f, sid, sd, g.lower.paint || '#8b5e3c', isCol); continue; }
-          if (g.lower.style === 'wainscot') { this.wainscot(f, sid, sd, g.lower.paint || '#a8672f', isCol); continue; }
+          if (g.lower.style === 'wainscot') { const only = g.lower.oneSide?.[sid]; if (only && sd !== only) continue;   // 양면 벽인데 한쪽이 주방 같은 뒷공간이면 홀 쪽 면에만 판넬
+            this.wainscot(f, sid, sd, g.lower.paint || '#a8672f', isCol); continue; }
           if (g.base.style === 'none') {}   // 걸레받이 없음(알코브 레드 벽처럼 바닥까지 한 색)
           else if (g.base.style === 'molding') { strip(f, 0, base, 0.014, mk(g.base.color), sd, sid); strip(f, base - 0.02, base, 0.022, mk(g.base.color), sd, sid); }
           else strip(f, 0, base, 0.012, mk(g.base.color), sd, sid);
