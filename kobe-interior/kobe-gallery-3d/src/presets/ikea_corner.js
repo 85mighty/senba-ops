@@ -388,7 +388,7 @@ export function applyBrassConeSconces(base) {
 // 12/12: 견적(中尾工務店 12/1)에 없는 가구·소품을 치운다 — 이젤·의자·테이블(체험 세트), 사이드보드와 그 위 소품, 큰 액자·좌대·흉상, 러그 등.
 //  남기는 것 = 공사·배선 견적에 있거나 벽·천장에 고정하는 것: 레지, 간판, 거울(벽·타원), 벽등, 스피커, 스포트라이트(레일 조명)
 //  치운 소품은 design.stash.furniture 에 보관 → '치운 가구·소품 다시 놓기' 로 되돌릴 수 있다
-export const QUOTE_KEEP_TYPES = ['register', 'halo_sign', 'brand_sign', 'round_mirror', 'oval_mirror', 'wall_mirror', 'wall_sconce', 'wall_speaker', 'spot_light', 'pendant'];
+export const QUOTE_KEEP_TYPES = ['register', 'halo_sign', 'brand_sign', 'round_mirror', 'oval_mirror', 'wall_mirror', 'wall_sconce', 'wall_speaker', 'spot_light', 'pendant', 'conduit_box'];
 export function applyQuoteOnly(base) {
   const d = JSON.parse(JSON.stringify(base || {})); const out = (d.props || []).filter((p) => !QUOTE_KEEP_TYPES.includes(p.type));
   if (out.length) { d.props = (d.props || []).filter((p) => QUOTE_KEEP_TYPES.includes(p.type)); d.stash = { ...(d.stash || {}), furniture: [...((d.stash || {}).furniture || []), ...out] }; }
@@ -426,4 +426,14 @@ export function applyRegisterLine(base) {
 export function applyWashroomRoundMirror(base) {
   const d = JSON.parse(JSON.stringify(base || {})); const m = (d.props || []).find((p) => p.id === 'wr_mirror');
   if (m) { m.type = 'round_mirror'; m.slim = true; m.dia = 0.5; m.y = 1.43 - 0.27; m.scale = 1; m.color = null; } d.editedAt = Date.now(); return d;
+}
+
+// 12/12: 기존 설비 — 레지 남쪽 벽(wall_z_10, 홀 쪽 면 z 2.006)의 통로 쪽 모서리 가까이에 천장에서 내려오는 검은 노출 전선관 + 둥근 박스(현장 사진).
+// 위치는 사진에서 읽은 값(실측 전): 통로 쪽 바깥 모서리(x −2.85)에서 약 0.25, 박스 중심 높이 약 1.37, 관 지름 약 30 mm, 박스 지름 약 10 cm.
+// 스피커 SP4 가 바로 그 자리(x −3.05, 관 앞)에 걸려 있어 같은 벽에서 서쪽으로 0.30 옮긴다(x −3.35 — 관에서 약 0.13 떨어짐)
+export function applyConduitBox(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); d.props = (d.props || []).filter((p) => p.id !== 'cb_reg');
+  d.props.push({ id: 'cb_reg', type: 'conduit_box', x: -3.10, y: 1.37, z: 2.004, rot: Math.PI, top: 2.38, scale: 1, color: null });
+  const sp = d.props.find((p) => p.id === 'sp_4'); if (sp && Math.abs(sp.x + 3.05) < 0.02 && Math.abs(sp.z - 1.836) < 0.02) sp.x = -3.35;
+  d.editedAt = Date.now(); return d;
 }
