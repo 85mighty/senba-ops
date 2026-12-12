@@ -11,7 +11,7 @@ import { TOUR_E, tourAt, playTour, tourDuration } from './tour.js';
 import { LANG, ONLY_SLOT, tr, installDomTranslator } from './i18n.js';
 installDomTranslator();   // 일본어 화면(ja.html)에서만 동작
 import presetCPhone from './presets/c_phone_20261027.json';
-import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail } from './presets/ikea_corner.js';
+import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces } from './presets/ikea_corner.js';
 
 // 저장소에 보관된 디자인 — 어느 기기에서든 불러올 수 있다. seedSlot: 그 안이 비어 있으면 처음 열 때 자동으로 채움
 const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10/27)', seedSlot: 'C', design: presetCPhone },
@@ -92,7 +92,8 @@ const PATCHES = [{ id: 'd_upper_mirrors_20261028', slot: 'D', apply: applyUpperM
   { id: 'f_sign_power_20261212', slot: 'F', apply: applyHaloSignPower, msg: 'F안: 간판 전원을 조명 스위치와 같은 회로로 바꿨습니다(콘센트 없음)' },
   { id: 'f_register_v2_20261212', slot: 'F', apply: applyRegisterV2, msg: 'F안: 레지를 1.52 m(+ 보조 상판 0.45)로 바꾸고 밑에 물감 선반을 넣었습니다' },
   { id: 'f_photo_back_wainscot_20261212', slot: 'F', apply: applyPhotoBackWainscot, msg: 'F안: 사진 코너 뒤 벽에도 허리 판넬·액자 몰딩을 넣었습니다' },
-  { id: 'f_sign_rail_20261212', slot: 'F', apply: applyHaloSignRail, msg: 'F안: 간판 전원 장치를 간판 뒤로 옮기고 레일 조명과 같은 회로로 바꿨습니다' } ];
+  { id: 'f_sign_rail_20261212', slot: 'F', apply: applyHaloSignRail, msg: 'F안: 간판 전원 장치를 간판 뒤로 옮기고 레일 조명과 같은 회로로 바꿨습니다' },
+  { id: 'f_photo_cage_sconce_20261212', slot: 'F', apply: applyPhotoCageSconces, msg: 'F안: 사진 코너 벽등 2개를 검은 철제 케이지 벽등으로 바꿨습니다' } ];
 
 const $ = (s) => document.querySelector(s);
 const errors = []; window.__viewerErrors = errors; window.__viewerReady = false;

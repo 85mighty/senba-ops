@@ -387,6 +387,26 @@ export function buildProp(p) {
       break;
     }
     case 'wall_sconce': {   // 벽 조명(스콘스) — 참고 사진(경성미술관): 황동 직사각 받침 + 아이보리 박스 + 앞으로 뻗은 팔 + 유리 구슬 + 황동 소켓 + 흰 천 갓, 아래로 늘어진 황동 막대, 벽 색 전선관이 천장까지. 벽에 붙임(+Z 앞), 갓 중심이 로컬 y 0 → '높이(y)' = 갓 중심 높이. p.cable = 전선관 색(벽 색, 없으면 전선관 없음)
+      if (!buildProp._glow) { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const cx = cv.getContext('2d'); const gr = cx.createRadialGradient(128, 128, 4, 128, 128, 124); gr.addColorStop(0, 'rgba(255,214,150,0.85)'); gr.addColorStop(0.45, 'rgba(255,200,130,0.32)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 256, 256); buildProp._glow = new THREE.CanvasTexture(cv); }
+      if (p.style === 'cage') {   // 12/12: 검은 철제 케이지 벽등(참고 사진 — 둥근 벽 받침 + 두 줄 팔 + 납작한 삿갓 갓 + 유리 통을 감싼 철망 + 에디슨 전구). 갓 지름 약 26 cm · 높이 약 28 cm · 벽에서 약 33 cm. 갓 중심이 로컬 y 0
+        const blk = std(c || 0x161616, { metalness: 0.55, roughness: 0.45 }), HZ = 0.2;   // HZ = 등 중심이 벽에서 떨어진 거리
+        const disc = (r, d, y, z) => { const m = cyl(r, r, d, blk, 0, y, z, 28); m.rotation.x = Math.PI / 2; return m; };
+        g.add(disc(0.062, 0.012, 0.052, 0.006), disc(0.05, 0.012, 0.052, 0.018));                                    // 둥근 벽 받침(두 단)
+        for (const dx of [-0.032, 0.032]) g.add(disc(0.0045, 0.004, 0.052, 0.026).translateX(dx));                    // 나사 2개
+        for (const dy of [0.062, 0.042]) { const arm = cyl(0.0048, 0.0048, HZ - 0.02, blk, 0, dy, (HZ + 0.02) / 2, 8); arm.rotation.x = Math.PI / 2; g.add(arm); }   // 두 줄 팔
+        g.add(cyl(0.027, 0.03, 0.05, blk, 0, 0.052, HZ, 18), cyl(0.016, 0.02, 0.02, blk, 0, 0.087, HZ, 14));          // 소켓 통 + 윗 꼭지
+        { const arc = new THREE.Mesh(new THREE.TorusGeometry((HZ - 0.02) / 2, 0.003, 6, 18, Math.PI), blk); arc.rotation.y = Math.PI / 2; arc.scale.y = 0.42; arc.position.set(0, 0.095, (HZ + 0.02) / 2); g.add(arc); }   // 꼭지에서 받침으로 넘어가는 전선
+        const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.13, 0.055, 36, 1, true), new THREE.MeshStandardMaterial({ color: c || 0x161616, metalness: 0.55, roughness: 0.45, side: THREE.DoubleSide })); shade.position.set(0, 0, HZ); g.add(shade);   // 납작한 삿갓 갓
+        { const rim = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.004, 6, 36), blk); rim.rotation.x = Math.PI / 2; rim.position.set(0, -0.0275, HZ); g.add(rim); }
+        const gl = new THREE.MeshStandardMaterial({ color: 0xf2f8f8, transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.1, depthWrite: false });
+        g.add(cyl(0.044, 0.044, 0.115, gl, 0, -0.0825, HZ, 20)); { const dome = new THREE.Mesh(new THREE.SphereGeometry(0.044, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), gl); dome.position.set(0, -0.14, HZ); g.add(dome); }   // 유리 통
+        for (const yy of [-0.035, -0.09, -0.14]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.054, 0.003, 6, 24), blk); ring.rotation.x = Math.PI / 2; ring.position.set(0, yy, HZ); g.add(ring); }   // 철망 가로 테 3개
+        for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.add(cyl(0.0026, 0.0026, 0.115, blk, Math.cos(a) * 0.054, -0.0825, HZ + Math.sin(a) * 0.054, 6)); }   // 세로 살 6개
+        for (let k = 0; k < 3; k++) { const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.054, 0.0026, 6, 16, Math.PI), blk); hoop.rotation.set(Math.PI, k * Math.PI / 3, 0, 'YXZ'); hoop.scale.y = 0.85; hoop.position.set(0, -0.14, HZ); g.add(hoop); }   // 아래로 모이는 살
+        { const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.026, 14, 12), std(0xfff0c8, { emissive: 0xffc878, emissiveIntensity: 2.0 })); bulb.scale.y = 1.45; bulb.position.set(0, -0.085, HZ); g.add(bulb); g.add(cyl(0.013, 0.013, 0.03, blk, 0, -0.035, HZ, 10)); }   // 에디슨 전구
+        const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshBasicMaterial({ map: buildProp._glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.45 })); glow.position.set(0, -0.2, 0.006); g.add(glow);   // 갓 아래로 벽에 번지는 빛
+        break;
+      }
       const brass = std(c || 0xb08d4a, { metalness: 0.8, roughness: 0.32 }), cream = std(0xf1ead9, { roughness: 0.6 }), ivory = std(0xe2dfd6, { roughness: 0.7 });
       const glass = new THREE.MeshStandardMaterial({ color: 0xf4fafa, transparent: true, opacity: 0.5, roughness: 0.05, metalness: 0.1 });
       g.add(box(0.06, 0.075, 0.04, ivory, -0.004, -0.245, 0.02));                                              // 아이보리 박스(전선 접속함)
@@ -404,7 +424,6 @@ export function buildProp(p) {
       if (p.cable) { const top = 2.38 - (p.y || 0), y0 = -0.155; const cab = cyl(0.0085, 0.0085, top - y0, std(p.cable, { roughness: 0.75 }), -0.03, (top + y0) / 2, 0.0095, 10); g.add(cab);   // 벽 색 전선관: 받침 위에서 천장까지
         const feed = cyl(0.0085, 0.0085, 0.05, std(p.cable, { roughness: 0.75 }), -0.03 / 2, -0.155, 0.0095, 10); feed.rotation.z = Math.PI / 2; g.add(feed); }   // 전선관 → 접속함으로 꺾이는 짧은 가로 구간
       // 벽에 번지는 따뜻한 빛 — 위·아래로 퍼짐
-      if (!buildProp._glow) { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const cx = cv.getContext('2d'); const gr = cx.createRadialGradient(128, 128, 4, 128, 128, 124); gr.addColorStop(0, 'rgba(255,214,150,0.85)'); gr.addColorStop(0.45, 'rgba(255,200,130,0.32)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 256, 256); buildProp._glow = new THREE.CanvasTexture(cv); }
       const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.95), new THREE.MeshBasicMaterial({ map: buildProp._glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 })); glow.position.set(0, 0.04, 0.006); g.add(glow);
       break;
     }

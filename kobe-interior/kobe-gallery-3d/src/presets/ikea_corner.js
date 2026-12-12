@@ -373,3 +373,9 @@ export function applyHaloSignRail(base) {
   d.editedAt = Date.now(); return d;
 }
 
+// 12/12: 사진 코너 거울 양옆 벽등 2개를 검은 철제 케이지 벽등(에디슨 전구)으로 — 나머지 벽등 5개는 황동 + 천 갓 그대로
+export function applyPhotoCageSconces(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'wall_sconce' && (p.id === 'sc_l' || p.id === 'sc_r')) { p.style = 'cage'; p.y = 1.6; p.color = null; }
+  d.editedAt = Date.now(); return d;
+}
+
