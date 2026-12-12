@@ -67,6 +67,7 @@ export class Viewer {
 
     this.groups = {}; for (const k of Object.keys(MODELS)) { this.groups[k] = new THREE.Group(); this.groups[k].name = k; this.scene.add(this.groups[k]); }
     this.interior = new THREE.Group(); this.interior.name = 'interior'; this.scene.add(this.interior);
+    this.interiorMain = new THREE.Group(); this.interiorMain.name = 'interior_main'; this.interior.add(this.interiorMain);   // ④ 인테리어에서만 보이는 레이어(몰딩·작품·레일 조명 등). 기둥 거울은 그 밖에 두어 ③ 공간 보정에서도 보인다(12/12)
     this.dims = new THREE.Group(); this.dims.visible = false; this.scene.add(this.dims);
     this.loaded = {}; this.mode = 'original'; this.ghost = false;
     this.clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 2.6); this.clipping = false; this.autoCeil = false;
@@ -132,7 +133,7 @@ export class Viewer {
     if (this.loader) { for (const n of this.modelsFor(mode)) if (!this.loaded[n]) this.ensureModel(n); if (changed) this.releaseUnused(); }
     const show = { original: ['original'], cleaned: ['cleaned'], reconstructed: ['reconstructed'], interior: ['reconstructed'] }[mode] || [];
     for (const k of Object.keys(this.groups)) this.groups[k].visible = show.includes(k);
-    this.interior.visible = mode === 'interior';
+    this.interior.visible = mode === 'interior' || mode === 'reconstructed'; this.interiorMain.visible = mode === 'interior';
     // ③④ 에서 정리 스캔 반투명 겹치기
     const ghostOn = this.ghost && (mode === 'reconstructed' || mode === 'interior');
     if (ghostOn) this.groups.cleaned.visible = true;

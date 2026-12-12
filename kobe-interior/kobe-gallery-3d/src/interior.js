@@ -14,7 +14,7 @@ export class InteriorA {
   constructor(viewer, store = null) {
     this.v = viewer; this.meta = viewer.meta; this.root = viewer.interior; this.store = store;
     this.opts = { mirrorH: 2.2, mirrorInset: 0.05, mirrorMode: 'env', lightI: 1.5, lightK: 3000, central: this.meta.central_wide_column };
-    this.layers = {}; for (const k of LAYERS) { this.layers[k] = new THREE.Group(); this.layers[k].name = k; this.root.add(this.layers[k]); }
+    this.layers = {}; for (const k of LAYERS) { this.layers[k] = new THREE.Group(); this.layers[k].name = k; (k === 'mirror_4_sides' ? this.root : (viewer.interiorMain || this.root)).add(this.layers[k]); }   // 기둥 거울은 설계의 일부(견적 항목)라 ③ 에서도 보이게 따로 둔다
     this.layers.furniture.visible = false; this.layers.panel_white_optional.visible = false; this.layers.wine_accent_optional.visible = false;
     this.furniturePlacements = null;
     this.buildAll();
@@ -105,7 +105,8 @@ export class InteriorA {
   }
   mirrorMesh(wd, ht) {
     if (this.opts.mirrorMode === 'reflector') return new Reflector(new THREE.PlaneGeometry(wd, ht), { clipBias: 0.003, textureWidth: 1024, textureHeight: 1024, color: 0xcfd3d6 });
-    return new THREE.Mesh(new THREE.PlaneGeometry(wd, ht), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.03, envMapIntensity: 1.4 }));
+    // 환경맵만으로는 방 조명 판이 안 비치는 각도에서 거울이 검은 판처럼 보인다 → 은빛이 항상 조금 돌게 약한 자체 발광을 더한다(12/12)
+    return new THREE.Mesh(new THREE.PlaneGeometry(wd, ht), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.03, envMapIntensity: 2.0, emissive: 0xa9bcc2, emissiveIntensity: 0.5 }));
   }
   // ---- 중앙 넓은 기둥 4면 거울
   build_mirror_4_sides() {
