@@ -340,6 +340,13 @@ export function applyHaloSignBox(base) {
   const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'halo_sign') p.mount = 'box';
   d.editedAt = Date.now(); return d;
 }
+// 12/12: 고베 레지를 신사이바시와 같은 높이·깊이로 — 고정 1.52 × 0.445 × H 1.011 + 북쪽 보조 상판 0.45, 밑은 물감 선반(300/230/230/71), 맨 위 칸에 포장 상자를 눕혀 26장.
+// 남쪽 끝은 그대로 남쪽 벽(z 2.0), 손님 쪽 면도 그대로 벽 2 에서 1.05(x −2.9045)
+export const REGISTER_V2 = { x: -2.9045 - 0.2225, z: 2.0 - 0.76, rot: Math.PI / 2 };
+export function applyRegisterV2(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register');
+  if (r) { r.v = 2; r.x = REGISTER_V2.x; r.z = REGISTER_V2.z; r.rot = REGISTER_V2.rot; r.scale = 1; } d.editedAt = Date.now(); return d;
+}
 // 12/12: 간판 전원 — 매장 조명 스위치와 같은 회로에서 100V 배선을 벽 속으로 받아 전원 장치(SMPS)에 직결(콘센트 없음). 조명을 켜면 간판도 켜진다
 export function applyHaloSignPower(base) {
   const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'halo_sign') p.power = 'switch';
