@@ -340,4 +340,9 @@ export function applyHaloSignBox(base) {
   const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'halo_sign') p.mount = 'box';
   d.editedAt = Date.now(); return d;
 }
+// 12/12: 간판 전원 — 매장 조명 스위치와 같은 회로에서 100V 배선을 벽 속으로 받아 전원 장치(SMPS)에 직결(콘센트 없음). 조명을 켜면 간판도 켜진다
+export function applyHaloSignPower(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'halo_sign') p.power = 'switch';
+  d.editedAt = Date.now(); return d;
+}
 
