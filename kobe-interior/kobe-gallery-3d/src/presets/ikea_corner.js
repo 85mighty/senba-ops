@@ -421,3 +421,9 @@ export function applyRegisterLine(base) {
   const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
   if (r) { r.x = REGISTER_LINE_X - 0.2225; r.z = REGISTER_V2.z; r.rot = REGISTER_V2.rot; } d.editedAt = Date.now(); return d;
 }
+
+// 12/12: 화장실 앞 포토 스폿 거울 — 공사 사양서(フォトスポットの鏡)대로 골드 테 원형 거울 지름 500 mm(테 폭 8 · 깊이 28 mm). 이전 금테 타원 거울(64×92) 자리, 거울 중심 높이 1.43 그대로
+export function applyWashroomRoundMirror(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); const m = (d.props || []).find((p) => p.id === 'wr_mirror');
+  if (m) { m.type = 'round_mirror'; m.slim = true; m.dia = 0.5; m.y = 1.43 - 0.27; m.scale = 1; m.color = null; } d.editedAt = Date.now(); return d;
+}

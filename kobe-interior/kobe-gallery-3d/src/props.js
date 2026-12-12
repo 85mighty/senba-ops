@@ -316,6 +316,13 @@ export function buildProp(p) {
       break;
     }
     case 'round_mirror': {  // 금테 원형 거울(지름 약 55 cm) — 중심 높이는 '높이(y)' + 0.27
+      if (p.slim) {         // 12/12 공사 사양서의 '골드 테 원형 거울': 지름 p.dia(기본 0.5), 테 폭 8 mm · 깊이 28 mm 의 가는 금색 테. 중심 높이는 같은 규칙('높이(y)' + 0.27)
+        const R = (p.dia || 0.5) / 2, gold = std(c || 0xd8b24a, { metalness: 0.9, roughness: 0.26 });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(R - 0.004, 0.004, 12, 96), gold); ring.scale.set(1, 1, 3.5); ring.position.set(0, 0.27, 0.014); g.add(ring);
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(R - 0.007, 64), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.04, envMapIntensity: 1.3 })); disc.position.set(0, 0.27, 0.02); g.add(disc);
+        const back = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.006, R - 0.006, 0.018, 64), std(0x2a2a2a, { roughness: 0.8 })); back.rotation.x = Math.PI / 2; back.position.set(0, 0.27, 0.01); g.add(back);
+        break;
+      }
       const gold = std(c || 0xc9a24a, { metalness: 0.8, roughness: 0.3 });
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.265, 0.022, 12, 48), gold); ring.position.set(0, 0.27, 0.02); g.add(ring);
       const disc = new THREE.Mesh(new THREE.CircleGeometry(0.255, 48), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.04, envMapIntensity: 1.3 })); disc.position.set(0, 0.27, 0.012); g.add(disc);
