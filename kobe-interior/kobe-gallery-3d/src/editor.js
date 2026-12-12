@@ -342,6 +342,12 @@ export class Editor {
     const gain = new THREE.Color(Editor.WAINSCOT_GAIN[0], Editor.WAINSCOT_GAIN[1], Editor.WAINSCOT_GAIN[2]); const lit = new THREE.Color(color).multiply(gain);
     this._wsLit = this._wsLit || {}; const m0 = this._wsLit[color] || (this._wsLit[color] = new THREE.MeshStandardMaterial({ color: lit, roughness: 0.7, metalness: 0 }));   // 뒷판·몰딩 모두 같은 도장 색(단색)
     const ext = isCol ? face : 0; let from = f.from - ext, to = f.to + ext;
+    // 12/12: 한 평면으로 이어진 벽 묶음(design.global.lower.join — 예: 사진 코너 뒤 벽 15 + 막은 주방 입구)은 첫 벽이 전체 길이를 한 줄로 그린다 → 판넬이 이음 없이 이어지고 액자 프레임도 전체 폭 기준으로 나뉜다
+    const run = !isCol && !f.key ? (this.s.design.global?.lower?.join || []).find((r) => r.includes(sid)) : null; let mates = [];
+    if (run) { const ws = this.walls(), lead = ws.find((w) => w.id === run[0]);
+      if (run[0] !== sid) { if (lead && this.s.trimOf(lead.id).lower.style === 'wainscot' && !this.plainService(lead.id)) return; }
+      else { mates = run.slice(1).map((id) => ws.find((w) => w.id === id)).filter((w) => w && w.axis === f.axis); for (const m of mates) { from = Math.min(from, m.from); to = Math.max(to, m.to); } } }
+    const holes = this.holesOf(f).concat(...mates.map((m) => this.holesOf(m)));
     // 11/26: 아치 개구와 같은 줄로 이어지는 벽(날개벽 등)은 판넬이 금색 아치 다리 중심까지 닿아 몰딩 앞으로 튀어나온다 → 다리 굵기(반지름 3 cm)+여유만큼 판넬을 물려 금색 몰딩이 좌우를 가르게 한다
     if (!isCol && !f.key) { let a0 = 0, a1 = 0; for (const c of this.meta.closures || []) { if (!c.arch) continue; for (const aw of closureWalls(c, this.s.design)) { if (aw.axis !== f.axis || Math.abs(aw.offset - f.offset) > 0.25) continue; if (Math.abs(aw.to - f.from) < 0.03) a0 = 0.07; if (Math.abs(aw.from - f.to) < 0.03) a1 = 0.07; } } from += a0; to -= a1; }
     // 11/26: 이 벽에 직각으로 닿는 아치 벽(예: 날개벽에 붙은 화장실 아치)은 개구 두께 구간 + 금색 몰딩 폭만큼 판넬을 끊는다 — 안 끊으면 판넬이 아치 안쪽 금색 면 위로 지나간다
@@ -351,7 +357,7 @@ export class Editor {
     const box = (a, b, y0, y1, depth, offStart, mat = m0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(b - a, y1 - y0, depth), mat); this.placeOnWall(m, ww, (a + b) / 2, (y0 + y1) / 2, offStart + depth / 2); m.userData.surface = sid; this.bands.add(m); return m; };
     const plinthH = 0.11, capH = 0.075, yb = plinthH + 0.08, yt = H - capH - 0.08, fw = 0.035, fi = 0.015;
     const lay = { sid, side: sd, axis: f.axis, offset: f.offset, isCol: !!isCol, from, to, H, pieces: [], frames: [] }; (this.wsLayout = this.wsLayout || []).push(lay);   // 도면(腰壁 割付図)용 기록
-    for (const [a, b, c, d] of subtractRects([from, to, 0.003, H], this.holesOf(f).concat(archCut))) { lay.pieces.push([+a.toFixed(3), +b.toFixed(3), +c.toFixed(3), +d.toFixed(3)]);
+    for (const [a, b, c, d] of subtractRects([from, to, 0.003, H], holes.concat(archCut))) { lay.pieces.push([+a.toFixed(3), +b.toFixed(3), +c.toFixed(3), +d.toFixed(3)]);
       box(a, b, c, d - 0.04, tBack, off0);                                                               // 단색 뒷판
       box(a, b, c, plinthH - 0.025, 0.030, off0); box(a, b, plinthH - 0.025, plinthH, 0.040, off0);       // 걸레받이: 본체 + 윗 단(두 단 계단)
       box(a, b, d - 0.025, d, 0.050, off0, hi); box(a, b, d - 0.05, d - 0.025, 0.038, off0); box(a, b, d - capH, d - 0.05, 0.026, off0, hi);   // 위끝 캡: 3단 계단 몰딩
@@ -360,7 +366,7 @@ export class Editor {
     //  · 창 벽처럼 design.global.lower.noFrame 에 든 벽은 프레임 없이 판넬만
     //  · 직각으로 만나는 벽(두께 포함)·문·창 개구 구간은 빼고, 남은 구간마다 양 끝 여백 0.14 · 프레임 사이 0.16 · 목표 폭 0.72 로 개수를 정해 폭을 똑같이 나눈다 → 프레임이 옆 벽·모서리로 넘어가지 않는다
     const noFrame = (this.s.design.global?.lower?.noFrame || []).includes(sid); lay.yb = yb; lay.yt = yt; lay.noFrame = noFrame; if (noFrame) return;
-    const spans = subtractRects([from, to, 0.003, H], (isCol ? [] : this.holesOf(f)).concat(isCol ? [] : this.perpBlocked(f), archCut));
+    const spans = subtractRects([from, to, 0.003, H], (isCol ? [] : holes).concat(isCol ? [] : this.perpBlocked(mates.length ? { ...f, from, to } : f), archCut));
     const margin = isCol ? 0.07 : 0.14, gap = 0.16, target = 0.72, frame = (l, r) => {
       // 바깥 띠(폭 fw, 두께 8 mm) + 안쪽 단(폭 fi, 두께 +7 mm) — 계단 단면
       const fr = (a, b, y0, y1, d, o, mat) => { const m = box(a, b, y0, y1, d, o, mat); m.userData.wsFrame = true; return m; };
@@ -401,7 +407,8 @@ export class Editor {
         const sides = f.two_sided ? [f.inward, -f.inward] : [f.inward];
         for (const sd of sides) {
           if (g.lower.style === 'air_panel') { this.airPanel(f, sid, sd, g.lower.paint || '#8b5e3c', isCol); continue; }
-          if (g.lower.style === 'wainscot') { this.wainscot(f, sid, sd, g.lower.paint || '#a8672f', isCol); continue; }
+          if (g.lower.style === 'wainscot') { const only = g.lower.oneSide?.[sid]; if (only && sd !== only) continue;   // 양면 벽인데 한쪽이 주방 같은 뒷공간이면 홀 쪽 면에만 판넬
+            this.wainscot(f, sid, sd, g.lower.paint || '#a8672f', isCol); continue; }
           if (g.base.style === 'none') {}   // 걸레받이 없음(알코브 레드 벽처럼 바닥까지 한 색)
           else if (g.base.style === 'molding') { strip(f, 0, base, 0.014, mk(g.base.color), sd, sid); strip(f, base - 0.02, base, 0.022, mk(g.base.color), sd, sid); }
           else strip(f, 0, base, 0.012, mk(g.base.color), sd, sid);
@@ -520,12 +527,22 @@ export class Editor {
   scheduleAutoHide() { if (this._ah) return; this._ah = setTimeout(() => { this._ah = null; this.runAutoHide(); }, 120); }
   runAutoHide() {
     const cam = this.v.camera.position, tgt = this.v.controls.target; const next = new Set();
+    const rb = this.meta.room_bounds, C = this.meta.ceiling_height_m || 2.38;
+    const outside = cam.y > C + 0.05 || !rb || cam.x < rb.x[0] || cam.x > rb.x[1] || cam.z < rb.z[0] || cam.z > rb.z[1] || inExterior(this.meta, cam.x, cam.z) || inOutside(this.meta, cam.x, cam.z);
+    const len = cam.distanceTo(tgt), spread = 0.7 * Math.tan(((this.v.camera.fov || 55) * Math.PI) / 360) * Math.max(this.v.camera.aspect || 1, 0.75);
     for (const w of this.walls()) {
       if (w.two_sided) continue; const ax = w.axis === 'x' ? 0 : 2; const other = 2 - ax; const c = [cam.x, cam.y, cam.z], t = [tgt.x, tgt.y, tgt.z];
       const sideCam = (c[ax] - w.offset) * w.inward, sideTgt = (t[ax] - w.offset) * w.inward;
       const inSpan = (p) => p[other] > w.from - 0.3 && p[other] < w.to + 0.3;
       // 카메라가 벽 바깥(안쪽 반대)이고 주시점이 안쪽이면 이 벽이 시야를 막는다
-      if (sideCam < 0.05 && sideTgt > 0 && (inSpan(c) || inSpan(t))) next.add(w.id);
+      if (!(sideCam < 0.05 && sideTgt > 0)) continue;
+      if (inSpan(c) || inSpan(t)) { next.add(w.id); continue; }
+      // 12/12: 매장 밖·천장 위에서 비스듬히 내려다볼 때(예: 남서쪽에서 레지 밑 선반 보기)는 카메라도 주시점도 벽 길이 범위 밖이라 위 조건에 안 걸린다
+      //  → 시선(카메라→주시점)이 벽 평면을 지나는 점이 벽 길이 범위 근처(거리에 비례한 화면 폭만큼 여유)면 숨긴다
+      if (!outside || Math.abs(t[ax] - c[ax]) < 1e-6) continue;
+      const k = (w.offset - c[ax]) / (t[ax] - c[ax]); if (k <= 0 || k >= 1) continue;
+      const u = c[other] + k * (t[other] - c[other]), m = 0.3 + spread * k * len;
+      if (u > w.from - m && u < w.to + m) next.add(w.id);
     }
     const changed = next.size !== this._autoHidden.size || [...next].some((x) => !this._autoHidden.has(x));
     if (changed) { this._autoHidden = next; this.applyHidden(); }
@@ -852,7 +869,8 @@ export class Editor {
       const rot = document.createElement('input'); rot.type = 'range'; rot.min = -180; rot.max = 180; rot.step = 5; rot.value = Math.round((p.rot || 0) * 180 / Math.PI); rot.addEventListener('input', () => { p.rot = rot.value * Math.PI / 180; const g = this.props.children.find((c) => c.userData.pick?.id === p.id); if (g) g.rotation.y = p.rot; }); rot.addEventListener('change', () => commit('prop')); row('회전', rot);
       row('크기', num(Math.round((p.scale || 1) * 100), 5, (v) => { p.scale = v / 100; commit('prop'); }, '%'));
       if (WALL_MOUNT.has(p.type)) { row('높이', num(Math.round((p.y || 0) * 100), 1, (v) => { p.y = v / 100; commit('prop'); }, 'cm')); const rr = document.createElement('div'); rr.className = 'row wrap'; rr.append(btn('← 2', () => this.nudgeWallProp(p, -0.02, 0, 0)), btn('→ 2', () => this.nudgeWallProp(p, 0.02, 0, 0)), btn('↑ 2', () => this.nudgeWallProp(p, 0, 0.02, 0)), btn('↓ 2', () => this.nudgeWallProp(p, 0, -0.02, 0)), btn('원위치', () => this.resetWallProp(p), 'ghost')); box.appendChild(rr); }
-      if (p.type === 'halo_sign') { row('전원', selectEl([['콘센트에 꽂기', 'outlet'], ['조명 스위치와 같은 회로 (벽 속 배선)', 'switch']], p.power || 'outlet', (v) => { p.power = v; commit('prop'); })); row('다는 방식', selectEl([['글자를 벽에 하나씩', 'wall'], ['투명 아크릴 판에 붙여서', 'panel'], ['타공 박스 (검은 박스에 글자를 뚫어 빛남)', 'box'], ['원목 현판 (나무에 글자를 새김 · 조명 없음)', 'wood']], p.mount || 'wall', (v) => { p.mount = v; commit('prop'); })); row('배선', check(!!p.wire, (v) => { p.wire = v; commit('prop'); }, '보기')); }
+      if (p.type === 'halo_sign') { row('전원', selectEl([['콘센트에 꽂기', 'outlet'], ['조명 스위치와 같은 회로 (벽 속 배선)', 'switch'], ['레일 조명과 같은 회로 · 전원 장치는 간판 뒤 (선 안 보임)', 'rail']], p.power || 'outlet', (v) => { p.power = v; commit('prop'); })); row('다는 방식', selectEl([['글자를 벽에 하나씩', 'wall'], ['투명 아크릴 판에 붙여서', 'panel'], ['타공 박스 (검은 박스에 글자를 뚫어 빛남)', 'box'], ['원목 현판 (나무에 글자를 새김 · 조명 없음)', 'wood']], p.mount || 'wall', (v) => { p.mount = v; commit('prop'); })); row('배선', check(!!p.wire, (v) => { p.wire = v; commit('prop'); }, '보기')); }
+      if (p.type === 'wall_sconce') row('모양', selectEl([['황동 받침 + 흰 천 갓', 'shade'], ['검은 철제 케이지 (에디슨 전구)', 'cage'], ['황동 삿갓 갓 (구즈넥 팔)', 'brass']], p.style || 'shade', (v) => { if (v === 'shade') delete p.style; else p.style = v; commit('prop'); }));
       if (p.type === 'halo_sign') row('조명', selectEl([['전구색 — 금색 글씨 뒤에서 빛남', 'warm'], ['흰색 — 글씨 앞면이 빛남', 'white']], p.light || 'warm', (v) => { p.light = v; commit('prop'); }));
       row('위치 X', num(Math.round(p.x * 100), 1, (v) => { p.x = v / 100; commit('prop'); })); row('위치 Z', num(Math.round(p.z * 100), 1, (v) => { p.z = v / 100; commit('prop'); }));
       row('색', this.palette([['기본', null], ['우드', '#b08a5a'], ['월넛', '#5c3d26'], ['블랙', '#1c1c1c'], ['화이트', '#f3f1ec'], ['와인', '#7a2e2e'], ['네이비', '#2f3a4f'], ['세이지', '#9aa58d']], p.color, (hex) => { p.color = hex; commit('prop'); }));

@@ -353,3 +353,35 @@ export function applyHaloSignPower(base) {
   d.editedAt = Date.now(); return d;
 }
 
+// 12/12: 사진 코너 뒤 벽(벽 15 + 막은 주방 입구)도 다른 벽처럼 허리 판넬 + 액자 몰딩 — 이 두 벽에만 남아 있던 "초록 한 색" 전용 띠 설정을 지운다.
+//  · 두 벽은 한 평면이라 한 줄로 이어 그린다(join) → 프레임이 전체 폭(날개벽 사이 1.92 m) 기준으로 똑같이 나뉜다
+//  · 벽 15 는 양면 벽이라 주방 쪽 면에는 판넬을 대지 않는다(oneSide)
+//  · 판넬 걸레받이(5 cm)·캡(6 cm)이 나오는 만큼 사이드보드와 그 위 소품을 6 cm 앞으로
+export const PHOTO_BACK_WALLS = ['wall_z_14', 'wall_kitchen_close'];
+export function applyPhotoBackWainscot(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); d.surfaces = d.surfaces || {};
+  for (const id of PHOTO_BACK_WALLS) { const s = d.surfaces[id]; if (s) delete s.trim; }
+  const lo = (d.global || {}).lower || { paint: HONEY, style: 'wainscot' };
+  d.global = { ...(d.global || {}), lower: { ...lo, join: [...(lo.join || []).filter((r) => !r.some((id) => PHOTO_BACK_WALLS.includes(id))), PHOTO_BACK_WALLS], oneSide: { ...(lo.oneSide || {}), wall_z_14: -1 } } };
+  for (const p of d.props || []) if (['ik_sideboard', 'ik_sculpture', 'ik_deco'].includes(p.id) && p.z > 1.5) p.z = +(p.z - 0.06).toFixed(3);
+  d.editedAt = Date.now(); return d;
+}
+
+// 12/12: 간판 전원 확정 — 전원 장치(SMPS)는 간판 뒤(박스 안)에 숨기고, 레일 조명과 같은 회로에서 100V 를 벽 속으로 받는다 → 레일 조명을 켜고 끄면 간판도 같이, 벽 밖으로 나오는 선 없음
+export function applyHaloSignRail(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'halo_sign') p.power = 'rail';
+  d.editedAt = Date.now(); return d;
+}
+
+// 12/12: 사진 코너 거울 양옆 벽등 2개를 검은 철제 케이지 벽등(에디슨 전구)으로 — 나머지 벽등 5개는 황동 + 천 갓 그대로
+export function applyPhotoCageSconces(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'wall_sconce' && (p.id === 'sc_l' || p.id === 'sc_r')) { p.style = 'cage'; p.y = 1.6; p.color = null; }
+  d.editedAt = Date.now(); return d;
+}
+
+// 12/12: 사진 코너 2개를 뺀 나머지 벽등(W2 2개 · 동쪽 벽 2개 · 창 벽 1개)은 황동 삿갓 벽등(구즈넥 팔)으로
+export function applyBrassConeSconces(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); for (const p of d.props || []) if (p.type === 'wall_sconce' && p.id !== 'sc_l' && p.id !== 'sc_r' && p.style !== 'cage') { p.style = 'brass'; p.color = null; }
+  d.editedAt = Date.now(); return d;
+}
+

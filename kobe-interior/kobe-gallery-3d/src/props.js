@@ -290,14 +290,18 @@ export function buildProp(p) {
         const zv = panel ? 0.017 : 0.0045, yHole = (panel || boxed) ? PY1 - 0.035 : yTop;
         if (!boxed) for (let i = 0; i < 5; i++) seg(CH / 2 - 0.035, i * CH + CH / 2, TRX, i * CH + CH / 2, zv, !panel);   // 글자마다 한 가닥 → 줄기
         if (!boxed) seg(TRX, CH / 2, TRX, yHole, zv, !panel);   // 타공 박스는 전선이 박스 안에 있어 보이지 않는다
-        if (panel || boxed) { const gr = cyl(0.012, 0.012, 0.006, std(0x1c1c1c), TRX, yHole, 0.004, 14); gr.rotation.x = Math.PI / 2; g.add(gr); seg(TRX, yHole, TRX, yTop, 0.0045, true); }   // 판 뒤 구멍 1개 → 벽 속
-        { const m = box(T, 0.045, 0.004, wm, TRX, yTop + 0.0225, 0.0045); m.userData.signWire = true; g.add(m); const m2 = box(T, T, 0.03, wm, TRX, yTop + 0.045, -0.009); g.add(m2); }   // 벽 위끝을 넘어 전원 장치로
-        g.add(box(0.16, 0.04, 0.028, std(0x2b2b2b, { roughness: 0.5 }), TRX - 0.02, yTop + 0.02, -0.018));    // 전원 장치(SMPS, 슬림형) — 벽 위끝 앞쪽 턱에 올림
-        const sw = p.power === 'switch';   // 전원 방식(12/12): 'switch' = 매장 조명 스위치와 같은 회로에서 100V 배선을 벽 속으로 받아 전원 장치에 직결 / 그 밖 = 콘센트에 꽂기
-        if (sw) { seg(TRX - 0.1, yTop + 0.02, TRX - 0.38, yTop + 0.02, -0.018, true); const pl = box(0.045, 0.07, 0.012, std(0xf1eee6, { roughness: 0.6 }), TRX - 0.405, yTop + 0.02, -0.018); pl.userData.signWire = true; g.add(pl); g.add(box(0.012, 0.03, 0.006, std(0x9a9a92), TRX - 0.405, yTop + 0.02, -0.0105)); }   // 점선 = 조명 스위치 회로로 가는 100V 배선(벽 속), 흰 판 = 스위치를 뜻하는 표시
+        // 전원 방식(12/12): 'rail' = 전원 장치(SMPS)를 간판 뒤(박스 안)에 숨기고 레일 조명과 같은 회로의 100V 를 벽 속으로 받는다 — 벽 밖으로 나오는 선이 없다(간판 업체 사장님 확인)
+        //                   'switch' = 매장 조명 스위치와 같은 회로에서 100V 배선을 벽 속으로 받아 벽 위 전원 장치에 직결 / 그 밖 = 벽 위 전원 장치를 콘센트에 꽂기
+        const rail = p.power === 'rail', sw = p.power === 'switch', yIn = yTop - 0.045;
+        if (panel || boxed) { const gr = cyl(0.012, 0.012, 0.006, std(0x1c1c1c), TRX, yHole, 0.004, 14); gr.rotation.x = Math.PI / 2; g.add(gr); seg(TRX, yHole, TRX, rail ? yIn : yTop, 0.0045, true); }   // 판 뒤 구멍 1개 → 벽 속
+        if (rail) seg(TRX, yIn, TRX - 0.42, yIn, 0.0045, true);   // 벽 속에서 레일 조명 회로로 가는 100V 배선(점선) — 벽 위로 넘어가는 선·벽 위 전원 장치 없음
+        else { const m = box(T, 0.045, 0.004, wm, TRX, yTop + 0.0225, 0.0045); m.userData.signWire = true; g.add(m); const m2 = box(T, T, 0.03, wm, TRX, yTop + 0.045, -0.009); g.add(m2);   // 벽 위끝을 넘어 전원 장치로
+          g.add(box(0.16, 0.04, 0.028, std(0x2b2b2b, { roughness: 0.5 }), TRX - 0.02, yTop + 0.02, -0.018)); }   // 전원 장치(SMPS, 슬림형) — 벽 위끝 앞쪽 턱에 올림
+        if (rail) {} else if (sw) { seg(TRX - 0.1, yTop + 0.02, TRX - 0.38, yTop + 0.02, -0.018, true); const pl = box(0.045, 0.07, 0.012, std(0xf1eee6, { roughness: 0.6 }), TRX - 0.405, yTop + 0.02, -0.018); pl.userData.signWire = true; g.add(pl); g.add(box(0.012, 0.03, 0.006, std(0x9a9a92), TRX - 0.405, yTop + 0.02, -0.0105)); }   // 점선 = 조명 스위치 회로로 가는 100V 배선(벽 속), 흰 판 = 스위치를 뜻하는 표시
         else { g.add(box(0.07, 0.04, 0.028, std(0xf1eee6, { roughness: 0.6 }), TRX - 0.17, yTop + 0.02, -0.018)); g.add(box(0.05, T, T, wm, TRX - 0.12, yTop + 0.02, -0.018)); }   // 콘센트 + 플러그 코드
         const lab = (t, y) => { const m = labelPlate(t, 0.38, 0.108, '#2b2118', '#ffd9a8'); m.position.set(PX0 - 0.24, y, 0.006); m.userData.signLabel = true; g.add(m); };
-        lab(sw ? '전원 장치(SMPS)\n(벽 위)' : '전원 장치 + 콘센트\n(벽 위)', yTop - 0.065); if (sw) lab('조명 스위치와\n같은 회로', yTop - 0.2); lab(boxed ? '박스 뒤 구멍 1개\n→ 벽 속 배선' : panel ? '판 뒤 구멍 1개\n→ 벽 속 배선' : '글자마다 구멍\n→ 벽 속 배선', 0.89); lab('주황 = 전선\n점선 = 벽 속', 0.76);
+        if (rail) { lab('전원 장치(SMPS)\n간판 뒤에 숨김', yTop - 0.065); lab('레일 조명과 한 회로\n같이 켜지고 꺼짐', yTop - 0.2); }
+        else { lab(sw ? '전원 장치(SMPS)\n(벽 위)' : '전원 장치 + 콘센트\n(벽 위)', yTop - 0.065); if (sw) lab('조명 스위치와\n같은 회로', yTop - 0.2); } lab(boxed ? '박스 뒤 구멍 1개\n→ 벽 속 배선' : panel ? '판 뒤 구멍 1개\n→ 벽 속 배선' : '글자마다 구멍\n→ 벽 속 배선', 0.89); lab(rail && boxed ? '점선 = 벽 속 전선\n밖으로 안 나옴' : '주황 = 전선\n점선 = 벽 속', 0.76);
       }
       g.userData.signLight = wood ? 'none' : white ? 'white' : 'warm';
       break;
@@ -383,6 +387,40 @@ export function buildProp(p) {
       break;
     }
     case 'wall_sconce': {   // 벽 조명(스콘스) — 참고 사진(경성미술관): 황동 직사각 받침 + 아이보리 박스 + 앞으로 뻗은 팔 + 유리 구슬 + 황동 소켓 + 흰 천 갓, 아래로 늘어진 황동 막대, 벽 색 전선관이 천장까지. 벽에 붙임(+Z 앞), 갓 중심이 로컬 y 0 → '높이(y)' = 갓 중심 높이. p.cable = 전선관 색(벽 색, 없으면 전선관 없음)
+      if (!buildProp._glow) { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const cx = cv.getContext('2d'); const gr = cx.createRadialGradient(128, 128, 4, 128, 128, 124); gr.addColorStop(0, 'rgba(255,214,150,0.85)'); gr.addColorStop(0.45, 'rgba(255,200,130,0.32)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 256, 256); buildProp._glow = new THREE.CanvasTexture(cv); }
+      if (p.style === 'cage') {   // 12/12: 검은 철제 케이지 벽등(참고 사진 — 둥근 벽 받침 + 두 줄 팔 + 납작한 삿갓 갓 + 유리 통을 감싼 철망 + 에디슨 전구). 갓 지름 약 26 cm · 높이 약 28 cm · 벽에서 약 33 cm. 갓 중심이 로컬 y 0
+        const blk = std(c || 0x161616, { metalness: 0.55, roughness: 0.45 }), HZ = 0.2;   // HZ = 등 중심이 벽에서 떨어진 거리
+        const disc = (r, d, y, z) => { const m = cyl(r, r, d, blk, 0, y, z, 28); m.rotation.x = Math.PI / 2; return m; };
+        g.add(disc(0.062, 0.012, 0.052, 0.006), disc(0.05, 0.012, 0.052, 0.018));                                    // 둥근 벽 받침(두 단)
+        for (const dx of [-0.032, 0.032]) g.add(disc(0.0045, 0.004, 0.052, 0.026).translateX(dx));                    // 나사 2개
+        for (const dy of [0.062, 0.042]) { const arm = cyl(0.0048, 0.0048, HZ - 0.02, blk, 0, dy, (HZ + 0.02) / 2, 8); arm.rotation.x = Math.PI / 2; g.add(arm); }   // 두 줄 팔
+        g.add(cyl(0.027, 0.03, 0.05, blk, 0, 0.052, HZ, 18), cyl(0.016, 0.02, 0.02, blk, 0, 0.087, HZ, 14));          // 소켓 통 + 윗 꼭지
+        { const arc = new THREE.Mesh(new THREE.TorusGeometry((HZ - 0.02) / 2, 0.003, 6, 18, Math.PI), blk); arc.rotation.y = Math.PI / 2; arc.scale.y = 0.42; arc.position.set(0, 0.095, (HZ + 0.02) / 2); g.add(arc); }   // 꼭지에서 받침으로 넘어가는 전선
+        const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.13, 0.055, 36, 1, true), new THREE.MeshStandardMaterial({ color: c || 0x161616, metalness: 0.55, roughness: 0.45, side: THREE.DoubleSide })); shade.position.set(0, 0, HZ); g.add(shade);   // 납작한 삿갓 갓
+        { const rim = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.004, 6, 36), blk); rim.rotation.x = Math.PI / 2; rim.position.set(0, -0.0275, HZ); g.add(rim); }
+        const gl = new THREE.MeshStandardMaterial({ color: 0xf2f8f8, transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.1, depthWrite: false });
+        g.add(cyl(0.044, 0.044, 0.115, gl, 0, -0.0825, HZ, 20)); { const dome = new THREE.Mesh(new THREE.SphereGeometry(0.044, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), gl); dome.position.set(0, -0.14, HZ); g.add(dome); }   // 유리 통
+        for (const yy of [-0.035, -0.09, -0.14]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.054, 0.003, 6, 24), blk); ring.rotation.x = Math.PI / 2; ring.position.set(0, yy, HZ); g.add(ring); }   // 철망 가로 테 3개
+        for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.add(cyl(0.0026, 0.0026, 0.115, blk, Math.cos(a) * 0.054, -0.0825, HZ + Math.sin(a) * 0.054, 6)); }   // 세로 살 6개
+        for (let k = 0; k < 3; k++) { const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.054, 0.0026, 6, 16, Math.PI), blk); hoop.rotation.set(Math.PI, k * Math.PI / 3, 0, 'YXZ'); hoop.scale.y = 0.85; hoop.position.set(0, -0.14, HZ); g.add(hoop); }   // 아래로 모이는 살
+        { const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.026, 14, 12), std(0xfff0c8, { emissive: 0xffc878, emissiveIntensity: 2.0 })); bulb.scale.y = 1.45; bulb.position.set(0, -0.085, HZ); g.add(bulb); g.add(cyl(0.013, 0.013, 0.03, blk, 0, -0.035, HZ, 10)); }   // 에디슨 전구
+        const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshBasicMaterial({ map: buildProp._glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.45 })); glow.position.set(0, -0.2, 0.006); g.add(glow);   // 갓 아래로 벽에 번지는 빛
+        break;
+      }
+      if (p.style === 'brass') {   // 12/12: 황동 삿갓 벽등(참고 사진 — 둥근 두 단 받침 + 위로 솟았다 내려오는 구즈넥 팔 + 소켓 컵 + 납작한 삿갓 갓, 갓 아래 알전구). 갓 지름 약 23 cm · 높이 약 24 cm · 벽에서 약 29 cm. 갓 중심이 로컬 y 0
+        const col = c || 0xc9a24e, br = std(col, { metalness: 0.85, roughness: 0.3 }), HZ = 0.17, PY = 0.07;
+        const disc = (r0, r1, d, z) => { const m = cyl(r0, r1, d, br, 0, PY, z, 28); m.rotation.x = Math.PI / 2; return m; };
+        g.add(disc(0.056, 0.056, 0.01, 0.005), disc(0.03, 0.047, 0.016, 0.018), disc(0.012, 0.012, 0.012, 0.03));   // 둥근 벽 받침(가장자리 단 + 볼록한 가운데 + 팔 뿌리)
+        for (const dx of [-0.036, 0.036]) g.add(disc(0.004, 0.004, 0.004, 0.012).translateX(dx));                   // 나사 2개
+        { const P = [[PY, 0.03], [PY + 0.004, 0.058], [PY + 0.04, 0.078], [PY + 0.1, 0.088], [PY + 0.135, 0.112], [PY + 0.138, 0.142], [PY + 0.105, 0.166], [0.098, HZ]].map(([y, z]) => new THREE.Vector3(0, y, z));
+          g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 28, 0.0062, 8), br)); }       // 구즈넥 팔
+        g.add(cyl(0.021, 0.028, 0.072, br, 0, 0.064, HZ, 20), cyl(0.034, 0.034, 0.012, br, 0, 0.026, HZ, 24));      // 소켓 컵 + 갓 위 칼라
+        const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.115, 0.045, 40, 1, true), new THREE.MeshStandardMaterial({ color: col, metalness: 0.85, roughness: 0.3, side: THREE.DoubleSide })); shade.position.set(0, 0, HZ); g.add(shade);   // 납작한 삿갓 갓
+        { const rim = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.003, 6, 40), br); rim.rotation.x = Math.PI / 2; rim.position.set(0, -0.0225, HZ); g.add(rim); }
+        { const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.024, 14, 12), std(0xfff0c8, { emissive: 0xffc878, emissiveIntensity: 2.0 })); bulb.position.set(0, -0.03, HZ); g.add(bulb); }   // 갓 아래로 살짝 나온 알전구
+        const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshBasicMaterial({ map: buildProp._glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.45 })); glow.position.set(0, -0.22, 0.006); g.add(glow);   // 갓 아래로 벽에 번지는 빛
+        break;
+      }
       const brass = std(c || 0xb08d4a, { metalness: 0.8, roughness: 0.32 }), cream = std(0xf1ead9, { roughness: 0.6 }), ivory = std(0xe2dfd6, { roughness: 0.7 });
       const glass = new THREE.MeshStandardMaterial({ color: 0xf4fafa, transparent: true, opacity: 0.5, roughness: 0.05, metalness: 0.1 });
       g.add(box(0.06, 0.075, 0.04, ivory, -0.004, -0.245, 0.02));                                              // 아이보리 박스(전선 접속함)
@@ -400,7 +438,6 @@ export function buildProp(p) {
       if (p.cable) { const top = 2.38 - (p.y || 0), y0 = -0.155; const cab = cyl(0.0085, 0.0085, top - y0, std(p.cable, { roughness: 0.75 }), -0.03, (top + y0) / 2, 0.0095, 10); g.add(cab);   // 벽 색 전선관: 받침 위에서 천장까지
         const feed = cyl(0.0085, 0.0085, 0.05, std(p.cable, { roughness: 0.75 }), -0.03 / 2, -0.155, 0.0095, 10); feed.rotation.z = Math.PI / 2; g.add(feed); }   // 전선관 → 접속함으로 꺾이는 짧은 가로 구간
       // 벽에 번지는 따뜻한 빛 — 위·아래로 퍼짐
-      if (!buildProp._glow) { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const cx = cv.getContext('2d'); const gr = cx.createRadialGradient(128, 128, 4, 128, 128, 124); gr.addColorStop(0, 'rgba(255,214,150,0.85)'); gr.addColorStop(0.45, 'rgba(255,200,130,0.32)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 256, 256); buildProp._glow = new THREE.CanvasTexture(cv); }
       const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.95), new THREE.MeshBasicMaterial({ map: buildProp._glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 })); glow.position.set(0, 0.04, 0.006); g.add(glow);
       break;
     }
