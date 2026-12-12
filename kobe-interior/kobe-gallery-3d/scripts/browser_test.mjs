@@ -285,7 +285,11 @@ try {
       const sw = at([-6.5, 4.2, 5.5], [-0.8, 1.0, -1.0]), inside = at([1.5, 1.5, -3.0], [-2.0, 1.0, 0.5]);
       V.camera.position.copy(p0); V.controls.target.copy(t0); V.controls.update(); e.setAutoHide(on0); if (on0) e.runAutoHide(); return { sw, inside }; });
     if (!ah.sw.includes('wall_z_10') || !ah.sw.includes('wall_x_2') || !ah.sw.includes('wall_x_1') || ah.inside.includes('wall_x_4') || ah.inside.includes('wall_z_10')) throw new Error('자동 숨김(비스듬히 보기) 이상 ' + JSON.stringify(ah)); }
-  { const rm = await pf.evaluate(() => window.__store.design.props.filter((p) => p.type === 'round_mirror').length); if (rm !== 0) throw new Error('F안에 레지 위 둥근 거울이 남아 있음 ' + rm); }
+  { const rm = await pf.evaluate(() => window.__store.design.props.filter((p) => p.type === 'round_mirror' && p.id !== 'wr_mirror').length); if (rm !== 0) throw new Error('F안에 레지 위 둥근 거울이 남아 있음 ' + rm); }
+  // 12/12: F안 화장실 앞 거울 = 골드 테 원형 거울 지름 0.5(가는 테), 중심 높이 1.43 — E안은 타원 거울 그대로
+  { const wm = await pf.evaluate(() => { const s = window.__store, e = window.__editor, T = window.__THREE; const m = s.design.props.find((p) => p.id === 'wr_mirror'); let bb = null; e.props.children.forEach((c) => { if (c.userData.pick?.id === 'wr_mirror') bb = new T.Box3().setFromObject(c); });
+      const ee = s.getSlot('E').props.find((p) => p.id === 'wr_mirror'); return { type: m?.type, slim: m?.slim, dia: m?.dia, y: m?.y, w: bb ? +(bb.max.x - bb.min.x).toFixed(3) : null, h: bb ? +(bb.max.y - bb.min.y).toFixed(3) : null, cy: bb ? +((bb.max.y + bb.min.y) / 2).toFixed(3) : null, e: ee?.type }; });
+    if (wm.type !== 'round_mirror' || !wm.slim || wm.dia !== 0.5 || Math.abs(wm.y - 1.16) > 1e-6 || wm.e !== 'oval_mirror' || wm.w === null || Math.abs(wm.w - 0.5) > 0.01 || Math.abs(wm.h - 0.5) > 0.01 || Math.abs(wm.cy - 1.43) > 0.01) throw new Error('F안 화장실 앞 거울 이상 ' + JSON.stringify(wm)); }
   { // 아치(벽 목록에 없는 벽)를 눌러도 오류가 나지 않는다 — 끌기 대상이 아니고, 없는 벽을 고르면 선택이 풀린다
     const r = await pf.evaluate(() => { const e = window.__editor; const errs0 = window.__viewerErrors.length; let arch = null; e.closureG.traverse((o) => { if (o.userData.pick?.kind === 'closure' && o.userData.pick.id === 'hall_arch') arch = o; });
       let threw = null; try { e.select({ kind: 'wall', id: 'wall_harch_w' }); e.refreshHighlight(); e.renderInspector(); e.select({ kind: 'wall', id: 'wall_x_1', seg: 'no_such_seg' }); e.select(null); } catch (x) { threw = String(x); }
