@@ -145,25 +145,46 @@ export function buildProp(p) {
         for (let k = -5; k <= 5; k++) g.add(box(0.006, H - 0.2, 0.004, std(0x2c3329), k * 0.135, 0.52, D / 2 + 0.001));
         g.add(box(W, T, D, oak, 0, H - T / 2, 0));                                               // 상판(앞면이 통로 벽 면과 한 줄)
         const tops = [0.354, 0.608, 0.862];                                                      // 선반 윗면 높이 — 칸 안 높이 330 / 230 / 230 / 119
-        for (const ty of tops) { g.add(box(W - 2 * SP, ST, di, ply, 0, ty - ST / 2, zi)); g.add(box(W - 2 * SP, 0.04, 0.03, ply, 0, ty - ST - 0.02, D / 2 - SP - 0.015)); }   // 선반(통판, 세로 기둥 없음) + 뒤 받침 각재
+        // 12/12 다른 안(p.rack): 남쪽(−X) 끝 안쪽 폭 0.57 을 그림 종이(750 × 520) 경사 수납 왜건 자리로 — 선반·물감은 칸막이(18 t) 북쪽 0.896 구간만
+        const rack = !!p.rack, RW = 0.57, xS = -W / 2 + SP, xN = rack ? xS + RW + SP : xS, LN = W / 2 - SP - xN, cN = xN + LN / 2;
+        for (const ty of tops) { g.add(box(LN, ST, di, ply, cN, ty - ST / 2, zi)); g.add(box(LN, 0.04, 0.03, ply, cN, ty - ST - 0.02, D / 2 - SP - 0.015)); }   // 선반(통판, 세로 기둥 없음) + 뒤 받침 각재
+        if (rack) {
+          g.add(box(SP, H - T, di, body, xS + RW + SP / 2, (H - T) / 2, zi));                    // 왜건 자리와 선반 사이 칸막이(바닥 ~ 상판)
+          // 경사 수납 왜건(바퀴): 종이의 520 변이 가로, 750 변이 75° 로 손님 쪽을 향해 기댐. 5칸을 직원 쪽 → 안쪽으로 나란히, 안쪽 칸일수록 30 씩 높게. 한 칸에 2종류 × 10장
+          // 상판 밑(981)에 넣어 두면 안쪽 칸은 위로 뺄 높이가 없으므로, 직원 통로 쪽으로 당겨 꺼내(p.rackOut) 위에서 뽑는다
+          const TH = Math.PI * 75 / 180, SL = 0.75, sn = Math.sin(TH), cs = Math.cos(TH), DV = 0.009, GAP = 0.03, pitch = (GAP + DV) / sn, lip = 0.009, xr = xS + RW / 2;
+          const IW = 0.53, SD = 0.012, CH = 0.04, BT = 0.012, RD = 0.41, zf = -D / 2 + 0.005, STEP = 0.03, sideTop = 0.89;
+          const rk = new THREE.Group(); rk.name = 'register_sheet_rack'; rk.position.z = -(+p.rackOut || 0); g.add(rk); const dvm = std(0xd8c39a, { roughness: 0.7 }), paper = std(0xf7f4ec, { roughness: 0.9 });
+          const kinds = [0xe9b7a0, 0xa9c8e4, 0xf1d98a, 0xb9dcc0, 0xd8b9e2, 0xf2c1cf, 0xc9d7a6, 0xa8d8d8, 0xe8c89a, 0xbcc3ea];
+          rk.add(box(IW + 2 * SD, BT, RD, dvm, xr, CH + BT / 2, zf + RD / 2));                   // 바닥판
+          for (const sx of [-1, 1]) { rk.add(box(SD, sideTop - CH - BT, RD, dvm, xr + sx * (IW / 2 + SD / 2), (sideTop + CH + BT) / 2, zf + RD / 2));   // 옆판
+            for (const sz of [0.05, RD - 0.05]) rk.add(box(0.028, CH, 0.045, blk, xr + sx * (IW / 2 - 0.03), CH / 2, zf + sz)); }   // 바퀴 4개
+          rk.add(box(IW, 0.16, lip, dvm, xr, CH + BT + 0.08, zf + lip / 2));                     // 직원 쪽 낮은 앞 턱
+          { const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, IW, 12), blk); hb.rotation.z = Math.PI / 2; hb.position.set(xr, sideTop - 0.03, zf + 0.02); hb.name = 'register_rack_handle'; rk.add(hb); }   // 당기는 손잡이 봉(옆판 사이)
+          for (let i = 0; i < 5; i++) { const yb = CH + BT, y0 = yb + 0.01 + i * STEP, zb = zf + lip + (GAP + DV / 2) / sn + i * pitch;   // zb = 칸막이 아래 끝 중심
+            rk.add(box(IW, y0 - yb, pitch, dvm, xr, (y0 + yb) / 2, zb - pitch / 2));             // 단 받침(안쪽일수록 높게)
+            const dv = box(IW, SL, DV, dvm, xr, y0 + SL / 2 * sn, zb + SL / 2 * cs); dv.rotation.x = Math.PI / 2 - TH; rk.add(dv);   // 기울인 칸막이(종이와 같은 길이 750)
+            for (let k = 0; k < 2; k++) { const off = DV / 2 + 0.0055 + k * 0.011; const st = new THREE.Mesh(new THREE.BoxGeometry(0.52, SL - 0.004, 0.0098), [paper, paper, paper, paper, paper, std(kinds[i * 2 + (1 - k)], { roughness: 0.85 })]);   // 종이 묶음 10장 × 2종류(직원 쪽 면에 종류 색)
+              st.position.set(xr, y0 + SL / 2 * sn + off * cs, zb + SL / 2 * cs - off * sn); st.rotation.x = Math.PI / 2 - TH; st.name = 'register_sheets'; rk.add(st); } }
+        }
         // ① 맨 아래 칸: 리필 물감 2L(높이 285 · 지름 120) 12개 × 3줄
         { const cols = [0xe4572e, 0xf2c14e, 0x4d9de0, 0x7b5ea7, 0x3a9d6e, 0xf08fb0, 0xf5f5f0, 0x8c5a3c, 0xd9a036, 0x2f6fb0, 0xc0392b, 0x6fbf73];
-          const n = 36, bg = new THREE.CylinderGeometry(0.058, 0.06, 0.22, 14), cg = new THREE.CylinderGeometry(0.024, 0.024, 0.065, 10);
+          const per = rack ? 7 : 12, n = per * 3, bg = new THREE.CylinderGeometry(0.058, 0.06, 0.22, 14), cg = new THREE.CylinderGeometry(0.024, 0.024, 0.065, 10);
           const bm = new THREE.InstancedMesh(bg, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 }), n), cm = new THREE.InstancedMesh(cg, blk, n); const m4 = new THREE.Matrix4(), col = new THREE.Color();
-          for (let i = 0; i < n; i++) { const bx = -W / 2 + SP + 0.066 + (i % 12) * 0.1225, bz = -D / 2 + 0.07 + Math.floor(i / 12) * 0.13;
-            bm.setMatrixAt(i, m4.makeTranslation(bx, 0.004 + 0.11, bz)); bm.setColorAt(i, col.setHex(cols[(i + Math.floor(i / 12) * 5) % 12])); cm.setMatrixAt(i, m4.makeTranslation(bx, 0.004 + 0.2525, bz)); }
+          for (let i = 0; i < n; i++) { const bx = xN + 0.066 + (i % per) * 0.1225, bz = -D / 2 + 0.07 + Math.floor(i / per) * 0.13;
+            bm.setMatrixAt(i, m4.makeTranslation(bx, 0.004 + 0.11, bz)); bm.setColorAt(i, col.setHex(cols[(i + Math.floor(i / per) * 5) % 12])); cm.setMatrixAt(i, m4.makeTranslation(bx, 0.004 + 0.2525, bz)); }
           bm.instanceMatrix.needsUpdate = cm.instanceMatrix.needsUpdate = true; if (bm.instanceColor) bm.instanceColor.needsUpdate = true; bm.name = 'register_paint_2l'; g.add(bm, cm); }
         // ② 둘째 칸: 통 물감(뚜껑 흰색) · 분무기
-        [0xc0392b, 0x8c5a3c, 0xf2c14e, 0x2f6fb0, 0x3a9d6e, 0xf5f5f0, 0x7b5ea7].forEach((col, k) => { const jx = -W / 2 + 0.12 + k * 0.125; g.add(cyl(0.05, 0.05, 0.11, std(col, { roughness: 0.6 }), jx, tops[0] + 0.055, -0.1, 16)); g.add(cyl(0.052, 0.052, 0.025, std(0xf3f1ec), jx, tops[0] + 0.1225, -0.1, 16)); });
-        [0xdfeaf2, 0xf08fb0, 0xdfeaf2].forEach((col, k) => { const sx = 0.3 + k * 0.11; g.add(cyl(0.035, 0.04, 0.16, std(col, { roughness: 0.4 }), sx, tops[0] + 0.08, -0.09, 12)); g.add(box(0.03, 0.04, 0.07, std(0xf3f1ec), sx, tops[0] + 0.18, -0.105)); });
+        [0xc0392b, 0x8c5a3c, 0xf2c14e, 0x2f6fb0, 0x3a9d6e, 0xf5f5f0, 0x7b5ea7].slice(0, rack ? 4 : 7).forEach((col, k) => { const jx = rack ? xN + 0.085 + k * 0.115 : -W / 2 + 0.12 + k * 0.125; g.add(cyl(0.05, 0.05, 0.11, std(col, { roughness: 0.6 }), jx, tops[0] + 0.055, -0.1, 16)); g.add(cyl(0.052, 0.052, 0.025, std(0xf3f1ec), jx, tops[0] + 0.1225, -0.1, 16)); });
+        [0xdfeaf2, 0xf08fb0, 0xdfeaf2].forEach((col, k) => { const sx = (rack ? 0.4 : 0.3) + k * 0.11; g.add(cyl(0.035, 0.04, 0.16, std(col, { roughness: 0.4 }), sx, tops[0] + 0.08, -0.09, 12)); g.add(box(0.03, 0.04, 0.07, std(0xf3f1ec), sx, tops[0] + 0.18, -0.105)); });
         // ③ 셋째 칸: 소품 서랍 · 붓통
         g.add(box(0.3, 0.17, 0.26, std(0xe9edf1, { roughness: 0.4 }), 0.5, tops[1] + 0.085, -0.06)); for (let k = 0; k < 3; k++) g.add(box(0.26, 0.004, 0.004, std(0x8a949e), 0.5, tops[1] + 0.03 + k * 0.056, -0.192));
-        [-0.45, -0.3].forEach((bx, k) => { g.add(cyl(0.045, 0.04, 0.11, std(k ? 0x8c5a3c : 0x2a2a2a), bx, tops[1] + 0.055, -0.1, 14)); for (let j = 0; j < 5; j++) g.add(cyl(0.004, 0.004, 0.2, std([0xd9a036, 0xc0392b, 0x2f6fb0, 0x3a9d6e, 0xf5f5f0][j]), bx - 0.02 + j * 0.01, tops[1] + 0.12, -0.1 + (j % 2) * 0.012, 6)); });
+        (rack ? [xN + 0.1, xN + 0.25] : [-0.45, -0.3]).forEach((bx, k) => { g.add(cyl(0.045, 0.04, 0.11, std(k ? 0x8c5a3c : 0x2a2a2a), bx, tops[1] + 0.055, -0.1, 14)); for (let j = 0; j < 5; j++) g.add(cyl(0.004, 0.004, 0.2, std([0xd9a036, 0xc0392b, 0x2f6fb0, 0x3a9d6e, 0xf5f5f0][j]), bx - 0.02 + j * 0.01, tops[1] + 0.12, -0.1 + (j % 2) * 0.012, 6)); });
         // ④ 맨 위 칸(안 높이 119): 접지 않은 포장 상자(길이 754 · 폭 약 200)를 눕혀서 22장 × 앞뒤 2줄 = 44장 — 남쪽(−X) 절반. 북쪽 절반은 종이·봉투
         { if (!buildProp._boxEdge) { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 110; const cx = cv.getContext('2d'); cx.fillStyle = '#f6f4ee'; cx.fillRect(0, 0, 8, 110); cx.fillStyle = '#a9b0b8'; for (let i = 1; i < 22; i++) cx.fillRect(0, i * 5, 8, 1); buildProp._boxEdge = new THREE.CanvasTexture(cv); buildProp._boxEdge.colorSpace = THREE.SRGBColorSpace; }
           const edge = new THREE.MeshStandardMaterial({ map: buildProp._boxEdge, roughness: 0.8 }), face = std(0xf6f4ee, { roughness: 0.8 });
-          for (const bz of [-0.1175, 0.0875]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.754, 0.116, 0.2), [edge, edge, face, face, edge, edge]); st.position.set(-W / 2 + SP + 0.02 + 0.377, tops[2] + 0.058, bz); st.name = 'register_flat_boxes'; g.add(st); }
-          g.add(box(0.42, 0.014, 0.3, std(0xffffff, { roughness: 0.9 }), 0.3, tops[2] + 0.007, -0.05)); g.add(box(0.24, 0.03, 0.33, std(0xdfe9f5, { roughness: 0.9 }), 0.6, tops[2] + 0.015, -0.03)); }
+          for (const bz of [-0.1175, 0.0875]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.754, 0.116, 0.2), [edge, edge, face, face, edge, edge]); st.position.set(xN + 0.02 + 0.377, tops[2] + 0.058, bz); st.name = 'register_flat_boxes'; g.add(st); }
+          if (!rack) { g.add(box(0.42, 0.014, 0.3, std(0xffffff, { roughness: 0.9 }), 0.3, tops[2] + 0.007, -0.05)); g.add(box(0.24, 0.03, 0.33, std(0xdfe9f5, { roughness: 0.9 }), 0.6, tops[2] + 0.015, -0.03)); } }   // 수납 칸 안(p.rack)에서는 상자가 북쪽 구간으로 와서 종이·봉투 자리가 없다
         // 상판 위(남쪽 −X 부터): 레지 0.45 → 그림 고르는 자리 0.32 → 그림 말리는 자리 0.75
         const sign = labelPlate('RECEPTION\n受付 · 접수', 0.36, 0.14, '#2b2118', '#e9d9b6'); sign.position.set(-0.535, 0.82, D / 2 + 0.002); g.add(sign);
         const px = -0.56; g.add(box(0.03, 0.12, 0.03, blk, px, H + 0.06, -0.08));
@@ -172,7 +193,7 @@ export function buildProp(p) {
         g.add(box(0.08, 0.03, 0.15, std(0x2a2a2a), -0.39, H + 0.015, 0.03)); g.add(cyl(0.04, 0.05, 0.03, std(0xc9a24a, { metalness: 0.7, roughness: 0.3 }), -0.68, H + 0.015, 0.14, 16));   // 카드 단말 · 호출 벨
         const menu = labelPlate('MENU', 0.27, 0.19, '#f3ead7', '#2b2118'); menu.rotation.x = -Math.PI / 2; menu.position.set(-0.15, H + 0.004, 0.0); g.add(menu);                          // 그림 고르는 자리(견본 메뉴판)
         g.add(box(0.75, 0.004, 0.52, std(0xf4f1ea, { roughness: 0.9 }), 0.385, H + 0.002, -0.0375)); g.add(box(0.6, 0.002, 0.38, std(0xd9a036, { roughness: 0.9 }), 0.385, H + 0.005, -0.0375));   // 말리는 그림(750 × 520, 직원 쪽으로 7.5 cm 나옴)
-        const st = buildProp({ id: p.id, type: 'stool', x: -0.535, z: -0.5, rot: 0, scale: 1.4, color: '#2a2a2a' }); st.name = 'sub'; g.add(st);
+        const st = buildProp({ id: p.id, type: 'stool', x: rack ? 0.1 : -0.535, z: -0.5, rot: 0, scale: 1.4, color: '#2a2a2a' }); st.name = 'sub'; g.add(st);
         // 보조 상판 0.45(북쪽 +X 끝, 경첩 + 접이식 받침): 평소 내려 두고 누르면 올라옴 — 올리면 뒤 벽까지 거의 닿아 직원은 못 지나감
         { const LW = 0.45; const pivot = new THREE.Group(); pivot.name = 'register_leaf'; pivot.position.set(W / 2 + 0.004, H, 0); g.add(pivot);
           const leaf = box(LW, T, D, oak, LW / 2 + 0.004, -T / 2, 0); leaf.name = 'register_leaf_board'; pivot.add(leaf);
