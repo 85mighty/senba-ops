@@ -465,3 +465,10 @@ export function applySpeakerEntrance(base) {
   if (sp && Math.abs(sp.z - 1.836) < 0.02 && (Math.abs(sp.x + 3.05) < 0.02 || Math.abs(sp.x + 3.35) < 0.02)) { sp.x = SP4_ENTRANCE.x; sp.z = SP4_ENTRANCE.z; sp.rot = SP4_ENTRANCE.rot; }
   d.editedAt = Date.now(); return d;
 }
+
+// 12/12 다른 안: 새 레지(v2) 남쪽 끝 밑에 그림 종이(750 × 520) 경사 수납 칸을 넣거나 뺀다(누를 때마다 바뀜)
+export const RACK_OUT = 0.4;   // 왜건을 직원 통로 쪽으로 당겨 꺼낸 거리
+export function toggleRegisterRack(base) {   // 없음 → 넣어 둔 모습 → 당겨 꺼낸 모습 → 없음
+  const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
+  if (r) { if (!r.rack) r.rack = true; else if (!r.rackOut) r.rackOut = RACK_OUT; else { delete r.rack; delete r.rackOut; } } d.editedAt = Date.now(); return d;
+}

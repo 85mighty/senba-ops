@@ -296,6 +296,18 @@ try {
   { const cb = await pf.evaluate(() => { const s = window.__store, e = window.__editor, T = window.__THREE; const m = s.design.props.find((p) => p.type === 'conduit_box'); let bb = null; e.props.children.forEach((c) => { if (c.userData.pick?.id === 'cb_reg') bb = new T.Box3().setFromObject(c); });
       return { m, top: bb ? +bb.max.y.toFixed(2) : null, bot: bb ? +bb.min.y.toFixed(3) : null, zmin: bb ? +bb.min.z.toFixed(3) : null, zmax: bb ? +bb.max.z.toFixed(3) : null, e: s.getSlot('E').props.some((p) => p.type === 'conduit_box'), sp4: s.design.props.find((p) => p.id === 'sp_4')?.x, patch: (window.__viewer.meta.paint_patches || []).length }; });
     if (!cb.m || cb.m.id !== 'cb_reg' || cb.top !== 2.38 || Math.abs(cb.bot - 1.32) > 0.005 || cb.zmax > 2.006 || cb.zmin < 1.94 || cb.e || Math.abs(cb.sp4 + 1.931) > 1e-6 /* 12/12: SP4 는 입구 자동문 쪽 구석 */ || cb.patch !== 1) throw new Error('F안 노출 전선관 이상 ' + JSON.stringify(cb)); }
+  // 12/12 다른 안: 레지 남쪽 끝 밑의 그림 종이 경사 수납 왜건(보관된 디자인 단추로 넣기 → 꺼낸 모습 → 빼기) — 기본 F안에는 없다
+  { const { toggleRegisterRack, RACK_OUT } = await import('../src/presets/ikea_corner.js');
+    const t0 = { props: [{ id: 'r', type: 'register', v: 2 }] }, t1 = toggleRegisterRack(t0), t2 = toggleRegisterRack(t1), t3 = toggleRegisterRack(t2);
+    if (t0.props[0].rack || t1.props[0].rack !== true || t1.props[0].rackOut || t2.props[0].rackOut !== RACK_OUT || t3.props[0].rack || t3.props[0].rackOut) throw new Error('레지 수납 왜건 단추 순환 이상 ' + JSON.stringify([t1.props[0], t2.props[0], t3.props[0]]));
+    const rk = await pf.evaluate((OUT) => { const s = window.__store, e = window.__editor, T = window.__THREE; const r = s.design.props.find((p) => p.type === 'register' && p.v === 2);
+      const probe = () => { let bb = null, sheets = 0, bottles = 0; e.props.children.forEach((c) => { if (c.userData.pick?.id !== r.id) return; c.updateWorldMatrix(true, true); c.traverse((o) => { if (o.name === 'register_sheet_rack') bb = new T.Box3().setFromObject(o); if (o.name === 'register_sheets') sheets++; if (o.isInstancedMesh && !bottles) bottles = o.count; }); });
+        return { sheets, bottles, box: bb && [bb.min.x, bb.max.x, bb.max.y, bb.min.z, bb.max.z].map((v) => +v.toFixed(3)) }; };
+      const def = { had: !!r.rack, ...probe() }; r.rack = true; e.buildProps(); const inn = probe(); r.rackOut = OUT; e.buildProps(); const out = probe(); delete r.rack; delete r.rackOut; e.buildProps(); const back = probe();
+      return { def, inn, out, back, rx: r.x, e: s.getSlot('E').props.some((p) => p.rack) }; }, RACK_OUT);
+    const staff = rk.rx - 0.2225;   // 레지 직원 쪽 가장자리
+    if (rk.def.had || rk.def.sheets || rk.def.bottles !== 36 || rk.e || rk.inn.sheets !== 10 || rk.inn.bottles !== 21 || rk.inn.box[2] > 0.95 /* 상판 밑 0.981 */ || rk.inn.box[0] < staff - 1e-3 || rk.inn.box[4] > 2.0 /* 레지 남쪽 벽 */
+      || Math.abs(rk.out.box[0] - (rk.inn.box[0] - RACK_OUT)) > 1e-3 || rk.out.box[0] < -3.9 /* 벽 2 판넬 */ || rk.back.sheets || rk.back.bottles !== 36) throw new Error('F안 레지 수납 왜건 이상 ' + JSON.stringify(rk)); }
   // 12/12: F안 화장실 앞 거울 = 골드 테 원형 거울 지름 0.5(가는 테), 중심 높이 1.43 — E안은 타원 거울 그대로
   { const wm = await pf.evaluate(() => { const s = window.__store, e = window.__editor, T = window.__THREE; const m = s.design.props.find((p) => p.id === 'wr_mirror'); let bb = null; e.props.children.forEach((c) => { if (c.userData.pick?.id === 'wr_mirror') bb = new T.Box3().setFromObject(c); });
       const ee = s.getSlot('E').props.find((p) => p.id === 'wr_mirror'); return { type: m?.type, slim: m?.slim, dia: m?.dia, y: m?.y, w: bb ? +(bb.max.x - bb.min.x).toFixed(3) : null, h: bb ? +(bb.max.y - bb.min.y).toFixed(3) : null, cy: bb ? +((bb.max.y + bb.min.y) / 2).toFixed(3) : null, e: ee?.type }; });
