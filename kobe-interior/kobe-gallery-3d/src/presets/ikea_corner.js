@@ -437,3 +437,12 @@ export function applyConduitBox(base) {
   const sp = d.props.find((p) => p.id === 'sp_4'); if (sp && Math.abs(sp.x + 3.05) < 0.02 && Math.abs(sp.z - 1.836) < 0.02) sp.x = -3.35;
   d.editedAt = Date.now(); return d;
 }
+
+// 12/12: 레지 뒤 벽(N2) 홀 쪽 면에 단 벽등을 '큰 기둥 서쪽 면(x −0.899) ↔ 벽 2(x −3.954)' 사이 한가운데(x −2.426, 양쪽 1.53 씩)로 맞춘다.
+// 이 면(z −0.19)에 붙어 있는 벽등만 옮긴다 — 없으면(기본 배치: 벽 2 에 2개) 아무것도 바꾸지 않는다
+export const N2_HALL_Z = -0.19, COLUMN_WALL2_MID_X = +((-0.8987 + -3.9536) / 2).toFixed(3);
+export function applyN2SconceCenter(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); let n = 0;
+  for (const p of d.props || []) if (p.type === 'wall_sconce' && Math.abs(p.z - N2_HALL_Z) < 0.1 && p.x > -3.9 && p.x < -1.7) { p.x = COLUMN_WALL2_MID_X; p.z = N2_HALL_Z - 0.004; p.rot = Math.PI; n++; }
+  if (n) d.editedAt = Date.now(); return d;
+}
