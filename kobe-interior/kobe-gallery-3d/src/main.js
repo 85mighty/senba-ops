@@ -156,9 +156,10 @@ $('#mirrorMode').addEventListener('change', (e) => { interior.opts.mirrorMode = 
 // ---- 기둥 선택 → 거울 대상 변경
 function setCentral(id, status) {
   interior.opts.central = id; meta.central_wide_column = id; viewer.updateHighlight(); interior.rebuild('mirror_4_sides'); interior.rebuild('molding');
-  try { localStorage.setItem('kobe3d.central', id); } catch {}
 }
-try { const saved = localStorage.getItem('kobe3d.central'); if (saved && meta.elements?.some((e) => e.id === saved)) setCentral(saved, '(이 브라우저에 저장된 선택)'); else setCentral(meta.central_wide_column, `(${meta.central_wide_column_status || 'inferred'})`); } catch { setCentral(meta.central_wide_column, ''); }
+// 12/12: 예전 버전이 이 브라우저에 저장해 둔 기둥 선택(kobe3d.central)은 쓰지 않는다 — 고르는 화면이 없어진 뒤에도 남아, 철거한 얇은 기둥 자리에 '거울 기둥' 표시가 서 있었다
+try { localStorage.removeItem('kobe3d.central'); } catch {}
+setCentral(meta.central_wide_column, `(${meta.central_wide_column_status || 'inferred'})`);
 const canvas = $('#c'); let downAt = null;
 canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
 // 소품(편집 중에는 위치 핀도): 짧게 누르면 선택, 길게 누르면 손가락을 따라 이동 — 화면 회전보다 먼저 잡아야 해서 capture 단계
