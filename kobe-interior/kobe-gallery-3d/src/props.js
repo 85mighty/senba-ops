@@ -328,6 +328,16 @@ export function buildProp(p) {
       const disc = new THREE.Mesh(new THREE.CircleGeometry(0.255, 48), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.04, envMapIntensity: 1.3 })); disc.position.set(0, 0.27, 0.012); g.add(disc);
       break;
     }
+    case 'conduit_box': {   // 12/12 기존 설비: 천장에서 벽을 타고 내려오는 검은 노출 전선관(지름 약 30 mm) + 끝의 둥근 검은 박스(지름 약 10 cm). '높이(y)' = 박스 중심 높이, p.top = 관이 올라가는 천장 높이. 벽에 붙임(+Z 앞)
+      const blk = std(c || 0x141414, { roughness: 0.32, metalness: 0.35 }); const Hp = Math.max(0.1, (p.top ?? 2.38) - (p.y || 0)), RB = 0.05, RP = 0.015, zc = 0.024;
+      const bx = new THREE.Mesh(new THREE.CylinderGeometry(RB, RB, 0.044, 32), blk); bx.rotation.x = Math.PI / 2; bx.position.set(0, 0, 0.022); g.add(bx);                      // 둥근 박스(벽에서 4.4 cm 나옴)
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(RB - 0.004, RB - 0.004, 0.004, 32), std(0x1d1d1d, { roughness: 0.25, metalness: 0.4 })); lid.rotation.x = Math.PI / 2; lid.position.set(0, 0, 0.046); g.add(lid);
+      g.add(cyl(0.02, 0.02, 0.05, blk, 0, RB + 0.02, zc, 16));                                                                                                           // 박스 위 커넥터
+      g.add(cyl(RP, RP, Hp - RB, blk, 0, RB + (Hp - RB) / 2, zc, 14));                                                                                                     // 전선관
+      for (let y = RB + 0.5; y < Hp - 0.1; y += 0.5) g.add(cyl(0.019, 0.019, 0.04, blk, 0, y, zc, 14));                                                                    // 이음(커플링) 약 50 cm 마다
+      for (let y = RB + 0.25; y < Hp - 0.1; y += 0.5) g.add(box(0.06, 0.016, 0.006, blk, 0, y, 0.003));                                                                    // 새들(고정 쇠)
+      break;
+    }
     case 'elegant_chair': {  // 엘레강트 의자 — 루이 16세풍: 둥근 등받이·금색 틀·벨벳(기본 딥 그린) 좌판, 가늘어지는 금색 다리. 정면 +Z
       const velvet = std(c || 0x2f4a3f, { roughness: 0.85 }), gold = std(0xc9a24a, { metalness: 0.75, roughness: 0.3 });
       for (const [dx, dz] of [[-0.21, -0.2], [0.21, -0.2], [-0.21, 0.2], [0.21, 0.2]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.022, 0.44, 10), gold); leg.position.set(dx, 0.22, dz); g.add(leg); }

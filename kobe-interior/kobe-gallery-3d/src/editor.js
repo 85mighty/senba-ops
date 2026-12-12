@@ -638,6 +638,10 @@ export class Editor {
       // 벽 전체 설정(세그먼트 없이 칠한 경우)
       const sfw = this.s.getSurface(w.id); if (sfw.paint) { const [y0, y1] = this.zoneRange(sfw.zone || 'all', w); const mat = this.paintMat(sfw.paint); for (const sd of sides) this.eachPiece(w, w.from, w.to, y0, y1, (a, b, c, d) => { const q = this.wallQuad(w, a, b, c, d, 0.001, mat, sd); q.userData.surface = w.id; this.overlays.add(q); }); }
     }
+    // 12/12: meta.paint_patches — 스캔 벽의 끝 단면이 옆 벽 칠보다 몇 mm 앞으로 나와 회색 띠로 보이는 곳(예: 통로 벽 북쪽 끝 ↔ 레지 남쪽 벽)을 옆 벽(like) 색으로 덮는다
+    for (const pp of this.meta.paint_patches || []) { const w = this.walls().find((x) => x.id === pp.like); if (!w) continue;
+      const paint = this.s.getSurface(w.id).paint || this.segmentsOf(w).map((sg) => this.s.getSurface(sg.key).paint).find(Boolean); if (!paint) continue;
+      const q = this.wallQuad(w, pp.t[0], pp.t[1], pp.y?.[0] ?? 0, pp.y?.[1] ?? this.wallTop(w), pp.off ?? 0.006, this.paintMat(paint), w.inward); q.userData.surface = w.id; this.overlays.add(q); }
     for (const col of this.columns()) {
       const sf = this.s.getSurface(col.id);
       if (!(sf.paint && sf.zone === 'lower')) for (const f of this.i.columnFaces(col)) this.addLower(f, col.id, [f.inward]);
