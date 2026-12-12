@@ -74,7 +74,9 @@ export class Editor {
     src.updateWorldMatrix(true, false); const g = src.geometry.index ? src.geometry.toNonIndexed() : src.geometry.clone(); g.applyMatrix4(src.matrixWorld);
     const p = g.attributes.position.array; const keep = [];
     for (let i = 0; i < p.length; i += 9) if (!inOutside(this.meta, (p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3)) keep.push(i);   // 매장 밖 바닥은 뺌
-    const out = new Float32Array(keep.length * 9); keep.forEach((i, k) => out.set(p.subarray(i, i + 9), k * 9));
+    // 12/12: 복원 격자에서 빠진 바닥 칸(meta.floor_patches — 벽 가장자리의 빈 줄)을 사각형으로 메운다
+    const fy = p.length ? p[1] : 0, extra = []; for (const r of this.meta.floor_patches || []) { const [x0, x1] = r.x, [z0, z1] = r.z; extra.push(x0, fy, z0, x0, fy, z1, x1, fy, z1, x0, fy, z0, x1, fy, z1, x1, fy, z0); }
+    const out = new Float32Array(keep.length * 9 + extra.length); keep.forEach((i, k) => out.set(p.subarray(i, i + 9), k * 9)); out.set(extra, keep.length * 9);
     this._floorTris = out; return this._floorTris;
   }
   tileGeometry(tile, last, paintOnly = false) {
