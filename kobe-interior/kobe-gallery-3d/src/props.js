@@ -146,19 +146,18 @@ export function buildProp(p) {
         { const top = box(W, T, D, oak, 0, H - T / 2, 0); top.name = 'register_top'; g.add(top); }                // 상판(앞면이 통로 벽 면과 한 줄)
         const tops = [0.354, 0.608, 0.862];                                                      // 선반 윗면 높이 — 칸 안 높이 330 / 230 / 230 / 119
         // 12/12 다른 안(p.rack): 남쪽(−X) 끝 안쪽 폭 0.57 을 그림 종이(750 × 520) 경사 수납 왜건 자리로 — 선반·물감은 칸막이(18 t) 북쪽 0.896 구간만
-        // 12/13(p.flat): 남쪽 끝 안쪽 폭 0.76 에 그림 종이(750 × 520)를 눕혀 넣는 칸 4개(칸 높이 100, 판 9 t, 깊이 525) + 맨 위 포장 상자 칸(높이 191, 상자 길이 750). 레지 깊이를 0.545(p.D)로 늘려 몸통 안에 다 들어간다
+        // 12/13(p.flat): 남쪽 끝 안쪽 폭 0.76 에 그림 종이(750 × 520)를 눕혀 넣는 칸 10개(칸 높이 50, 판 9 t, 깊이 525) + 맨 위 포장 상자 칸(높이 200, 상자 길이 750). 이 구간 바닥에는 물감을 두지 않는다. 레지 깊이를 0.545(p.D)로 늘려 몸통 안에 다 들어간다
         const rack = !!p.rack, flat = !!p.flat && !rack, RW = flat ? 0.76 : 0.57, sec = rack || flat, xS = -W / 2 + SP, xN = sec ? xS + RW + SP : xS, LN = W / 2 - SP - xN, cN = xN + LN / 2;
-        const FT = 0.009, SLOT = 0.1, NSLOT = 4, yBox = tops[0] + NSLOT * (SLOT + FT);            // yBox = 맨 위 상자 칸 바닥(0.790) — 그 위 상판 밑면(0.981)까지 191
+        const FT = 0.009, SLOT = 0.05, NSLOT = 10, yBox = H - T - 0.2;                            // yBox = 맨 위 상자 칸 바닥(0.781) — 그 위 상판 밑면(0.981)까지 200
         if (flat) {
           g.add(box(SP, H - T, di, body, xS + RW + SP / 2, (H - T) / 2, zi));                    // 그림 칸 구간과 북쪽 선반 사이 칸막이(바닥 ~ 상판)
-          g.add(box(RW, ST, di, ply, xS + RW / 2, tops[0] - ST / 2, zi)); g.add(box(RW, 0.04, 0.03, ply, xS + RW / 2, tops[0] - ST - 0.02, D / 2 - SP - 0.015));   // 남쪽 구간 맨 아래 선반(밑은 2L 물감, 윗면 354 가 첫 그림 칸 바닥)
-          // 그림 칸: 레지 옆판과 칸막이 사이(안 폭 760)에 9 t 판 4장을 끼움 — 아래부터 그림 칸 100 × 4, 맨 위 판 위가 상자 칸. 깊이 525
+          // 그림 칸: 레지 옆판과 칸막이 사이(안 폭 760)에 9 t 판 11장을 끼움 — 맨 위 판(윗면 0.781)이 상자 칸 바닥, 그 아래로 칸 50 × 10, 맨 아래 판 밑(0.182)은 비움. 깊이 525
           const FD = 0.525, zB = D / 2 - SP, zc = zB - FD / 2, xu = xS + RW / 2;
           const fs = new THREE.Group(); fs.name = 'register_sheet_shelves'; g.add(fs); const paper = std(0xf7f4ec, { roughness: 0.9 });
-          const kinds = [0xe9b7a0, 0xa9c8e4, 0xf1d98a, 0xb9dcc0, 0xd8b9e2, 0xf2c1cf, 0xc9d7a6, 0xa8d8d8, 0xe8c89a, 0xbcc3ea]; let kn = 0;
-          for (let i = 0; i < NSLOT; i++) { const y = tops[0] + i * (SLOT + FT); const bd = box(RW, FT, FD, ply, xu, y + SLOT + FT / 2, zc); bd.name = 'register_sheet_board'; fs.add(bd);   // 칸 위 판
-            for (let k = 0; k < (i < 2 ? 3 : 2); k++, kn++) { const km = std(kinds[kn], { roughness: 0.85 }), st = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.01, 0.52), [paper, paper, km, paper, paper, km]);   // 한 칸에 2 ~ 3종류, 종류마다 10장(두께 10) — 10종류
-              st.position.set(xu, y + 0.005 + k * 0.01, zB - 0.26); st.name = 'register_sheets_flat'; fs.add(st); } }
+          const kinds = [0xe9b7a0, 0xa9c8e4, 0xf1d98a, 0xb9dcc0, 0xd8b9e2, 0xf2c1cf, 0xc9d7a6, 0xa8d8d8, 0xe8c89a, 0xbcc3ea];
+          for (let i = 0; i <= NSLOT; i++) { const yt = yBox - (NSLOT - i) * (SLOT + FT); const bd = box(RW, FT, FD, ply, xu, yt - FT / 2, zc); bd.name = 'register_sheet_board'; fs.add(bd);   // yt = 판 윗면
+            if (i < NSLOT) { const km = std(kinds[i], { roughness: 0.85 }), st = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.01, 0.52), [paper, paper, km, paper, paper, km]);   // 한 칸에 1종류 10장(두께 10) — 10종류
+              st.position.set(xu, yt + 0.005, zB - 0.26); st.name = 'register_sheets_flat'; fs.add(st); } }
         }
         for (const ty of tops) { g.add(box(LN, ST, di, ply, cN, ty - ST / 2, zi)); g.add(box(LN, 0.04, 0.03, ply, cN, ty - ST - 0.02, D / 2 - SP - 0.015)); }   // 선반(통판, 세로 기둥 없음) + 뒤 받침 각재
         if (rack) {
@@ -182,9 +181,9 @@ export function buildProp(p) {
         }
         // ① 맨 아래 칸: 리필 물감 2L(높이 285 · 지름 120) 12개 × 3줄
         { const cols = [0xe4572e, 0xf2c14e, 0x4d9de0, 0x7b5ea7, 0x3a9d6e, 0xf08fb0, 0xf5f5f0, 0x8c5a3c, 0xd9a036, 0x2f6fb0, 0xc0392b, 0x6fbf73];
-          const per = rack ? 7 : flat ? 11 : 12, rows = D > 0.53 ? 4 : 3, n = per * rows, bg = new THREE.CylinderGeometry(0.058, 0.06, 0.22, 14), cg = new THREE.CylinderGeometry(0.024, 0.024, 0.065, 10);
+          const per = rack ? 7 : flat ? 5 : 12, rows = D > 0.53 ? 4 : 3, n = per * rows, bg = new THREE.CylinderGeometry(0.058, 0.06, 0.22, 14), cg = new THREE.CylinderGeometry(0.024, 0.024, 0.065, 10);
           const bm = new THREE.InstancedMesh(bg, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 }), n), cm = new THREE.InstancedMesh(cg, blk, n); const m4 = new THREE.Matrix4(), col = new THREE.Color();
-          for (let i = 0; i < n; i++) { const bk = i % per, bx = flat ? (bk < 6 ? xS + 0.066 + bk * 0.1225 : xN + 0.066 + (bk - 6) * 0.1225) : xN + 0.066 + bk * 0.1225, bz = -D / 2 + 0.07 + Math.floor(i / per) * 0.13;
+          for (let i = 0; i < n; i++) { const bk = i % per, bx = xN + 0.066 + bk * 0.1225, bz = -D / 2 + 0.07 + Math.floor(i / per) * 0.13;
             bm.setMatrixAt(i, m4.makeTranslation(bx, 0.004 + 0.11, bz)); bm.setColorAt(i, col.setHex(cols[(i + Math.floor(i / per) * 5) % 12])); cm.setMatrixAt(i, m4.makeTranslation(bx, 0.004 + 0.2525, bz)); }
           bm.instanceMatrix.needsUpdate = cm.instanceMatrix.needsUpdate = true; if (bm.instanceColor) bm.instanceColor.needsUpdate = true; bm.name = 'register_paint_2l'; g.add(bm, cm); }
         // ② 둘째 칸: 통 물감(뚜껑 흰색) · 분무기
