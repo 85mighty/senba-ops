@@ -468,11 +468,19 @@ export function applySpeakerEntrance(base) {
 
 // 12/12 다른 안: 새 레지(v2) 남쪽 끝 밑에 그림 종이(750 × 520) 경사 수납 칸을 넣거나 뺀다(누를 때마다 바뀜)
 export const RACK_OUT = 0.4;   // 왜건을 직원 통로 쪽으로 당겨 꺼낸 거리
+// 레지 깊이를 바꾸되 손님 쪽 면(통로 선)은 그대로 — 직원 쪽으로만 늘리거나 줄인다
+export const REGISTER_D = 0.445, REGISTER_FLAT_D = 0.545;
+function setRegisterDepth(r, D) { const d0 = +r.D || REGISTER_D, sh = (D - d0) / 2, rot = r.rot || 0; if (Math.abs(sh) > 1e-9) { r.x -= Math.sin(rot) * sh; r.z -= Math.cos(rot) * sh; } if (D === REGISTER_D) delete r.D; else r.D = D; }
 export function toggleRegisterRack(base) {   // 없음 → 넣어 둔 모습 → 당겨 꺼낸 모습 → 없음
   const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
-  if (r) { delete r.flat; if (!r.rack) r.rack = true; else if (!r.rackOut) r.rackOut = RACK_OUT; else { delete r.rack; delete r.rackOut; } } d.editedAt = Date.now(); return d;
+  if (r) { delete r.flat; setRegisterDepth(r, REGISTER_D); if (!r.rack) r.rack = true; else if (!r.rackOut) r.rackOut = RACK_OUT; else { delete r.rack; delete r.rackOut; } } d.editedAt = Date.now(); return d;
 }
-export function toggleRegisterFlat(base) {   // 12/13 다른 안: 레지 밑 그림 선반 10칸(눕혀 넣기) 넣기 / 빼기
+export function toggleRegisterFlat(base) {   // 12/13: 레지 밑 그림 선반 10칸(눕혀 넣기) 넣기 / 빼기 — 넣으면 레지 깊이 0.545
   const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
-  if (r) { if (r.flat) delete r.flat; else { r.flat = true; delete r.rack; delete r.rackOut; } } d.editedAt = Date.now(); return d;
+  if (r) { if (r.flat) { delete r.flat; setRegisterDepth(r, REGISTER_D); } else { r.flat = true; delete r.rack; delete r.rackOut; setRegisterDepth(r, REGISTER_FLAT_D); } } d.editedAt = Date.now(); return d;
+}
+// 12/13 확정: F안 레지에 그림 선반 10칸을 넣고 깊이를 0.545 로(손님 쪽 통로 선은 그대로, 직원 쪽으로 0.1)
+export function applyRegisterFlat(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
+  if (r) { r.flat = true; delete r.rack; delete r.rackOut; setRegisterDepth(r, REGISTER_FLAT_D); } d.editedAt = Date.now(); return d;
 }
