@@ -11,7 +11,7 @@ import { TOUR_E, tourAt, playTour, tourDuration } from './tour.js';
 import { LANG, ONLY_SLOT, tr, installDomTranslator } from './i18n.js';
 installDomTranslator();   // 일본어 화면(ja.html)에서만 동작
 import presetCPhone from './presets/c_phone_20261027.json';
-import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox, applyN2SconceCenter, applyN2TeamLamp, applySpeakerEntrance, toggleRegisterRack, toggleRegisterFlat } from './presets/ikea_corner.js';
+import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox, applyN2SconceCenter, applyN2TeamLamp, applySpeakerEntrance, toggleRegisterRack, toggleRegisterFlat, applyRegisterFlat } from './presets/ikea_corner.js';
 
 // 저장소에 보관된 디자인 — 어느 기기에서든 불러올 수 있다. seedSlot: 그 안이 비어 있으면 처음 열 때 자동으로 채움
 const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10/27)', seedSlot: 'C', design: presetCPhone },
@@ -22,7 +22,7 @@ const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10
   // F안: E안을 바탕으로 경성미술관 사진처럼 쑥빛 윗벽 + 꿀색 원목 허리 판넬(검은 띠를 업체가 덮어 마감)
   { id: 'f_wainscot_20261126', name: 'F안: 쑥빛 벽 + 원목 허리 판넬 (검은 띠 덮기)', seedSlot: 'F', afterSync: true, apply: applyFPlan, base: () => store.getSlot('E'), armText: (sl) => `${sl}안을 F안 느낌(쑥빛 벽 + 원목 허리 판넬)으로 바꿉니다. 다시 누르세요` },
   { id: 'restore_furniture', name: '치운 가구·소품 다시 놓기 (이젤·의자·테이블 등)', apply: restoreFurniture, armText: (sl) => `${sl}안에 치워 둔 가구·소품을 다시 놓습니다. 다시 누르세요` },
-  { id: 'register_flat', name: '레지 밑 그림 선반 10칸 넣기 / 빼기 (다른 안)', apply: toggleRegisterFlat, armText: (sl) => `${sl}안 레지 남쪽 끝 밑의 그림 선반 10칸을 넣거나 뺍니다. 다시 누르세요` },
+  { id: 'register_flat', name: '레지 밑 그림 선반 10칸 넣기 / 빼기 (깊이 0.545 ↔ 0.445)', apply: toggleRegisterFlat, armText: (sl) => `${sl}안 레지 남쪽 끝 밑의 그림 선반 10칸을 넣거나 뺍니다. 다시 누르세요` },
   { id: 'register_rack', name: '레지 밑 그림 수납 왜건: 넣기 → 꺼낸 모습 → 빼기 (다른 안)', apply: toggleRegisterRack, armText: (sl) => `${sl}안 레지 남쪽 끝 밑의 그림 수납 왜건을 바꿉니다(넣기 → 꺼낸 모습 → 빼기). 다시 누르세요` },
   ...Object.entries(REGISTER_PLANS).map(([k, r]) => ({ id: 'register_' + k, name: r.name, apply: (d) => applyRegister(d, k), armText: (sl) => `${sl}안에 레지를 놓습니다(있던 레지는 옮김). 다시 누르세요` })),
   { id: 'couple3', name: '2인 세트 3팀 배치 (창 벽 2 + 동쪽 벽 1)', apply: applyCoupleLayout, armText: (sl) => `${sl}안의 2인 세트를 3팀 배치로 바꿉니다(있던 세트는 치움). 다시 누르세요` },
@@ -107,7 +107,8 @@ const PATCHES = [{ id: 'd_upper_mirrors_20261028', slot: 'D', apply: applyUpperM
   { id: 'f_conduit_box_20261212', slot: 'F', apply: applyConduitBox, msg: 'F안: 레지 남쪽 벽에 기존 노출 전선관과 둥근 박스를 넣었습니다' },
   { id: 'f_n2_sconce_center_20261212', slot: 'F', apply: applyN2SconceCenter, msg: 'F안: 레지 뒤 벽(홀 쪽) 벽등을 기둥과 벽 2 사이 한가운데로 맞췄습니다' },
   { id: 'f_n2_team_lamp_20261212', slot: 'F', apply: applyN2TeamLamp, msg: 'F안: 벽등 1개를 레지 뒤 벽(홀 쪽) 가운데 — 스폿 ② 이젤 사이 — 로 정했습니다' },
-  { id: 'f_sp4_entrance_20261212', slot: 'F', apply: applySpeakerEntrance, msg: 'F안: 스피커 SP4 위치를 입구 자동문 쪽으로 정했습니다' } ];
+  { id: 'f_sp4_entrance_20261212', slot: 'F', apply: applySpeakerEntrance, msg: 'F안: 스피커 SP4 위치를 입구 자동문 쪽으로 정했습니다' },
+  { id: 'f_register_flat_20261213', slot: 'F', apply: applyRegisterFlat, msg: 'F안: 레지 밑에 그림 선반 10칸을 넣고 레지 깊이를 직원 쪽으로 10 cm 늘렸습니다' } ];
 
 const $ = (s) => document.querySelector(s);
 const errors = []; window.__viewerErrors = errors; window.__viewerReady = false;
