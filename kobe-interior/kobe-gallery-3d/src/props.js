@@ -146,18 +146,19 @@ export function buildProp(p) {
         { const top = box(W, T, D, oak, 0, H - T / 2, 0); top.name = 'register_top'; g.add(top); }                // 상판(앞면이 통로 벽 면과 한 줄)
         const tops = [0.354, 0.608, 0.862];                                                      // 선반 윗면 높이 — 칸 안 높이 330 / 230 / 230 / 119
         // 12/12 다른 안(p.rack): 남쪽(−X) 끝 안쪽 폭 0.57 을 그림 종이(750 × 520) 경사 수납 왜건 자리로 — 선반·물감은 칸막이(18 t) 북쪽 0.896 구간만
-        // 12/13(p.flat): 남쪽 끝 안쪽 폭 0.76 에 그림 종이(750 × 520)를 눕혀 넣는 선반 10칸(칸 높이 30, 판 9 t, 깊이 525) — 상판 바로 밑. 레지 깊이를 0.545(p.D)로 늘려 몸통 안에 다 들어간다
+        // 12/13(p.flat): 남쪽 끝 안쪽 폭 0.76 에 그림 종이(750 × 520)를 눕혀 넣는 칸 4개(칸 높이 100, 판 9 t, 깊이 525) + 맨 위 포장 상자 칸(높이 191, 상자 길이 750). 레지 깊이를 0.545(p.D)로 늘려 몸통 안에 다 들어간다
         const rack = !!p.rack, flat = !!p.flat && !rack, RW = flat ? 0.76 : 0.57, sec = rack || flat, xS = -W / 2 + SP, xN = sec ? xS + RW + SP : xS, LN = W / 2 - SP - xN, cN = xN + LN / 2;
+        const FT = 0.009, SLOT = 0.1, NSLOT = 4, yBox = tops[0] + NSLOT * (SLOT + FT);            // yBox = 맨 위 상자 칸 바닥(0.790) — 그 위 상판 밑면(0.981)까지 191
         if (flat) {
-          g.add(box(SP, H - T, di, body, xS + RW + SP / 2, (H - T) / 2, zi));                    // 그림 선반 구간과 북쪽 선반 사이 칸막이(바닥 ~ 상판)
-          g.add(box(RW, ST, di, ply, xS + RW / 2, tops[0] - ST / 2, zi)); g.add(box(RW, 0.04, 0.03, ply, xS + RW / 2, tops[0] - ST - 0.02, D / 2 - SP - 0.015));   // 남쪽 구간 맨 아래 선반(밑은 2L 물감, 위는 납작 상자)
-          // 그림 선반: 레지 옆판과 칸막이 사이(안 폭 760)에 9 t 판 10장(맨 아래 + 사이 9장)을 끼움 — 칸 10개(30) + 판 10장(9) = 높이 390, 맨 위 칸의 천장은 상판 밑면. 깊이 525(레지 안 깊이보다 깊으면 직원 쪽으로 나옴)
-          const FD = 0.525, FT = 0.009, SLOT = 0.03, FH = 10 * (SLOT + FT), yb = H - T - FH, zB = D / 2 - SP, zc = zB - FD / 2, xu = xS + RW / 2;
+          g.add(box(SP, H - T, di, body, xS + RW + SP / 2, (H - T) / 2, zi));                    // 그림 칸 구간과 북쪽 선반 사이 칸막이(바닥 ~ 상판)
+          g.add(box(RW, ST, di, ply, xS + RW / 2, tops[0] - ST / 2, zi)); g.add(box(RW, 0.04, 0.03, ply, xS + RW / 2, tops[0] - ST - 0.02, D / 2 - SP - 0.015));   // 남쪽 구간 맨 아래 선반(밑은 2L 물감, 윗면 354 가 첫 그림 칸 바닥)
+          // 그림 칸: 레지 옆판과 칸막이 사이(안 폭 760)에 9 t 판 4장을 끼움 — 아래부터 그림 칸 100 × 4, 맨 위 판 위가 상자 칸. 깊이 525
+          const FD = 0.525, zB = D / 2 - SP, zc = zB - FD / 2, xu = xS + RW / 2;
           const fs = new THREE.Group(); fs.name = 'register_sheet_shelves'; g.add(fs); const paper = std(0xf7f4ec, { roughness: 0.9 });
-          const kinds = [0xe9b7a0, 0xa9c8e4, 0xf1d98a, 0xb9dcc0, 0xd8b9e2, 0xf2c1cf, 0xc9d7a6, 0xa8d8d8, 0xe8c89a, 0xbcc3ea];
-          for (let i = 0; i < 10; i++) { const y = yb + i * (SLOT + FT); const bd = box(RW, FT, FD, ply, xu, y + FT / 2, zc); bd.name = 'register_sheet_board'; fs.add(bd);
-            const km = std(kinds[i], { roughness: 0.85 }), st = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.01, 0.52), [paper, paper, km, paper, paper, km]);   // 한 칸에 1종류 10장(두께 10) — 직원 쪽 끝·윗면에 종류 색
-            st.position.set(xu, y + FT + 0.005, zB - 0.26); st.name = 'register_sheets_flat'; fs.add(st); }
+          const kinds = [0xe9b7a0, 0xa9c8e4, 0xf1d98a, 0xb9dcc0, 0xd8b9e2, 0xf2c1cf, 0xc9d7a6, 0xa8d8d8, 0xe8c89a, 0xbcc3ea]; let kn = 0;
+          for (let i = 0; i < NSLOT; i++) { const y = tops[0] + i * (SLOT + FT); const bd = box(RW, FT, FD, ply, xu, y + SLOT + FT / 2, zc); bd.name = 'register_sheet_board'; fs.add(bd);   // 칸 위 판
+            for (let k = 0; k < (i < 2 ? 3 : 2); k++, kn++) { const km = std(kinds[kn], { roughness: 0.85 }), st = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.01, 0.52), [paper, paper, km, paper, paper, km]);   // 한 칸에 2 ~ 3종류, 종류마다 10장(두께 10) — 10종류
+              st.position.set(xu, y + 0.005 + k * 0.01, zB - 0.26); st.name = 'register_sheets_flat'; fs.add(st); } }
         }
         for (const ty of tops) { g.add(box(LN, ST, di, ply, cN, ty - ST / 2, zi)); g.add(box(LN, 0.04, 0.03, ply, cN, ty - ST - 0.02, D / 2 - SP - 0.015)); }   // 선반(통판, 세로 기둥 없음) + 뒤 받침 각재
         if (rack) {
@@ -195,7 +196,7 @@ export function buildProp(p) {
         // ④ 맨 위 칸(안 높이 119): 접지 않은 포장 상자(길이 754 · 폭 약 200)를 눕혀서 22장 × 앞뒤 2줄 = 44장 — 남쪽(−X) 절반. 북쪽 절반은 종이·봉투
         { if (!buildProp._boxEdge) { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 110; const cx = cv.getContext('2d'); cx.fillStyle = '#f6f4ee'; cx.fillRect(0, 0, 8, 110); cx.fillStyle = '#a9b0b8'; for (let i = 1; i < 22; i++) cx.fillRect(0, i * 5, 8, 1); buildProp._boxEdge = new THREE.CanvasTexture(cv); buildProp._boxEdge.colorSpace = THREE.SRGBColorSpace; }
           const edge = new THREE.MeshStandardMaterial({ map: buildProp._boxEdge, roughness: 0.8 }), face = std(0xf6f4ee, { roughness: 0.8 });
-          for (const bz of [-0.1175, 0.0875].map((v) => v + (D - 0.445) / 2)) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.754, 0.116, 0.2), [edge, edge, face, face, edge, edge]); st.position.set(flat ? xS + RW / 2 : xN + 0.02 + 0.377, (flat ? tops[0] : tops[2]) + 0.058, bz); st.name = 'register_flat_boxes'; g.add(st); }
+          for (const bz of [-0.1175, 0.0875].map((v) => v + (D - 0.445) / 2)) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.116, 0.2), [edge, edge, face, face, edge, edge]); st.position.set(flat ? xS + RW / 2 : xN + 0.02 + 0.375, (flat ? yBox : tops[2]) + 0.058, bz); st.name = 'register_flat_boxes'; g.add(st); }
           if (!rack) { g.add(box(0.42, 0.014, 0.3, std(0xffffff, { roughness: 0.9 }), 0.3, tops[2] + 0.007, -0.05)); g.add(box(0.24, 0.03, 0.33, std(0xdfe9f5, { roughness: 0.9 }), 0.6, tops[2] + 0.015, -0.03)); } }   // 수납 칸 안(p.rack)에서는 상자가 북쪽 구간으로 와서 종이·봉투 자리가 없다
         // 상판 위(남쪽 −X 부터): 레지 0.45 → 그림 고르는 자리 0.32 → 그림 말리는 자리 0.75
         const sign = labelPlate('RECEPTION\n受付 · 접수', 0.36, 0.14, '#2b2118', '#e9d9b6'); sign.position.set(-0.535, 0.82, D / 2 + 0.002); g.add(sign);
