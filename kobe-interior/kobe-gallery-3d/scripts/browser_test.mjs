@@ -308,6 +308,19 @@ try {
     const staff = rk.rx - 0.2225;   // 레지 직원 쪽 가장자리
     if (rk.def.had || rk.def.sheets || rk.def.bottles !== 36 || rk.e || rk.inn.sheets !== 10 || rk.inn.bottles !== 21 || rk.inn.box[2] > 0.95 /* 상판 밑 0.981 */ || rk.inn.box[0] < staff - 1e-3 || rk.inn.box[4] > 2.0 /* 레지 남쪽 벽 */
       || Math.abs(rk.out.box[0] - (rk.inn.box[0] - RACK_OUT)) > 1e-3 || rk.out.box[0] < -3.9 /* 벽 2 판넬 */ || rk.back.sheets || rk.back.bottles !== 36) throw new Error('F안 레지 수납 왜건 이상 ' + JSON.stringify(rk)); }
+  // 12/13 다른 안: 레지 남쪽 끝 밑에 그림 종이를 눕혀 넣는 선반 10칸(칸 30 · 판 9 t · 안 폭 760 × 깊이 525) — 상판 바로 밑, 직원 쪽으로 98 나옴. 기본 F안에는 없다
+  { const { toggleRegisterFlat, toggleRegisterRack } = await import('../src/presets/ikea_corner.js');
+    const t1 = toggleRegisterFlat({ props: [{ id: 'r', type: 'register', v: 2, rack: true, rackOut: 0.4 }] }), t2 = toggleRegisterFlat(t1), t3 = toggleRegisterRack(t1);
+    if (t1.props[0].flat !== true || t1.props[0].rack || t1.props[0].rackOut || t2.props[0].flat || t3.props[0].flat || !t3.props[0].rack) throw new Error('레지 그림 선반 단추 이상 ' + JSON.stringify([t1.props[0], t2.props[0], t3.props[0]]));
+    const fl = await pf.evaluate(() => { const s = window.__store, e = window.__editor, T = window.__THREE; const r = s.design.props.find((p) => p.type === 'register' && p.v === 2);
+      const probe = () => { let bb = null, sheets = 0, boards = [], bottles = 0; e.props.children.forEach((c) => { if (c.userData.pick?.id !== r.id) return; c.updateWorldMatrix(true, true); c.traverse((o) => { if (o.name === 'register_sheet_shelves') bb = new T.Box3().setFromObject(o); if (o.name === 'register_sheets_flat') sheets++; if (o.name === 'register_sheet_board') boards.push(new T.Box3().setFromObject(o)); if (o.name === 'register_paint_2l') bottles = o.count; }); });
+        boards.sort((a, b) => a.min.y - b.min.y); const gaps = boards.slice(1).map((b, k) => +(b.min.y - boards[k].max.y).toFixed(4)), bt = boards.map((b) => +(b.max.y - b.min.y).toFixed(4));
+        return { sheets, bottles, gaps, bt, inner: boards[0] && [+(boards[0].max.z - boards[0].min.z).toFixed(3), +(boards[0].max.x - boards[0].min.x).toFixed(3)], box: bb && [bb.min.x, bb.max.x, bb.min.y, bb.max.y, bb.min.z, bb.max.z].map((v) => +v.toFixed(3)) }; };
+      const had = !!r.flat; r.flat = true; e.buildProps(); const on = probe(); delete r.flat; e.buildProps(); const off = probe();
+      return { had, on, off, rx: r.x, e: s.getSlot('E').props.some((p) => p.flat) }; });
+    const staff = fl.rx - 0.2225;
+    if (fl.had || fl.e || fl.on.sheets !== 10 || fl.on.gaps.length !== 10 || fl.on.gaps.some((g) => Math.abs(g - 0.03) > 1e-3) || fl.on.bt.some((t) => Math.abs(t - 0.009) > 1e-3) || fl.on.inner[0] !== 0.76 || fl.on.inner[1] !== 0.525
+      || Math.abs(fl.on.box[3] - 0.981) > 1e-3 || Math.abs(fl.on.box[2] - 0.582) > 1e-3 || Math.abs(fl.on.box[0] - (staff - 0.098)) > 2e-3 || fl.on.box[5] > 2.0 || fl.on.bottles !== 33 || fl.off.sheets || fl.off.bottles !== 36) throw new Error('F안 레지 그림 선반 이상 ' + JSON.stringify(fl)); }
   // 12/12: F안 화장실 앞 거울 = 골드 테 원형 거울 지름 0.5(가는 테), 중심 높이 1.43 — E안은 타원 거울 그대로
   { const wm = await pf.evaluate(() => { const s = window.__store, e = window.__editor, T = window.__THREE; const m = s.design.props.find((p) => p.id === 'wr_mirror'); let bb = null; e.props.children.forEach((c) => { if (c.userData.pick?.id === 'wr_mirror') bb = new T.Box3().setFromObject(c); });
       const ee = s.getSlot('E').props.find((p) => p.id === 'wr_mirror'); return { type: m?.type, slim: m?.slim, dia: m?.dia, y: m?.y, w: bb ? +(bb.max.x - bb.min.x).toFixed(3) : null, h: bb ? +(bb.max.y - bb.min.y).toFixed(3) : null, cy: bb ? +((bb.max.y + bb.min.y) / 2).toFixed(3) : null, e: ee?.type }; });

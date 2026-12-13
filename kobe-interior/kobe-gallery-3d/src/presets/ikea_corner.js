@@ -470,5 +470,9 @@ export function applySpeakerEntrance(base) {
 export const RACK_OUT = 0.4;   // 왜건을 직원 통로 쪽으로 당겨 꺼낸 거리
 export function toggleRegisterRack(base) {   // 없음 → 넣어 둔 모습 → 당겨 꺼낸 모습 → 없음
   const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
-  if (r) { if (!r.rack) r.rack = true; else if (!r.rackOut) r.rackOut = RACK_OUT; else { delete r.rack; delete r.rackOut; } } d.editedAt = Date.now(); return d;
+  if (r) { delete r.flat; if (!r.rack) r.rack = true; else if (!r.rackOut) r.rackOut = RACK_OUT; else { delete r.rack; delete r.rackOut; } } d.editedAt = Date.now(); return d;
+}
+export function toggleRegisterFlat(base) {   // 12/13 다른 안: 레지 밑 그림 선반 10칸(눕혀 넣기) 넣기 / 빼기
+  const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
+  if (r) { if (r.flat) delete r.flat; else { r.flat = true; delete r.rack; delete r.rackOut; } } d.editedAt = Date.now(); return d;
 }
