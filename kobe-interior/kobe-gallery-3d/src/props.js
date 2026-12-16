@@ -146,12 +146,12 @@ export function buildProp(p) {
         { const top = box(W, T, D, oak, 0, H - T / 2, 0); top.name = 'register_top'; g.add(top); }                // 상판(앞면이 통로 벽 면과 한 줄)
         const tops = p.flat && !p.rack ? [0.354, 0.728] : [0.354, 0.608, 0.862];                 // 선반 윗면 높이 — 칸 안 높이 330 / 230 / 230 / 119. 12/16 그림 칸 안(p.flat)은 선반 2단: 330 / 350 / 253
         // 12/12 다른 안(p.rack): 남쪽(−X) 끝 안쪽 폭 0.57 을 그림 종이(750 × 520) 경사 수납 왜건 자리로 — 선반·물감은 칸막이(18 t) 북쪽 0.896 구간만
-        // 12/16(p.flat): 남쪽 끝 안쪽 폭 0.76, 판은 모두 12 t — 아래부터 옷·신발 칸 142 → 상자 선반 → 상자 칸 115 → 그림 종이(750 × 520)를 눕혀 넣는 칸 10개(칸 높이 50, 깊이 525) → 앰프 자리 80(상판 바로 밑). 레지 깊이를 0.545(p.D)로 늘려 몸통 안에 다 들어간다
-        const rack = !!p.rack, flat = !!p.flat && !rack, RW = flat ? 0.76 : 0.57, sec = rack || flat, xS = -W / 2 + SP, xN = sec ? xS + RW + SP : xS, LN = W / 2 - SP - xN, cN = xN + LN / 2;
+        // 12/16(p.flat): 남쪽 끝 안쪽 폭 0.77(북쪽 선반 구간 0.696), 판은 모두 12 t — 아래부터 옷·신발 칸 142 → 상자 선반 → 상자 칸 115 → 그림 종이(750 × 520)를 눕혀 넣는 칸 10개(칸 높이 50, 깊이 525) → 앰프 자리 80(상판 바로 밑). 레지 깊이를 0.545(p.D)로 늘려 몸통 안에 다 들어간다
+        const rack = !!p.rack, flat = !!p.flat && !rack, RW = flat ? 0.77 : 0.57, sec = rack || flat, xS = -W / 2 + SP, xN = sec ? xS + RW + SP : xS, LN = W / 2 - SP - xN, cN = xN + LN / 2;
         const FT = 0.012, SLOT = 0.05, NSLOT = 10, AMP_H = 0.08, yLow = H - T - AMP_H - FT - NSLOT * (SLOT + FT), BOX_H = 0.115, yBox = yLow - BOX_H;   // yLow = 맨 아래 그림 판 밑면(0.269), yBox = 상자 칸 바닥(0.154), 그 밑 상자 선반 0.142 ~ 0.154, 옷·신발 칸 0 ~ 0.142
         if (flat) {
           g.add(box(SP, H - T, di, body, xS + RW + SP / 2, (H - T) / 2, zi));                    // 그림 칸 구간과 북쪽 선반 사이 칸막이(바닥 ~ 상판)
-          // 그림 칸: 레지 옆판과 칸막이 사이(안 폭 760)에 12 t 판 11장을 끼움 — 칸 바닥 0.281 부터 62 간격, 맨 위 판(0.889 ~ 0.901)은 앰프 자리 바닥. 깊이 525
+          // 그림 칸: 레지 옆판과 칸막이 사이(안 폭 770)에 12 t 판 11장을 끼움 — 칸 바닥 0.281 부터 62 간격, 맨 위 판(0.889 ~ 0.901)은 앰프 자리 바닥. 깊이 525
           const FD = 0.525, zB = D / 2 - SP, zc = zB - FD / 2, xu = xS + RW / 2;
           const fs = new THREE.Group(); fs.name = 'register_sheet_shelves'; g.add(fs); const paper = std(0xf7f4ec, { roughness: 0.9 });
           const kinds = [0xe9b7a0, 0xa9c8e4, 0xf1d98a, 0xb9dcc0, 0xd8b9e2, 0xf2c1cf, 0xc9d7a6, 0xa8d8d8, 0xe8c89a, 0xbcc3ea];

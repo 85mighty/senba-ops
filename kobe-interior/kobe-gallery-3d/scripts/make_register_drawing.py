@@ -15,10 +15,10 @@ KINDS = ["#e9b7a0", "#a9c8e4", "#f1d98a", "#b9dcc0", "#d8b9e2", "#f2c1cf", "#c9d
 
 # ── 치수 (3D 와 같은 값) ─────────────────────────────────────────────
 W, D, H, T, SP, ST = 1520, 545, 1011, 30, 18, 24          # 길이 · 깊이 · 높이 · 상판 · 옆판/앞판/칸막이 · 북쪽 선반
-RW, FT, SLOT, NSLOT, FD = 760, 12, 50, 10, 525            # 그림 구간 안 폭 · 그림 칸 판 · 칸 높이 · 칸 수 · 판 깊이
+RW, FT, SLOT, NSLOT, FD = 770, 12, 50, 10, 525            # 그림 구간 안 폭 · 그림 칸 판 · 칸 높이 · 칸 수 · 판 깊이
 TOPS = [354, 728]                                         # 북쪽 선반 윗면 — 칸 높이 330 / 350 / 253
 UNDER = H - T                                             # 상판 밑면 981
-LN = W - 2 * SP - RW - SP                                 # 북쪽 구간 안 폭 706
+LN = W - 2 * SP - RW - SP                                 # 북쪽 구간 안 폭 696
 LEAF = 450
 AMP = 80                                                  # 앰프 자리(상판 바로 밑)
 YAMP = UNDER - AMP                                        # 앰프 자리 바닥(맨 위 판 윗면) 901
@@ -40,10 +40,10 @@ TXT = {
         chain="632\n= 칸 50 × 10\n+ 판 12 × 11", floor="바닥", sheet="그림 750 × 520", boxes="상자 750 × 165 × 3 t",
         board="판 12 t · 깊이 525", front="앞판 18 t", inner="안 깊이 527", part="칸막이 18 t", side="옆판 18 t",
         custline="손님 쪽 면 = 통로 벽 허리 판넬 선과 한 줄 (그대로)", staffline="직원 쪽 — 벽 2 까지 약 510 (실측 기준)", wall="남쪽 벽 W11",
-        sec_s="그림 구간 안 폭 760", sec_n="선반 구간 안 폭 706", open="직원 쪽은 열림 (문·뒤판 없음)", nofloor="바닥판 없음",
+        sec_s="그림 구간 안 폭 770", sec_n="선반 구간 안 폭 696", open="직원 쪽은 열림 (문·뒤판 없음)", nofloor="바닥판 없음",
         notes=["【 치수 】 길이 1520 × 깊이 545 × 높이 1011  +  북쪽 끝 접이식 보조 상판 450",
                "【 판 두께 】 상판 30 · 옆판/앞판/칸막이 18 · 북쪽 선반 24 · 남쪽 구간 판은 모두 12 (12장)",
-               "【 그림 칸 】 안 폭 760 × 깊이 525 × 높이 50, 10칸 — 그림 종이 750 × 520 을 눕혀서, 한 칸에 1종류",
+               "【 그림 칸 】 안 폭 770 × 깊이 525 × 높이 50, 10칸 — 그림 종이 750 × 520 을 눕혀서, 한 칸에 1종류",
                "            칸 바닥 높이: 281 / 343 / 405 / 467 / 529 / 591 / 653 / 715 / 777 / 839",
                "            판 12 t 는 양옆 + 안쪽(앞판)까지 3면에 홈을 파서 끼움 — 합판 사용(MDF 는 처짐)",
                "【 앰프 자리 】 맨 위 901 ~ 981 (높이 80) — 작은 앰프용, 배선 구멍 위치는 미정",
@@ -61,10 +61,10 @@ TXT = {
         chain="632\n= 段 50 × 10\n+ 板 12 × 11", floor="床", sheet="絵用紙 750 × 520", boxes="箱 750 × 165 × 3 t",
         board="板 12 t・奥行 525", front="前板 18 t", inner="内寸奥行 527", part="仕切り 18 t", side="側板 18 t",
         custline="お客様側の面 = 通路壁の腰壁パネルの線に揃える（変更なし）", staffline="スタッフ側 — 壁 W2 まで約 510（実測ベース）", wall="南の壁 W11",
-        sec_s="絵用紙区画 内寸幅 760", sec_n="棚区画 内寸幅 706", open="スタッフ側は開放（扉・背板なし）", nofloor="底板なし",
+        sec_s="絵用紙区画 内寸幅 770", sec_n="棚区画 内寸幅 696", open="スタッフ側は開放（扉・背板なし）", nofloor="底板なし",
         notes=["【 寸法 】 長さ 1520 × 奥行 545 × 高さ 1011  ＋  北端に折りたたみ補助天板 450",
                "【 板厚 】 天板 30・側板／前板／仕切り 18・北側の棚板 24・南側区画の板はすべて 12（12 枚）",
-               "【 絵用紙の段 】 内寸 幅 760 × 奥行 525 × 高さ 50、10 段 — 絵用紙 750 × 520 を平置き、1 段に 1 種類",
+               "【 絵用紙の段 】 内寸 幅 770 × 奥行 525 × 高さ 50、10 段 — 絵用紙 750 × 520 を平置き、1 段に 1 種類",
                "            段の床高さ: 281 / 343 / 405 / 467 / 529 / 591 / 653 / 715 / 777 / 839",
                "            板 12 t は両側＋奥（前板）の 3 辺を溝に差し込み — 合板を使用（MDF はたわむ）",
                "【 アンプ置き場 】 最上段 901 〜 981（高さ 80）— 小型アンプ用、配線穴の位置は未定",
@@ -113,12 +113,12 @@ def elevation(ax, t):
     ax.text(xn0 + 150, TOPS[0] - ST / 2, t["shelf"], va="center", fontsize=5.5, color=INK)
     # 남쪽: 옷·신발 칸 → 상자 선반 → 상자 칸 → 그림 칸 10 → 앰프 자리
     for i, yt in enumerate(FLOORS):
-        rect(ax, xs0, yt - FT, RW, FT, PLY, lw=0.5); rect(ax, xs0 + 5, yt, 750, 10, KINDS[i], ec="none")
+        rect(ax, xs0, yt - FT, RW, FT, PLY, lw=0.5); rect(ax, xs0 + (RW - 750) / 2, yt, 750, 10, KINDS[i], ec="none")
         ax.text(xs0 + 30, yt + 10 + (SLOT - 10) / 2, f"{t['slot']} {'①②③④⑤⑥⑦⑧⑨⑩'[i]}   50", va="center", fontsize=6.3, color=INK)
         ax.text(xs1 - 20, yt + 10 + (SLOT - 10) / 2, f"{t['floor']} {yt}", va="center", ha="right", fontsize=5.8, color=MUTE)
     rect(ax, xs0, YAMP - FT, RW, FT, PLY, lw=0.5); rect(ax, xs0, YBOX - FT, RW, FT, PLY, lw=0.5)
     ax.text((xs0 + xs1) / 2, YAMP + AMP / 2, t["box"], ha="center", va="center", fontsize=8.5, color=RED)
-    rect(ax, xs0 + 5, YBOX, 750, 102, "#ecebe6", ec=MUTE, lw=0.4, hatch="-----")
+    rect(ax, xs0 + (RW - 750) / 2, YBOX, 750, 102, "#ecebe6", ec=MUTE, lw=0.4, hatch="-----")
     ax.text((xs0 + xs1) / 2, YBOX + 51, f"{t['boxc']}  —  {t['boxes']}", ha="center", va="center", fontsize=7, color=INK, bbox=dict(fc="white", ec="none", pad=1.0, alpha=0.9))
     ax.text((xs0 + xs1) / 2 + 40, SHOE / 2, t["empty"], ha="center", va="center", fontsize=8.5, color=RED)
     vdim(ax, xs0 + 70, 0, SHOE, str(SHOE), fs=8.5, color=RED)
@@ -164,7 +164,7 @@ def plan(ax, t):
     for x in (0, SP + LN, W - SP): rect(ax, x, 0, SP, D - SP, BODY, lw=0.5)
     rect(ax, -LEAF, 0, LEAF, D, "none", ec=MUTE, lw=0.7, ls="--"); ax.text(-LEAF / 2, D / 2, t["leaf"], ha="center", va="center", fontsize=6.5, color=MUTE)
     xs0 = SP + LN + SP
-    rect(ax, xs0 + 5, D - SP - 520, 750, 520, "#fbf8f0", ec=BLUE, lw=0.7, ls="--"); ax.text(xs0 + RW / 2, (D - SP) / 2, t["sheet"], ha="center", va="center", fontsize=8, color=BLUE)
+    rect(ax, xs0 + (RW - 750) / 2, D - SP - 520, 750, 520, "#fbf8f0", ec=BLUE, lw=0.7, ls="--"); ax.text(xs0 + RW / 2, (D - SP) / 2, t["sheet"], ha="center", va="center", fontsize=8, color=BLUE)
     ax.text(SP + LN / 2, (D - SP) / 2, t["sec_n"], ha="center", va="center", fontsize=7.5, color=MUTE)
     ax.plot([W + 25, W + 25], [-330, D + 240], color=INK, lw=2.2); ax.text(W + 50, D / 2, t["wall"], rotation=90, va="center", fontsize=7.5)
     ax.plot([-LEAF - 100, W + 25], [D, D], color=RED, lw=0.6, ls="-."); ax.text(W / 2, D + 40, t["custline"], ha="center", va="bottom", fontsize=7.5, color=RED)
