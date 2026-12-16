@@ -38,6 +38,30 @@ function zoneOutline(w, d, z0, text) {
   g.traverse((o) => { o.userData.zone = true; }); return g;
 }
 
+// 의자에 앉은 사람(키 1.67 m · 68 kg 남자 기준 앉은 치수): 원점 = 바닥·몸통 중심, +Z 가 정면. S = 의자 좌면 높이
+// 앉은키 0.89(머리 끝 S + 0.89) · 어깨 S + 0.57 · 허벅지 윗면 S + 0.145 · 엉덩이 뒤 ~ 무릎 앞 0.57 · 어깨 폭 0.44 · 몸통 두께 0.22
+function seatedPerson(S = 0.44) {
+  const g = new THREE.Group(); g.name = 'register_staff';
+  const skin = std(0xd9a57e, { roughness: 0.8 }), shirt = std(0x3d5a80, { roughness: 0.85 }), pants = std(0x23262b, { roughness: 0.85 }), shoe = std(0x111111, { roughness: 0.6 }), hair = std(0x1b1b1b, { roughness: 0.9 });
+  const limb = (a, b, r, mat, name) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 12), mat);
+    m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); if (name) m.name = name; g.add(m); return m; };
+  const ball = (r, mat, x, y, z, sy = 1, sz = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat); m.position.set(x, y, z); m.scale.set(1, sy, sz); g.add(m); return m; };
+  g.add(box(0.34, 0.15, 0.24, pants, 0, S + 0.075, 0));                                               // 골반(엉덩이 폭 0.34)
+  { const t = cyl(0.17, 0.165, 0.42, shirt, 0, S + 0.36, 0, 18); t.scale.set(1.1, 1, 0.65); g.add(t); }   // 몸통(폭 0.37 · 두께 0.22)
+  g.add(cyl(0.048, 0.05, 0.07, skin, 0, S + 0.605, 0.005));                                           // 목
+  ball(0.095, skin, 0, S + 0.775, 0.02, 1.2, 1.05).name = 'register_staff_head';                      // 머리(끝 S + 0.889)
+  { const h = new THREE.Mesh(new THREE.SphereGeometry(0.099, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), hair); h.position.set(0, S + 0.79, 0.012); h.scale.set(1.03, 1.2, 1.08); h.rotation.x = -0.5; g.add(h); }   // 머리카락(뒤로 기울여 이마가 보이게)
+  for (const sx of [-1, 1]) {
+    ball(0.055, shirt, sx * 0.165, S + 0.54, 0);                                                      // 어깨(폭 0.44)
+    const K = [sx * 0.1, S + 0.07, 0.39];
+    limb([sx * 0.09, S + 0.07, 0], K, 0.075, pants, 'register_staff_thigh'); ball(0.068, pants, ...K);   // 허벅지(윗면 S + 0.145) · 무릎
+    limb(K, [sx * 0.1, 0.08, 0.41], 0.05, pants); g.add(box(0.095, 0.07, 0.26, shoe, sx * 0.1, 0.035, 0.47));   // 종아리 · 신발
+    const E = [sx * 0.24, S + 0.25, -0.06], Wr = [sx * 0.12, S + 0.175, 0.15];
+    limb([sx * 0.2, S + 0.53, 0], E, 0.042, shirt); limb(E, Wr, 0.036, skin); ball(0.04, skin, Wr[0], Wr[1], Wr[2] + 0.03, 0.6);   // 팔(손은 허벅지 위)
+  }
+  return g;
+}
+
 // 벽에 붙는 소품(간판·거울): 끌면 벽면 위에서만 움직이고(좌우·위아래), 크기 배율이 적용된다
 export const WALL_MOUNT = new Set(['halo_sign', 'brand_sign', 'round_mirror', 'oval_mirror']);
 export function buildProp(p) {
@@ -200,19 +224,19 @@ export function buildProp(p) {
               st.position.set(xr, y0 + SL / 2 * sn + off * cs, zb + SL / 2 * cs - off * sn); st.rotation.x = Math.PI / 2 - TH; st.name = 'register_sheets'; rk.add(st); } }
         }
         // ① 맨 아래 칸: 리필 물감 2L(높이 285 · 지름 120) 12개 × 3줄
-        if (!sit) { const cols = [0xe4572e, 0xf2c14e, 0x4d9de0, 0x7b5ea7, 0x3a9d6e, 0xf08fb0, 0xf5f5f0, 0x8c5a3c, 0xd9a036, 0x2f6fb0, 0xc0392b, 0x6fbf73];   // 앉는 자리 안(p.sit)에서는 맨 아래가 무릎 공간이라 2L 물감 없음
-          const per = rack ? 7 : flat ? 5 : 12, rows = D > 0.53 ? 4 : 3, n = per * rows, bg = new THREE.CylinderGeometry(0.058, 0.06, 0.22, 14), cg = new THREE.CylinderGeometry(0.024, 0.024, 0.065, 10);
+        { const cols = [0xe4572e, 0xf2c14e, 0x4d9de0, 0x7b5ea7, 0x3a9d6e, 0xf08fb0, 0xf5f5f0, 0x8c5a3c, 0xd9a036, 0x2f6fb0, 0xc0392b, 0x6fbf73];   // 앉는 자리 안(p.sit): 맨 아래가 무릎 공간이라 위 칸(350) 직원 쪽 2줄에 5개 × 2 = 10개
+          const per = rack ? 7 : flat ? 5 : 12, rows = sit ? 2 : D > 0.53 ? 4 : 3, n = per * rows, y0 = sit ? tops[0] : 0.004, bg = new THREE.CylinderGeometry(0.058, 0.06, 0.22, 14), cg = new THREE.CylinderGeometry(0.024, 0.024, 0.065, 10);
           const bm = new THREE.InstancedMesh(bg, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 }), n), cm = new THREE.InstancedMesh(cg, blk, n); const m4 = new THREE.Matrix4(), col = new THREE.Color();
           for (let i = 0; i < n; i++) { const bk = i % per, bx = xN + 0.066 + bk * 0.1225, bz = -D / 2 + 0.07 + Math.floor(i / per) * 0.13;
-            bm.setMatrixAt(i, m4.makeTranslation(bx, 0.004 + 0.11, bz)); bm.setColorAt(i, col.setHex(cols[(i + Math.floor(i / per) * 5) % 12])); cm.setMatrixAt(i, m4.makeTranslation(bx, 0.004 + 0.2525, bz)); }
+            bm.setMatrixAt(i, m4.makeTranslation(bx, y0 + 0.11, bz)); bm.setColorAt(i, col.setHex(cols[(i + Math.floor(i / per) * 5) % 12])); cm.setMatrixAt(i, m4.makeTranslation(bx, y0 + 0.2525, bz)); }
           bm.instanceMatrix.needsUpdate = cm.instanceMatrix.needsUpdate = true; if (bm.instanceColor) bm.instanceColor.needsUpdate = true; bm.name = 'register_paint_2l'; g.add(bm, cm); }
         // ② 둘째 칸: 통 물감(뚜껑 흰색) · 분무기
-        [0xc0392b, 0x8c5a3c, 0xf2c14e, 0x2f6fb0, 0x3a9d6e, 0xf5f5f0, 0x7b5ea7].slice(0, flat ? 3 : rack ? 4 : 7).forEach((col, k) => { const jx = sec ? xN + 0.085 + k * 0.115 : -W / 2 + 0.12 + k * 0.125; g.add(cyl(0.05, 0.05, 0.11, std(col, { roughness: 0.6 }), jx, tops[0] + 0.055, -0.1, 16)); g.add(cyl(0.052, 0.052, 0.025, std(0xf3f1ec), jx, tops[0] + 0.1225, -0.1, 16)); });
+        [0xc0392b, 0x8c5a3c, 0xf2c14e, 0x2f6fb0, 0x3a9d6e, 0xf5f5f0, 0x7b5ea7].slice(0, flat ? 3 : rack ? 4 : 7).forEach((col, k) => { const jx = sec ? xN + 0.085 + k * 0.115 : -W / 2 + 0.12 + k * 0.125; const jz = sit ? 0.13 : -0.1; g.add(cyl(0.05, 0.05, 0.11, std(col, { roughness: 0.6 }), jx, tops[0] + 0.055, jz, 16)); g.add(cyl(0.052, 0.052, 0.025, std(0xf3f1ec), jx, tops[0] + 0.1225, jz, 16)); });   // 앉는 자리 안: 2L 물감 뒤(손님 쪽)
         if (!sit) [0xdfeaf2, 0xf08fb0, 0xdfeaf2].forEach((col, k) => { const sx = (flat ? 0.47 : rack ? 0.4 : 0.3) + k * (flat ? 0.1 : 0.11); g.add(cyl(0.035, 0.04, 0.16, std(col, { roughness: 0.4 }), sx, tops[0] + 0.08, -0.09, 12)); g.add(box(0.03, 0.04, 0.07, std(0xf3f1ec), sx, tops[0] + 0.18, -0.105)); });
         // ③ 셋째 칸: 소품 서랍 · 붓통
-        const t3 = sit ? tops[0] : tops[1], z3 = sit ? 0.1 : 0;   // 앉는 자리 안: 선반이 1단이라 서랍·붓통도 같은 칸(붓통은 통 물감 뒤쪽)
-        g.add(box(0.3, 0.17, 0.26, std(0xe9edf1, { roughness: 0.4 }), sit ? 0.56 : 0.5, t3 + 0.085, -0.06)); for (let k = 0; k < 3; k++) g.add(box(0.26, 0.004, 0.004, std(0x8a949e), sit ? 0.56 : 0.5, t3 + 0.03 + k * 0.056, -0.192));
-        (flat ? [xN + 0.1, xN + 0.22] : rack ? [xN + 0.1, xN + 0.25] : [-0.45, -0.3]).forEach((bx, k) => { g.add(cyl(0.045, 0.04, 0.11, std(k ? 0x8c5a3c : 0x2a2a2a), bx, t3 + 0.055, -0.1 + z3, 14)); for (let j = 0; j < 5; j++) g.add(cyl(0.004, 0.004, 0.2, std([0xd9a036, 0xc0392b, 0x2f6fb0, 0x3a9d6e, 0xf5f5f0][j]), bx - 0.02 + j * 0.01, t3 + 0.12, -0.1 + z3 + (j % 2) * 0.012, 6)); });
+        const t3 = sit ? tops[0] : tops[1], z3 = sit ? 0.23 : 0;   // 앉는 자리 안: 선반이 1단 — 2L 물감 뒤에 통 물감·붓통만(서랍 자리는 없다)
+        if (!sit) { g.add(box(0.3, 0.17, 0.26, std(0xe9edf1, { roughness: 0.4 }), 0.5, t3 + 0.085, -0.06)); for (let k = 0; k < 3; k++) g.add(box(0.26, 0.004, 0.004, std(0x8a949e), 0.5, t3 + 0.03 + k * 0.056, -0.192)); }
+        (sit ? [xN + 0.46, xN + 0.58] : flat ? [xN + 0.1, xN + 0.22] : rack ? [xN + 0.1, xN + 0.25] : [-0.45, -0.3]).forEach((bx, k) => { g.add(cyl(0.045, 0.04, 0.11, std(k ? 0x8c5a3c : 0x2a2a2a), bx, t3 + 0.055, -0.1 + z3, 14)); for (let j = 0; j < 5; j++) g.add(cyl(0.004, 0.004, 0.2, std([0xd9a036, 0xc0392b, 0x2f6fb0, 0x3a9d6e, 0xf5f5f0][j]), bx - 0.02 + j * 0.01, t3 + 0.12, -0.1 + z3 + (j % 2) * 0.012, 6)); });
         // ④ 맨 위 칸(안 높이 119): 접지 않은 포장 상자(길이 754 · 폭 약 200)를 눕혀서 22장 × 앞뒤 2줄 = 44장 — 남쪽(−X) 절반. 북쪽 절반은 종이·봉투
         { if (!buildProp._boxEdge) { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 110; const cx = cv.getContext('2d'); cx.fillStyle = '#f6f4ee'; cx.fillRect(0, 0, 8, 110); cx.fillStyle = '#a9b0b8'; for (let i = 1; i < 22; i++) cx.fillRect(0, i * 5, 8, 1); buildProp._boxEdge = new THREE.CanvasTexture(cv); buildProp._boxEdge.colorSpace = THREE.SRGBColorSpace; }
           const edge = new THREE.MeshStandardMaterial({ map: buildProp._boxEdge, roughness: 0.8 }), face = std(0xf6f4ee, { roughness: 0.8 });
@@ -227,7 +251,8 @@ export function buildProp(p) {
         g.add(box(0.08, 0.03, 0.15, std(0x2a2a2a), -0.39, H + 0.015, 0.03)); g.add(cyl(0.04, 0.05, 0.03, std(0xc9a24a, { metalness: 0.7, roughness: 0.3 }), -0.68, H + 0.015, 0.14, 16));   // 카드 단말 · 호출 벨
         const menu = labelPlate('MENU', 0.27, 0.19, '#f3ead7', '#2b2118'); menu.rotation.x = -Math.PI / 2; menu.position.set(-0.15, H + 0.004, 0.0); g.add(menu);                          // 그림 고르는 자리(견본 메뉴판)
         g.add(box(0.75, 0.004, 0.52, std(0xf4f1ea, { roughness: 0.9 }), 0.385, H + 0.002, D / 2 - 0.26)); g.add(box(0.6, 0.002, 0.38, std(0xd9a036, { roughness: 0.9 }), 0.385, H + 0.005, D / 2 - 0.26));   // 말리는 그림(750 × 520, 손님 쪽 끝에 맞춤 — 깊이 0.445 면 직원 쪽으로 7.5 cm 나옴)
-        const st = buildProp({ id: p.id, type: 'stool', x: flat ? 0.4 : rack ? 0.1 : -0.535, z: sit ? -D / 2 - 0.1 : -D / 2 - 0.2775, rot: 0, scale: sit ? 1 : 1.4, color: '#2a2a2a' }); st.name = 'sub'; g.add(st);   // 앉는 자리 안: 낮은 의자(좌면 0.46)를 무릎 공간 앞에
+        const st = buildProp({ id: p.id, type: 'stool', x: sit ? cN : flat ? 0.4 : rack ? 0.1 : -0.535, z: sit ? -D / 2 - 0.13 : -D / 2 - 0.2775, rot: 0, scale: 1.4, color: '#2a2a2a' }); st.name = 'sub'; if (sit) st.scale.setScalar(0.95); g.add(st);   // 앉는 자리 안: 낮은 의자(좌면 0.437)를 무릎 공간 앞에
+        if (sit && p.person) { const man = seatedPerson(0.437); man.position.set(cN, 0, -D / 2 - 0.16); g.add(man); }   // 12/17: 의자에 앉은 직원(1.67 m · 68 kg) — 몸통은 레지 밖(배 ~ 선반 끝 5 cm), 허벅지·무릎은 선반 밑으로
         // 보조 상판 0.45(북쪽 +X 끝, 경첩 + 접이식 받침): 평소 내려 두고 누르면 올라옴 — 올리면 뒤 벽까지 거의 닿아 직원은 못 지나감
         { const LW = 0.45; const pivot = new THREE.Group(); pivot.name = 'register_leaf'; pivot.position.set(W / 2 + 0.004, H, 0); g.add(pivot);
           const leaf = box(LW, T, D + TI, oak, LW / 2 + 0.004, -T / 2, TI / 2); leaf.name = 'register_leaf_board'; pivot.add(leaf);

@@ -11,7 +11,7 @@ import { TOUR_E, tourAt, playTour, tourDuration } from './tour.js';
 import { LANG, ONLY_SLOT, tr, installDomTranslator } from './i18n.js';
 installDomTranslator();   // 일본어 화면(ja.html)에서만 동작
 import presetCPhone from './presets/c_phone_20261027.json';
-import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox, applyN2SconceCenter, applyN2TeamLamp, applySpeakerEntrance, toggleRegisterRack, toggleRegisterFront, applyRegisterFront, applyRegisterSit, toggleRegisterSit, toggleRegisterFlat, applyRegisterFlat } from './presets/ikea_corner.js';
+import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox, applyN2SconceCenter, applyN2TeamLamp, applySpeakerEntrance, toggleRegisterRack, toggleRegisterFront, applyRegisterFront, applyRegisterSit, toggleRegisterSit, applyRegisterPerson, toggleRegisterPerson, toggleRegisterFlat, applyRegisterFlat } from './presets/ikea_corner.js';
 
 // 저장소에 보관된 디자인 — 어느 기기에서든 불러올 수 있다. seedSlot: 그 안이 비어 있으면 처음 열 때 자동으로 채움
 const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10/27)', seedSlot: 'C', design: presetCPhone },
@@ -24,6 +24,7 @@ const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10
   { id: 'restore_furniture', name: '치운 가구·소품 다시 놓기 (이젤·의자·테이블 등)', apply: restoreFurniture, armText: (sl) => `${sl}안에 치워 둔 가구·소품을 다시 놓습니다. 다시 누르세요` },
   { id: 'register_flat', name: '레지 밑 그림 선반 10칸 넣기 / 빼기 (깊이 0.545 ↔ 0.445)', apply: toggleRegisterFlat, armText: (sl) => `${sl}안 레지 남쪽 끝 밑의 그림 선반 10칸을 넣거나 뺍니다. 다시 누르세요` },
   { id: 'register_sit', name: '레지 높이: 앉는 자리 650 (높이 1054) ↔ 예전 높이 1011', apply: toggleRegisterSit, armText: (sl) => `${sl}안 레지 왼쪽 칸 아래를 직원이 앉는 자리(650)로 비운 높이 1054 와 예전 높이 1011 을 바꿉니다. 다시 누르세요` },
+  { id: 'register_person', name: '레지에 앉은 직원 (167 cm) 보이기 ↔ 숨기기', apply: toggleRegisterPerson, armText: (sl) => `${sl}안 레지 앉는 자리에 의자에 앉은 직원 모형을 보이거나 숨깁니다. 다시 누르세요` },
   { id: 'register_front', name: '레지 앞면: 허리 판넬 액자 몰딩 ↔ 세로 홈 (예전 모습)', apply: toggleRegisterFront, armText: (sl) => `${sl}안 레지 손님 쪽 앞면을 통로 벽 판넬과 이어지는 액자 몰딩으로 바꾸거나 되돌립니다. 다시 누르세요` },
   { id: 'register_rack', name: '레지 밑 그림 수납 왜건: 넣기 → 꺼낸 모습 → 빼기 (다른 안)', apply: toggleRegisterRack, armText: (sl) => `${sl}안 레지 남쪽 끝 밑의 그림 수납 왜건을 바꿉니다(넣기 → 꺼낸 모습 → 빼기). 다시 누르세요` },
   ...Object.entries(REGISTER_PLANS).map(([k, r]) => ({ id: 'register_' + k, name: r.name, apply: (d) => applyRegister(d, k), armText: (sl) => `${sl}안에 레지를 놓습니다(있던 레지는 옮김). 다시 누르세요` })),
@@ -112,7 +113,8 @@ const PATCHES = [{ id: 'd_upper_mirrors_20261028', slot: 'D', apply: applyUpperM
   { id: 'f_sp4_entrance_20261212', slot: 'F', apply: applySpeakerEntrance, msg: 'F안: 스피커 SP4 위치를 입구 자동문 쪽으로 정했습니다' },
   { id: 'f_register_flat_20261213', slot: 'F', apply: applyRegisterFlat, msg: 'F안: 레지 밑에 그림 선반 10칸을 넣고 레지 깊이를 직원 쪽으로 10 cm 늘렸습니다' },
   { id: 'f_register_front_20261217', slot: 'F', apply: applyRegisterFront, msg: 'F안: 레지 앞면을 통로 벽 허리 판넬과 단차 없이 이어지는 액자 몰딩으로 바꿨습니다' },
-  { id: 'f_register_sit_20261217', slot: 'F', apply: applyRegisterSit, msg: 'F안: 레지 왼쪽 칸 아래 650 을 직원이 앉는 자리로 비우고 레지 높이를 1054 로 올렸습니다' } ];
+  { id: 'f_register_sit_20261217', slot: 'F', apply: applyRegisterSit, msg: 'F안: 레지 왼쪽 칸 아래 650 을 직원이 앉는 자리로 비우고 레지 높이를 1054 로 올렸습니다' },
+  { id: 'f_register_staff_20261217', slot: 'F', apply: applyRegisterPerson, msg: 'F안: 레지 위 칸에 2L 물감 10개를 넣고, 앉는 자리에 의자에 앉은 직원(167 cm)을 추가했습니다' } ];
 
 const $ = (s) => document.querySelector(s);
 const errors = []; window.__viewerErrors = errors; window.__viewerReady = false;
