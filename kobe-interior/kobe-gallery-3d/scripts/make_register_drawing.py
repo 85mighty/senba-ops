@@ -50,11 +50,11 @@ TXT = {
                "【 판 두께 】 상판 30 · 옆판/앞판/칸막이 18 · 북쪽 선반 24 · 남쪽 구간 판은 모두 12 (12장)",
                "【 그림 칸 】 안 폭 770 × 깊이 525 × 높이 50, 10칸 — 그림 종이 750 × 520 을 눕혀서, 한 칸에 1종류",
                "            칸 바닥 높이: 281 / 343 / 405 / 467 / 529 / 591 / 653 / 715 / 777 / 839",
-               "            판 12 t 는 양옆 + 안쪽(앞판)까지 3면에 홈을 파서 끼움 — 합판 사용(MDF 는 처짐)",
+               "            판 12 t 는 옆에서 피스로 고정(홈 끼움도 됨) — 칸 안에 L 브라켓 등 돌출물은 안 됨(종이가 걸림). 합판 사용",
                "【 앰프 자리 】 맨 위 901 ~ 981 (높이 80) — 작은 앰프용, 배선 구멍 위치는 미정",
                "【 상자 칸 】 154 ~ 269 (높이 115) — 포장 상자 750 × 165 × 3 t, 34장 × 3줄 = 102개",
                "【 옷 · 신발 칸 】 바닥 ~ 142 (높이 142), 그 위 상자 선반 12 t",
-               "【 북쪽 구간 】 선반 2단 24 t (윗면 354 / 728) — 칸 높이 330 / 350 / 253",
+               "【 북쪽 구간 】 선반 2단 24 t (윗면 354 / 728) — 칸 높이 330 / 350 / 253. 이쪽은 L 브라켓으로 고정해도 됨",
                "【 맨 아래 】 A안: 받침대 없음 — 옆판 · 앞판 · 칸막이가 바닥까지, 바닥판 없음",
                "【 고정식 】 남쪽 벽 W11 에 바로 붙임 — 레지가 닿는 부분은 허리 판넬 몰딩 틀 없음"],
         var=dict(
@@ -79,11 +79,11 @@ TXT = {
                "【 板厚 】 天板 30・側板／前板／仕切り 18・北側の棚板 24・南側区画の板はすべて 12（12 枚）",
                "【 絵用紙の段 】 内寸 幅 770 × 奥行 525 × 高さ 50、10 段 — 絵用紙 750 × 520 を平置き、1 段に 1 種類",
                "            段の床高さ: 281 / 343 / 405 / 467 / 529 / 591 / 653 / 715 / 777 / 839",
-               "            板 12 t は両側＋奥（前板）の 3 辺を溝に差し込み — 合板を使用（MDF はたわむ）",
+               "            板 12 t は横からビス留め（溝差し込みも可）— 段の内側に L 金具などの出っ張りは不可（紙が引っ掛かる）。合板使用",
                "【 アンプ置き場 】 最上段 901 〜 981（高さ 80）— 小型アンプ用、配線穴の位置は未定",
                "【 箱の段 】 154 〜 269（高さ 115）— 梱包箱 750 × 165 × 3 t、34 枚 × 3 列 = 102 個",
                "【 服・靴の段 】 床 〜 142（高さ 142）、その上に箱の棚板 12 t",
-               "【 北側区画 】 棚 2 段 24 t（上面 354 / 728）— 段の高さ 330 / 350 / 253",
+               "【 北側区画 】 棚 2 段 24 t（上面 354 / 728）— 段の高さ 330 / 350 / 253。こちらは L 金具（棚受け）で固定して可",
                "【 足元 】 A案: 台輪なし — 側板・前板・仕切りが床まで、底板なし",
                "【 固定式 】 南の壁 W11 に直付け — レジが当たる部分は腰壁のモールディング枠なし"],
         var=dict(
@@ -237,7 +237,7 @@ def build_a4(lang):
                 else:
                     fig.text(0.03, 0.875, t["v2"], fontsize=10.5, weight="bold"); section(fig.add_axes([0.01, 0.03, 0.38, 0.83]), t)
                     fig.text(0.41, 0.875, t["v3"], fontsize=10.5, weight="bold"); plan(fig.add_axes([0.40, 0.47, 0.585, 0.39]), t)
-                    for i, line in enumerate(t["notes"]): fig.text(0.41, 0.415 - i * 0.034, line, fontsize=8.6, color=RED if i == len(t["notes"]) - 1 else INK)
+                    for i, line in enumerate(t["notes"]): fig.text(0.41, 0.415 - i * 0.034, line, fontsize=8.6, color=RED if i in (4, len(t["notes"]) - 1) else INK)
                 pdf.savefig(fig); plt.close(fig)
     if extra:
         from pypdf import PdfWriter
@@ -255,7 +255,7 @@ def build(lang, var):
     a2 = fig.add_axes([0.02 + w1, top - h1, w2, h1]); section(a2, t); fig.text(0.02 + w1 + 0.01, top - 0.002, t["v2"], fontsize=11, weight="bold")
     y3 = top - h1 - 0.045
     a3 = fig.add_axes([0.02, y3 - h2, w1 * 0.62, h2]); plan(a3, t); fig.text(0.03, y3 - 0.002, t["v3"], fontsize=11, weight="bold")
-    for i, line in enumerate(t["notes"]): fig.text(0.02 + w1 * 0.62 + 0.012, y3 - 0.03 - i * 0.0235, line, fontsize=8.3, color=RED if i == len(t["notes"]) - 1 else INK)
+    for i, line in enumerate(t["notes"]): fig.text(0.02 + w1 * 0.62 + 0.012, y3 - 0.03 - i * 0.0235, line, fontsize=8.3, color=RED if i in (4, len(t["notes"]) - 1) else INK)
     out = ROOT.parent / "도면" / t["out"]
     fig.savefig(out.with_suffix(".png"), dpi=170); fig.savefig(out.with_suffix(".pdf")); plt.close(fig)
     print("saved", out.with_suffix(".png"), out.with_suffix(".pdf"))
