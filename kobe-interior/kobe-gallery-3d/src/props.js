@@ -145,19 +145,23 @@ export function buildProp(p) {
         if (wsFront) { const M = buildProp._wsM || (buildProp._wsM = {}), key = p.frontColor || '#a8672f';   // 벽 판넬과 같은 색 보정(editor.js WAINSCOT_GAIN)
           if (!M[key]) { const lit = new THREE.Color(key).multiply(new THREE.Color(2.4, 2.6, 3.3)); M[key] = [new THREE.MeshStandardMaterial({ color: lit, roughness: 0.7 }), new THREE.MeshStandardMaterial({ color: lit.clone().multiplyScalar(1.22), roughness: 0.7 })]; }
           [ws, wsHi] = M[key]; }
-        g.add(box(W, H - T, SP, ws, 0, (H - T) / 2, D / 2 - SP / 2));                            // 손님 쪽 앞판
+        const SX = wsFront ? 0.002 : 0;   // 액자 몰딩 안: 앞판·걸레받이·캡을 남쪽으로 2 mm 더 — 통로 벽 판넬 끝(벽 끝에서 2 mm 뒤)과 틈 없이 맞닿게
+        g.add(box(W + SX, H - T, SP, ws, -SX / 2, (H - T) / 2, D / 2 - SP / 2));                // 손님 쪽 앞판
         for (const sx of [-1, 1]) g.add(box(SP, H - T, D, ws, sx * (W / 2 - SP / 2), (H - T) / 2, 0));
         if (!wsFront) for (let k = -5; k <= 5; k++) g.add(box(0.006, H - 0.2, 0.004, std(0x2c3329), k * 0.135, 0.52, D / 2 + 0.001));
         else { const fg = new THREE.Group(); fg.name = 'register_front_wainscot'; g.add(fg); const zf = D / 2;
           const fb = (w, y0, y1, d, x, mat, z0 = zf, name) => { const m = box(w, y1 - y0, d, mat, x, (y0 + y1) / 2, z0 + d / 2); if (name) m.name = name; fg.add(m); return m; };
-          fb(W, 0, 0.085, 0.010, 0, ws); fb(W, 0.085, 0.11, 0.016, 0, ws);                        // 걸레받이(두 단)
-          fb(W, 0.875, 0.90, 0.008, 0, wsHi); fb(W, 0.90, 0.925, 0.015, 0, ws); fb(W, 0.925, 0.95, 0.022, 0, wsHi);   // 캡 3단(벽 판넬 캡과 같은 높이)
-          const margin = 0.14, gap = 0.16, L = W - 2 * margin, n = Math.max(1, Math.round((L + gap) / (0.72 + gap))), fw0 = (L - (n - 1) * gap) / n, yb = 0.19, yt = 0.795, fw = 0.035, fi = 0.015, mm = (fw - fi) / 2;
-          for (let k = 0; k < n; k++) { const l = -W / 2 + margin + k * (fw0 + gap), r = l + fw0, cx = (l + r) / 2;
+          // 12/17: 벽 판넬과 한 면 — 앞판 면이 벽 판넬 면과 같은 선(레지 몸통을 직원 쪽으로 FRONT_INSET 만큼 들임)이라 걸레받이·캡이 벽과 똑같은 두께로 끊김 없이 이어진다
+          fb(W + SX, 0, 0.085, 0.014, -SX / 2, ws); fb(W + SX, 0.085, 0.11, 0.024, -SX / 2, ws);                        // 걸레받이(두 단, 벽과 같은 돌출 14 / 24)
+          fb(W + SX, 0.875, 0.90, 0.010, -SX / 2, wsHi); fb(W + SX, 0.90, 0.925, 0.022, -SX / 2, ws); fb(W + SX, 0.925, 0.95, 0.034, -SX / 2, wsHi);   // 캡 3단(벽 판넬 캡과 같은 높이·돌출 10 / 22 / 34)
+          const mS = 0.02, mN = 0.14, gap = 0.16, L = W - mS - mN, n = Math.max(1, Math.round((L + gap) / (0.72 + gap))), fw0 = (L - (n - 1) * gap) / n, yb = 0.19, yt = 0.795, fw = 0.035, fi = 0.015, mm = (fw - fi) / 2;   // 남쪽 여백 0.02 = 벽 마지막 액자와의 사이가 다른 액자 사이(0.16)와 같아지게
+          fg.userData.frames = { n, w: fw0, c0: -W / 2 + mS + fw0 / 2 };
+          for (let k = 0; k < n; k++) { const l = -W / 2 + mS + k * (fw0 + gap), r = l + fw0, cx = (l + r) / 2;
             fb(fw0, yb, yb + fw, 0.008, cx, ws, zf, 'register_front_frame'); fb(fw0, yt - fw, yt, 0.008, cx, ws); fb(fw, yb, yt, 0.008, l + fw / 2, ws); fb(fw, yb, yt, 0.008, r - fw / 2, ws);
             fb(fw0 - 2 * mm, yb + mm, yb + mm + fi, 0.007, cx, wsHi, zf + 0.008); fb(fw0 - 2 * mm, yt - mm - fi, yt - mm, 0.007, cx, wsHi, zf + 0.008);
             fb(fi, yb + mm, yt - mm, 0.007, l + mm + fi / 2, wsHi, zf + 0.008); fb(fi, yb + mm, yt - mm, 0.007, r - mm - fi / 2, wsHi, zf + 0.008); } }
-        { const top = box(W, T, D, oak, 0, H - T / 2, 0); top.name = 'register_top'; g.add(top); }                // 상판(앞면이 통로 벽 면과 한 줄)
+        const TI = wsFront ? 0.034 : 0;   // 액자 몰딩 안: 상판만 손님 쪽으로 34 내밀어 벽 판넬 캡 바깥 선(통로 선)과 한 줄
+        { const top = box(W, T, D + TI, oak, 0, H - T / 2, TI / 2); top.name = 'register_top'; g.add(top); }                // 상판(앞면이 통로 벽 면과 한 줄)
         const tops = p.flat && !p.rack ? [0.354, 0.728] : [0.354, 0.608, 0.862];                 // 선반 윗면 높이 — 칸 안 높이 330 / 230 / 230 / 119. 12/16 그림 칸 안(p.flat)은 선반 2단: 330 / 350 / 253
         // 12/12 다른 안(p.rack): 남쪽(−X) 끝 안쪽 폭 0.57 을 그림 종이(750 × 520) 경사 수납 왜건 자리로 — 선반·물감은 칸막이(18 t) 북쪽 0.896 구간만
         // 12/16(p.flat): 남쪽 끝 안쪽 폭 0.77(북쪽 선반 구간 0.696), 판은 모두 12 t — 아래부터 옷·신발 칸 142 → 상자 선반 → 상자 칸 115 → 그림 종이(750 × 520)를 눕혀 넣는 칸 10개(칸 높이 50, 깊이 525) → 앰프 자리 80(상판 바로 밑). 레지 깊이를 0.545(p.D)로 늘려 몸통 안에 다 들어간다
@@ -214,7 +218,7 @@ export function buildProp(p) {
           else for (const bz of [-0.1175, 0.0875].map((v) => v + (D - 0.445) / 2)) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.116, 0.2), [edge, edge, face, face, edge, edge]); st.position.set(xN + 0.02 + 0.375, tops[2] + 0.058, bz); st.name = 'register_flat_boxes'; g.add(st); }
           if (!sec) { g.add(box(0.42, 0.014, 0.3, std(0xffffff, { roughness: 0.9 }), 0.3, tops[2] + 0.007, -0.05)); g.add(box(0.24, 0.03, 0.33, std(0xdfe9f5, { roughness: 0.9 }), 0.6, tops[2] + 0.015, -0.03)); } }   // 수납 칸 안(p.rack)에서는 상자가 북쪽 구간으로 와서 종이·봉투 자리가 없다
         // 상판 위(남쪽 −X 부터): 레지 0.45 → 그림 고르는 자리 0.32 → 그림 말리는 자리 0.75
-        const sign = labelPlate('RECEPTION\n受付 · 접수', 0.36, 0.14, '#2b2118', '#e9d9b6'); sign.position.set(wsFront ? -0.35 : -0.535, wsFront ? 0.6 : 0.82, D / 2 + 0.002); g.add(sign);   // 액자 몰딩 안에서는 남쪽 프레임 한가운데로
+        const sign = labelPlate('RECEPTION\n受付 · 접수', 0.36, 0.14, '#2b2118', '#e9d9b6'); sign.position.set(wsFront ? -0.44 : -0.535, wsFront ? 0.6 : 0.82, D / 2 + 0.002); g.add(sign);   // 액자 몰딩 안에서는 남쪽 프레임 한가운데로
         const px = -0.56; g.add(box(0.03, 0.12, 0.03, blk, px, H + 0.06, -0.08));
         const tab = box(0.25, 0.18, 0.012, std(0x111111, { roughness: 0.3 }), px, H + 0.14, -0.07); tab.rotation.x = -0.35; g.add(tab);
         const scr = box(0.22, 0.15, 0.002, std(0x3a6f8a, { emissive: 0x23455a, emissiveIntensity: 0.6 }), px, H + 0.14, -0.062); scr.rotation.x = -0.35; g.add(scr);
@@ -224,7 +228,7 @@ export function buildProp(p) {
         const st = buildProp({ id: p.id, type: 'stool', x: flat ? 0.4 : rack ? 0.1 : -0.535, z: -D / 2 - 0.2775, rot: 0, scale: 1.4, color: '#2a2a2a' }); st.name = 'sub'; g.add(st);
         // 보조 상판 0.45(북쪽 +X 끝, 경첩 + 접이식 받침): 평소 내려 두고 누르면 올라옴 — 올리면 뒤 벽까지 거의 닿아 직원은 못 지나감
         { const LW = 0.45; const pivot = new THREE.Group(); pivot.name = 'register_leaf'; pivot.position.set(W / 2 + 0.004, H, 0); g.add(pivot);
-          const leaf = box(LW, T, D, oak, LW / 2 + 0.004, -T / 2, 0); leaf.name = 'register_leaf_board'; pivot.add(leaf);
+          const leaf = box(LW, T, D + TI, oak, LW / 2 + 0.004, -T / 2, TI / 2); leaf.name = 'register_leaf_board'; pivot.add(leaf);
           for (const sz of [-1, 1]) pivot.add(box(LW * 0.7, 0.02, 0.02, blk, LW * 0.4, -T - 0.012, sz * (D / 2 - 0.03)));
           pivot.add(box(0.016, 0.016, D, std(0xb08d57, { metalness: 0.6, roughness: 0.4 }), 0, -0.008, 0));
           pivot.rotation.z = REGISTER_LEAF.open ? 0 : -Math.PI / 2;
