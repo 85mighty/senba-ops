@@ -472,9 +472,21 @@ export const RACK_OUT = 0.4;   // 왜건을 직원 통로 쪽으로 당겨 꺼�
 export const REGISTER_D = 0.445, REGISTER_FLAT_D = 0.545;
 function setRegisterDepth(r, D) { const d0 = +r.D || REGISTER_D, sh = (D - d0) / 2, rot = r.rot || 0; if (Math.abs(sh) > 1e-9) { r.x -= Math.sin(rot) * sh; r.z -= Math.cos(rot) * sh; } if (D === REGISTER_D) delete r.D; else r.D = D; }
 // 12/17 다른 안: 레지 손님 쪽 앞면을 통로 벽 허리 판넬과 이어지는 액자 몰딩으로 / 지금(세로 홈)으로 — 색은 그때의 허리 판넬 색
+// 벽 판넬과 한 면으로: 레지 몸통을 직원 쪽으로 FRONT_INSET(벽 판넬 면 ~ 캡 바깥 선 34 mm)만큼 들여 앞판 면 = 벽 판넬 면. 상판만 통로 선까지 내민다(props.js)
+export const FRONT_INSET = 0.034;
+function setRegisterFront(d, r, on) {
+  const rot = r.rot || 0, sh = (on ? FRONT_INSET : 0) - (+r.frontInset || 0);
+  if (Math.abs(sh) > 1e-9) { r.x = +(r.x - Math.sin(rot) * sh).toFixed(4); r.z = +(r.z - Math.cos(rot) * sh).toFixed(4); }
+  if (on) { r.front = 'wainscot'; r.frontInset = FRONT_INSET; if (!r.frontColor) r.frontColor = d.global?.lower?.paint || '#a8672f'; } else { delete r.front; delete r.frontColor; delete r.frontInset; }
+}
 export function toggleRegisterFront(base) {
   const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
-  if (r) { if (r.front) { delete r.front; delete r.frontColor; } else { r.front = 'wainscot'; r.frontColor = d.global?.lower?.paint || '#a8672f'; } } d.editedAt = Date.now(); return d;
+  if (r) setRegisterFront(d, r, !r.front); d.editedAt = Date.now(); return d;
+}
+// 12/17 확정: F안 레지 앞면을 통로 벽 허리 판넬과 단차 없이 이어지는 액자 몰딩으로(이미 단추로 켜 둔 경우에도 들임만 맞춘다)
+export function applyRegisterFront(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
+  if (r) setRegisterFront(d, r, true); d.editedAt = Date.now(); return d;
 }
 export function toggleRegisterRack(base) {   // 없음 → 넣어 둔 모습 → 당겨 꺼낸 모습 → 없음
   const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
