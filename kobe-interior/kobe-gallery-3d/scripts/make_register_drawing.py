@@ -2,7 +2,7 @@
 A = 받침대 없음: 3D(src/props.js 의 register v2 + flat + D 0.545)와 같은 치수(옆판이 바닥까지, 바닥판 없음).
 B = 받침대(台輪) 있음: 안 높이는 A 와 같고 받침대 60 + 바닥판 18 만큼 전체 높이만 올라간다(높이 0 = 바닥판 윗면).
 사용법: python3 scripts/make_register_drawing.py  →  ../도면/레지_도면_F안_(A_받침없음|B_받침있음).(png|pdf),
-        ../도면/レジ図面_F案_(A_台輪なし|B_台輪あり).(png|pdf)"""
+        ../도면/レジ図面_F案_(A_台輪なし|B_台輪あり).(png|pdf), 그리고 A4 가로 4쪽 한 파일 ../도면/(레지_도면_F안|レジ図面_F案)_A4.pdf"""
 from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 
 ROOT = Path(__file__).resolve().parent.parent
+QUESTION = ROOT.parent / "도면" / "レジ南端_壁との納まり_質問.pdf"   # 업자 미팅용 질문지(따로 만든 1쪽)
 DATE = "2026-12-16"
 INK, MUTE, RED, BLUE = "#1c1c1c", "#6c6c6c", "#c0392b", "#1f5fa8"
 BODY, PLY, OAK = "#cfd6cd", "#ead9b5", "#c9a77c"
@@ -207,13 +208,45 @@ def plan(ax, t):
     setup(ax, (-720, W + 400), (-380, D + 260))
 
 
-def build(lang, var):
+def texts(lang, var):
+    """안(A/B)에 맞는 문구를 고르고 받침대 치수(PL, BT)를 넣는다."""
     global PL, BT
     PL, BT = VARS[var]
     base = TXT[lang]; v = base["var"][var]; t = {**base, **{k: x for k, x in v.items() if k in base}, "pl": v.get("pl", ""), "bt": v.get("bt", "")}
     t["title"] = f"{base['title']}  {v['tag']}"; t["sub"] = f"{base['sub']}   {v['sub2']}"; t["out"] = base["out"] + v["out"]
     t["notes"] = [v.get(f"n{i}", line) for i, line in enumerate(base["notes"])]
     plt.rcParams["font.family"] = t["font"]
+    return t
+
+
+def build_a4(lang):
+    """A4 가로로 뽑아 보여 줄 용도: 안마다 2쪽(정면 / 단면 + 평면 + 메모) = 4쪽을 한 파일로. 그림 크기는 A3 판과 거의 같다.
+    일본어 판은 남쪽 끝 벽 마감 질문지(QUESTION, A4 가로 1쪽)가 있으면 맨 뒤에 붙인다."""
+    from matplotlib.backends.backend_pdf import PdfPages
+    out = ROOT.parent / "도면" / (TXT[lang]["out"] + "_A4.pdf"); extra = QUESTION if lang == "ja" and QUESTION.exists() else None
+    n = 2 * len(VARS) + (1 if extra else 0)
+    with PdfPages(out) as pdf:
+        for k, var in enumerate(VARS):
+            t = texts(lang, var)
+            for half in (0, 1):
+                fig = plt.figure(figsize=(11.69, 8.27))
+                fig.text(0.03, 0.945, t["title"], fontsize=15, weight="bold"); fig.text(0.03, 0.915, t["sub"], fontsize=8.5, color=MUTE)
+                fig.text(0.97, 0.945, f"{2 * k + half + 1} / {n}", fontsize=9, color=MUTE, ha="right")
+                if half == 0:
+                    fig.text(0.03, 0.875, t["v1"], fontsize=10.5, weight="bold"); elevation(fig.add_axes([0.02, 0.02, 0.96, 0.85]), t)
+                else:
+                    fig.text(0.03, 0.875, t["v2"], fontsize=10.5, weight="bold"); section(fig.add_axes([0.01, 0.03, 0.38, 0.83]), t)
+                    fig.text(0.41, 0.875, t["v3"], fontsize=10.5, weight="bold"); plan(fig.add_axes([0.40, 0.47, 0.585, 0.39]), t)
+                    for i, line in enumerate(t["notes"]): fig.text(0.41, 0.415 - i * 0.034, line, fontsize=8.6, color=RED if i == len(t["notes"]) - 1 else INK)
+                pdf.savefig(fig); plt.close(fig)
+    if extra:
+        from pypdf import PdfWriter
+        w = PdfWriter(); w.append(str(out)); w.append(str(extra)); w.write(str(out)); w.close()
+    print("saved", out)
+
+
+def build(lang, var):
+    t = texts(lang, var)
     fig = plt.figure(figsize=(16.54, 11.69)); s = 16.0 / (2640 + 780)                      # in / mm
     fig.text(0.03, 0.958, t["title"], fontsize=18, weight="bold"); fig.text(0.03, 0.932, t["sub"], fontsize=9, color=MUTE)
     w1, w2, h1, h2 = 2640 * s / 16.54, 780 * s / 16.54, 1450 * s / 11.69, 640 * s / 11.69
@@ -231,3 +264,4 @@ def build(lang, var):
 if __name__ == "__main__":
     for lang in ("ko", "ja"):
         for var in VARS: build(lang, var)
+        build_a4(lang)
