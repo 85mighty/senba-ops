@@ -1,6 +1,8 @@
-"""레지 카운터 도면 (F안, 12/13 안) — A3 가로 1장, 단위 mm.
-3D(src/props.js 의 register v2 + flat + D 0.545)와 같은 치수를 그린다: 직원 쪽 정면 / 남쪽 구간 단면 / 평면.
-사용법: python3 scripts/make_register_drawing.py  →  ../도면/레지_도면_F안.(png|pdf), ../도면/レジ図面_F案_日本語.(png|pdf)"""
+"""레지 카운터 도면 (F안, 고정식) — A3 가로 1장, 단위 mm. 직원 쪽 정면 / 남쪽 구간 단면 / 평면.
+A = 받침대 없음: 3D(src/props.js 의 register v2 + flat + D 0.545)와 같은 치수(옆판이 바닥까지, 바닥판 없음).
+B = 받침대(台輪) 있음: 안 높이는 A 와 같고 받침대 60 + 바닥판 18 만큼 전체 높이만 올라간다(높이 0 = 바닥판 윗면).
+사용법: python3 scripts/make_register_drawing.py  →  ../도면/레지_도면_F안_(A_받침없음|B_받침있음).(png|pdf),
+        ../도면/レジ図面_F案_(A_台輪なし|B_台輪あり).(png|pdf)"""
 from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
@@ -28,11 +30,13 @@ SHEETS_H = YAMP - LOW                                     # 632 = 칸 50 × 10 +
 BOX_H = 115                                               # 상자 칸
 YBOX = LOW - BOX_H                                        # 상자 칸 바닥(상자 선반 윗면) 154
 SHOE = YBOX - FT                                          # 옷·신발 칸 142
+PL, BT = 0, 0                                             # 받침대(台輪) 높이 · 바닥판(地板) 두께 — build() 가 안마다 넣는다
+VARS = {"A": (0, 0), "B": (60, 18)}
 
 TXT = {
     "ko": dict(
         font=["WenQuanYi Zen Hei", "sans-serif"], out="레지_도면_F안",
-        title="레지 카운터 도면 — F안 (디자인 중)", sub=f"船場美術館 神戸店(산노미야)   {DATE}   단위 mm   ※ 3D 와 같은 치수",
+        title="레지 카운터 도면 — F안 (고정식)", sub=f"船場美術館 神戸店(산노미야)   {DATE}   단위 mm",
         v1="① 직원 쪽에서 본 정면", v2="② 남쪽 구간 단면 (그림 칸)", v3="③ 평면 (위에서 본 모습)",
         north="북쪽", south="남쪽 (벽 W11)", cust="손님 쪽", staff="직원 쪽", leaf="보조 상판 450\n(접이식, 올린 모습)",
         box="앰프 자리 80", slot="그림 칸", empty="옷 · 신발 칸 142", boxc="상자 칸 115", top="상판 30 t", shelf="선반 24 t",
@@ -50,10 +54,18 @@ TXT = {
                "【 상자 칸 】 154 ~ 269 (높이 115) — 포장 상자 750 × 165 × 3 t, 34장 × 3줄 = 102개",
                "【 옷 · 신발 칸 】 바닥 ~ 142 (높이 142), 그 위 상자 선반 12 t",
                "【 북쪽 구간 】 선반 2단 24 t (윗면 354 / 728) — 칸 높이 330 / 350 / 253",
-               "【 미정 】 이동식 / 고정식 (업자 확인 중) — 고정식이면 남쪽 벽 허리 판넬 없이 벽에 붙임"]),
+               "【 맨 아래 】 A안: 받침대 없음 — 옆판 · 앞판 · 칸막이가 바닥까지, 바닥판 없음",
+               "【 고정식 】 남쪽 벽 W11 에 바로 붙임 — 레지가 닿는 부분은 허리 판넬 몰딩 틀 없음"],
+        var=dict(
+            A=dict(tag="A안 · 받침대 없음", out="_A_받침없음", sub2="※ 3D 와 같은 치수"),
+            B=dict(tag="B안 · 받침대 있음", out="_B_받침있음", sub2="※ 안 높이는 A안과 같음 — 전체 높이만 +78", pl="받침대 60 (가)", bt="바닥판 18 t",
+                   c1="2L 물감 (바닥판에 바로)", nofloor="높이 숫자는 모두 바닥판 윗면 기준",
+                   n0="【 치수 】 길이 1520 × 깊이 545 × 높이 1089 (받침대 60 + 바닥판 18 + 안~상판 윗면 1011)  +  보조 상판 450",
+                   n7="【 옷 · 신발 칸 】 바닥판 ~ 142 (높이 142), 그 위 상자 선반 12 t",
+                   n9="【 맨 아래 】 B안: 받침대 60 + 바닥판 18 (가, 업자 표준 치수로 가능) — 안 높이는 A안과 같고 전체 높이만 그만큼 올라감"))),
     "ja": dict(
-        font=["IPAPGothic", "WenQuanYi Zen Hei", "DejaVu Sans"], out="レジ図面_F案_日本語",
-        title="レジカウンター図面 — F案（デザイン中）", sub=f"船場美術館 神戸店（三宮）   {DATE}   単位 mm   ※ 3D と同じ寸法",
+        font=["IPAPGothic", "WenQuanYi Zen Hei", "DejaVu Sans"], out="レジ図面_F案",
+        title="レジカウンター図面 — F案（固定式）", sub=f"船場美術館 神戸店（三宮）   {DATE}   単位 mm",
         v1="① スタッフ側から見た正面", v2="② 南側区画の断面（絵用紙の棚）", v3="③ 平面（上から見た図）",
         north="北側", south="南側（壁 W11）", cust="お客様側", staff="スタッフ側", leaf="補助天板 450\n（折りたたみ・上げた状態）",
         box="アンプ置き場 80", slot="絵用紙の段", empty="服・靴の段 142", boxc="箱の段 115", top="天板 30 t", shelf="棚板 24 t",
@@ -71,7 +83,15 @@ TXT = {
                "【 箱の段 】 154 〜 269（高さ 115）— 梱包箱 750 × 165 × 3 t、34 枚 × 3 列 = 102 個",
                "【 服・靴の段 】 床 〜 142（高さ 142）、その上に箱の棚板 12 t",
                "【 北側区画 】 棚 2 段 24 t（上面 354 / 728）— 段の高さ 330 / 350 / 253",
-               "【 未定 】 移動式 / 固定式（確認中）— 固定式の場合、南の壁は腰壁パネルなしで壁に直付け"]),
+               "【 足元 】 A案: 台輪なし — 側板・前板・仕切りが床まで、底板なし",
+               "【 固定式 】 南の壁 W11 に直付け — レジが当たる部分は腰壁のモールディング枠なし"],
+        var=dict(
+            A=dict(tag="A案・台輪なし", out="_A_台輪なし", sub2="※ 3D と同じ寸法"),
+            B=dict(tag="B案・台輪あり", out="_B_台輪あり", sub2="※ 内部の高さは A案と同じ — 全高のみ +78", pl="台輪 60（仮）", bt="地板 18 t",
+                   c1="2L 絵具（地板に直置き）", nofloor="高さの数値はすべて地板の上面から",
+                   n0="【 寸法 】 長さ 1520 × 奥行 545 × 高さ 1089（台輪 60 + 地板 18 + 内部〜天板上面 1011）  ＋  補助天板 450",
+                   n7="【 服・靴の段 】 地板 〜 142（高さ 142）、その上に箱の棚板 12 t",
+                   n9="【 足元 】 B案: 台輪 60 + 地板 18（仮・業者標準の寸法で可）— 内部の高さは A案と同じ、全高だけその分上がる"))),
 }
 
 
@@ -100,7 +120,11 @@ def elevation(ax, t):
     xn0, xn1 = SP, SP + LN                      # 북쪽 구간 안 18 ~ 724
     xp = xn1                                    # 칸막이 724 ~ 742
     xs0, xs1 = xp + SP, xp + SP + RW            # 남쪽 구간 안 742 ~ 1502
-    ax.plot([-560, W + 330], [0, 0], color=INK, lw=1.2)                                   # 바닥
+    B = PL + BT
+    ax.plot([-560, W + 330], [-B, -B], color=INK, lw=1.2)                                 # 바닥
+    if B:
+        rect(ax, 0, -B, W, PL, BODY); rect(ax, 0, -BT, W, BT, PLY, lw=0.6)                # 받침대 · 바닥판
+        ax.text(W / 2, -BT - PL / 2, t["pl"], ha="center", va="center", fontsize=6.5, color=INK)
     rect(ax, 0, 0, W, UNDER, "#f3f5f2", ec="none")                                        # 안쪽(손님 쪽 앞판이 보임)
     for x in (0, xp, W - SP): rect(ax, x, 0, SP, UNDER, BODY)                             # 옆판 · 칸막이
     rect(ax, 0, UNDER, W, T, OAK, lw=0.9)                                                 # 상판
@@ -125,36 +149,43 @@ def elevation(ax, t):
     # 남쪽 세로 치수(바깥)
     xr = W + 70
     vdim(ax, xr, 0, SHOE, str(SHOE), color=RED); vdim(ax, xr, SHOE, YBOX, "12", fs=6); vdim(ax, xr, YBOX, LOW, str(BOX_H), color=BLUE); vdim(ax, xr, LOW, YAMP, t["chain"], color=BLUE); vdim(ax, xr, YAMP, UNDER, str(AMP), color=RED); vdim(ax, xr, UNDER, H, "30", fs=6.5)
-    vdim(ax, -LEAF - 70, 0, H, str(H), fs=9, side=-1)
+    vdim(ax, -LEAF - 70, -B, H, str(H + B), fs=9, side=-1)
+    if B:
+        vdim(ax, xr, -BT, 0, str(BT), fs=6); vdim(ax, xr, -B, -BT, str(PL), color=RED); vdim(ax, -LEAF + 60, 0, H, str(H), fs=8, color=MUTE)
     # 가로 치수
     y1, y2 = H + 55, H + 150
     for a, b, s in [(0, SP, "18"), (xn0, xn1, str(LN)), (xp, xs0, "18"), (xs0, xs1, str(RW)), (xs1, W, "18")]:
         hdim(ax, a, b, y1, s, fs=8 if b - a > 100 else 6)
     hdim(ax, 0, W, y2, str(W), fs=9.5); hdim(ax, -LEAF, 0, y1, str(LEAF), color=MUTE)
-    ax.text((xn0 + xn1) / 2, -45, t["sec_n"], ha="center", va="top", fontsize=7, color=MUTE); ax.text((xs0 + xs1) / 2, -45, t["sec_s"], ha="center", va="top", fontsize=7, color=MUTE)
-    ax.text(0, -110, "◀ " + t["north"], ha="left", va="top", fontsize=8); ax.text(W, -110, t["south"] + " ▶", ha="right", va="top", fontsize=8)
-    ax.text(W / 2, -110, t["open"] + " · " + t["nofloor"], ha="center", va="top", fontsize=7, color=MUTE)
-    ax.plot([W + 25, W + 25], [0, H + 200], color=INK, lw=2.2)                            # 남쪽 벽
-    setup(ax, (-720, W + 400), (-190, H + 260))
+    ax.text((xn0 + xn1) / 2, -45 - B, t["sec_n"], ha="center", va="top", fontsize=7, color=MUTE); ax.text((xs0 + xs1) / 2, -45 - B, t["sec_s"], ha="center", va="top", fontsize=7, color=MUTE)
+    ax.text(0, -110 - B, "◀ " + t["north"], ha="left", va="top", fontsize=8); ax.text(W, -110 - B, t["south"] + " ▶", ha="right", va="top", fontsize=8)
+    ax.text(W / 2, -110 - B, t["open"] + " · " + t["nofloor"], ha="center", va="top", fontsize=7, color=MUTE)
+    ax.plot([W + 4, W + 4], [-B, H + 200], color=INK, lw=2.2)                             # 남쪽 벽(고정식 — 벽에 붙임)
+    setup(ax, (-720, W + 400), (-190 - B, H + 260))
 
 
 def section(ax, t):
     """남쪽 구간 단면: 왼쪽 = 손님 쪽, 오른쪽 = 직원 쪽."""
-    ax.plot([-150, D + 330], [0, 0], color=INK, lw=1.2)
+    B = PL + BT
+    ax.plot([-150, D + 330], [-B, -B], color=INK, lw=1.2)
+    if B:
+        rect(ax, 0, -B, D, PL, BODY); rect(ax, 0, -BT, D, BT, PLY, lw=0.6)
+        ax.text(D / 2, -BT - PL / 2, t["pl"], ha="center", va="center", fontsize=6, color=INK)
+        vdim(ax, D + 70, -BT, 0, str(BT), fs=6); vdim(ax, D + 70, -B, -BT, str(PL), color=RED)
     rect(ax, 0, 0, SP, UNDER, BODY); rect(ax, 0, UNDER, D, T, OAK, lw=0.9)
     for i, yt in enumerate(FLOORS): rect(ax, SP, yt - FT, FD, FT, PLY, lw=0.5); rect(ax, SP, yt, 520, 10, KINDS[i], ec="none")
     rect(ax, SP, YAMP - FT, FD, FT, PLY, lw=0.5); rect(ax, SP, YBOX - FT, FD, FT, PLY, lw=0.5)
     for k in range(3): rect(ax, SP + 2 + k * 170, YBOX, 165, 102, "#ecebe6", ec=MUTE, lw=0.4, hatch="-----")
     ax.plot([D, D], [0, UNDER], color=MUTE, lw=0.6, ls=":")
-    hdim(ax, 0, D, H + 55, str(D), fs=9.5); hdim(ax, 0, SP, -70, "18", fs=6, dy=-58); hdim(ax, SP, D, -70, "527", dy=-62)
-    ax.text(D / 2, -150, t["inner"] + "  /  " + t["board"], ha="center", va="top", fontsize=6.8, color=MUTE)
+    hdim(ax, 0, D, H + 55, str(D), fs=9.5); hdim(ax, 0, SP, -70 - B, "18", fs=6, dy=-58); hdim(ax, SP, D, -70 - B, "527", dy=-62)
+    ax.text(D / 2, -150 - B, t["inner"] + "  /  " + t["board"], ha="center", va="top", fontsize=6.8, color=MUTE)
     vdim(ax, D + 70, 0, SHOE, str(SHOE), color=RED); vdim(ax, D + 70, SHOE, YBOX, "12", fs=6); vdim(ax, D + 70, YBOX, LOW, str(BOX_H), color=BLUE); vdim(ax, D + 70, LOW, YAMP, str(SHEETS_H), color=BLUE); vdim(ax, D + 70, YAMP, UNDER, str(AMP), color=RED); vdim(ax, D + 70, UNDER, H, "30", fs=6.5)
-    vdim(ax, D + 230, 0, H, str(H), fs=9)
+    vdim(ax, D + 230, -B, H, str(H + B), fs=9)
     ax.text(SP + 262, FLOORS[4] + 30, t["sheet"], ha="center", va="center", fontsize=6.5, bbox=dict(fc="white", ec="none", pad=0.8, alpha=0.9))
     ax.text(D / 2, SHOE / 2, t["empty"], ha="center", va="center", fontsize=6.5, color=RED); ax.text(D / 2, YAMP + AMP / 2, t["box"], ha="center", va="center", fontsize=6.5, color=RED)
     ax.text(-20, UNDER / 2, t["front"], ha="right", va="center", fontsize=6.5, rotation=90, color=MUTE)
     ax.text(0, H + 175, "◀ " + t["cust"], ha="left", fontsize=8); ax.text(D, H + 175, t["staff"] + " ▶", ha="right", fontsize=8)
-    setup(ax, (-190, D + 400), (-190, H + 260))
+    setup(ax, (-190, D + 400), (-190 - B, H + 260))
 
 
 def plan(ax, t):
@@ -166,8 +197,8 @@ def plan(ax, t):
     xs0 = SP + LN + SP
     rect(ax, xs0 + (RW - 750) / 2, D - SP - 520, 750, 520, "#fbf8f0", ec=BLUE, lw=0.7, ls="--"); ax.text(xs0 + RW / 2, (D - SP) / 2, t["sheet"], ha="center", va="center", fontsize=8, color=BLUE)
     ax.text(SP + LN / 2, (D - SP) / 2, t["sec_n"], ha="center", va="center", fontsize=7.5, color=MUTE)
-    ax.plot([W + 25, W + 25], [-330, D + 240], color=INK, lw=2.2); ax.text(W + 50, D / 2, t["wall"], rotation=90, va="center", fontsize=7.5)
-    ax.plot([-LEAF - 100, W + 25], [D, D], color=RED, lw=0.6, ls="-."); ax.text(W / 2, D + 40, t["custline"], ha="center", va="bottom", fontsize=7.5, color=RED)
+    ax.plot([W + 4, W + 4], [-330, D + 240], color=INK, lw=2.2); ax.text(W + 50, D / 2, t["wall"], rotation=90, va="center", fontsize=7.5)
+    ax.plot([-LEAF - 100, W + 4], [D, D], color=RED, lw=0.6, ls="-."); ax.text(W / 2, D + 40, t["custline"], ha="center", va="bottom", fontsize=7.5, color=RED)
     hdim(ax, 0, W, -90, str(W), fs=9.5, dy=-70); hdim(ax, -LEAF, 0, -90, str(LEAF), color=MUTE, dy=-70)
     hdim(ax, SP, SP + LN, -200, str(LN), dy=-62); hdim(ax, xs0, xs0 + RW, -200, str(RW), dy=-62)
     vdim(ax, -LEAF - 70, 0, D, str(D), fs=9.5, side=-1)
@@ -176,8 +207,13 @@ def plan(ax, t):
     setup(ax, (-720, W + 400), (-380, D + 260))
 
 
-def build(lang):
-    t = TXT[lang]; plt.rcParams["font.family"] = t["font"]
+def build(lang, var):
+    global PL, BT
+    PL, BT = VARS[var]
+    base = TXT[lang]; v = base["var"][var]; t = {**base, **{k: x for k, x in v.items() if k in base}, "pl": v.get("pl", ""), "bt": v.get("bt", "")}
+    t["title"] = f"{base['title']}  {v['tag']}"; t["sub"] = f"{base['sub']}   {v['sub2']}"; t["out"] = base["out"] + v["out"]
+    t["notes"] = [v.get(f"n{i}", line) for i, line in enumerate(base["notes"])]
+    plt.rcParams["font.family"] = t["font"]
     fig = plt.figure(figsize=(16.54, 11.69)); s = 16.0 / (2640 + 780)                      # in / mm
     fig.text(0.03, 0.958, t["title"], fontsize=18, weight="bold"); fig.text(0.03, 0.932, t["sub"], fontsize=9, color=MUTE)
     w1, w2, h1, h2 = 2640 * s / 16.54, 780 * s / 16.54, 1450 * s / 11.69, 640 * s / 11.69
@@ -186,11 +222,12 @@ def build(lang):
     a2 = fig.add_axes([0.02 + w1, top - h1, w2, h1]); section(a2, t); fig.text(0.02 + w1 + 0.01, top - 0.002, t["v2"], fontsize=11, weight="bold")
     y3 = top - h1 - 0.045
     a3 = fig.add_axes([0.02, y3 - h2, w1 * 0.62, h2]); plan(a3, t); fig.text(0.03, y3 - 0.002, t["v3"], fontsize=11, weight="bold")
-    for i, line in enumerate(t["notes"]): fig.text(0.02 + w1 * 0.62 + 0.012, y3 - 0.03 - i * 0.026, line, fontsize=8.6, color=RED if i == len(t["notes"]) - 1 else INK)
+    for i, line in enumerate(t["notes"]): fig.text(0.02 + w1 * 0.62 + 0.012, y3 - 0.03 - i * 0.0235, line, fontsize=8.3, color=RED if i == len(t["notes"]) - 1 else INK)
     out = ROOT.parent / "도면" / t["out"]
     fig.savefig(out.with_suffix(".png"), dpi=170); fig.savefig(out.with_suffix(".pdf")); plt.close(fig)
     print("saved", out.with_suffix(".png"), out.with_suffix(".pdf"))
 
 
 if __name__ == "__main__":
-    for lang in ("ko", "ja"): build(lang)
+    for lang in ("ko", "ja"):
+        for var in VARS: build(lang, var)
