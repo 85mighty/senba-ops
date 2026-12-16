@@ -309,6 +309,17 @@ try {
     const staff = rk.rx - 0.2225;   // 레지 직원 쪽 가장자리
     if (rk.def.had || rk.def.sheets || rk.def.bottles !== 36 || rk.e || rk.inn.sheets !== 10 || rk.inn.bottles !== 21 || rk.inn.box[2] > 0.95 /* 상판 밑 0.981 */ || rk.inn.box[0] < staff - 1e-3 || rk.inn.box[4] > 2.0 /* 레지 남쪽 벽 */
       || Math.abs(rk.out.box[0] - (rk.inn.box[0] - RACK_OUT)) > 1e-3 || rk.out.box[0] < -3.9 /* 벽 2 판넬 */ || rk.back.sheets || rk.back.bottles !== 36) throw new Error('F안 레지 수납 왜건 이상 ' + JSON.stringify(rk)); }
+  // 12/17 다른 안: 레지 앞면을 통로 벽 허리 판넬과 이어지는 액자 몰딩으로(단추) — 기본 F안에는 없고, 켜면 프레임 2개·캡 위끝 0.95·걸레받이, 끄면 원래대로
+  { const { toggleRegisterFront } = await import('../src/presets/ikea_corner.js');
+    const b0 = { global: { lower: { paint: '#123456', style: 'wainscot' } }, props: [{ id: 'r', type: 'register', v: 2, x: -3.0605, z: 1.24, rot: Math.PI / 2, flat: true, D: 0.545 }] };
+    const f1 = toggleRegisterFront(b0), f2 = toggleRegisterFront(f1);
+    if (b0.props[0].front || f1.props[0].front !== 'wainscot' || f1.props[0].frontColor !== '#123456' || f2.props[0].front || f2.props[0].frontColor || !f2.props[0].flat) throw new Error('레지 앞면 단추 이상 ' + JSON.stringify([f1.props[0], f2.props[0]]));
+    const fr = await pf.evaluate(() => { const T = window.__THREE, e = window.__editor, s = window.__store; const r = s.design.props.find((p) => p.type === 'register' && p.v === 2);
+      const probe = () => { let n = 0, bb = null, top = null; e.props.children.forEach((c) => { if (c.userData.pick?.id !== r.id) return; c.updateWorldMatrix(true, true); c.traverse((o) => { if (o.name === 'register_front_frame') n++; if (o.name === 'register_front_wainscot') bb = new T.Box3().setFromObject(o); if (o.name === 'register_top') top = new T.Box3().setFromObject(o); }); });
+        return { n, y: bb ? [+bb.min.y.toFixed(3), +bb.max.y.toFixed(3)] : null, x: bb ? [+bb.min.x.toFixed(3), +bb.max.x.toFixed(3)] : null, top: top ? +top.max.x.toFixed(3) : null }; };
+      const def = { had: !!r.front, ...probe() }; r.front = 'wainscot'; e.buildProps(); const on = probe(); delete r.front; e.buildProps(); const off = probe(); return { def, on, off }; });
+    if (fr.def.had || fr.def.n || fr.on.n !== 2 || fr.on.y[0] !== 0 || fr.on.y[1] !== 0.95 || Math.abs(fr.on.x[0] + 2.788) > 0.002 || fr.on.x[1] > -2.788 + 0.0225 || fr.off.n) throw new Error('레지 앞면 액자 몰딩 이상 ' + JSON.stringify(fr));
+    console.log('레지 앞면 액자 몰딩(다른 안) OK', JSON.stringify(fr.on)); }
   // 12/16 확정: F안 레지 남쪽 구간(안 폭 770 × 깊이 525, 판 12 t) — 아래부터 옷·신발 칸 142 → 상자 선반(0.142 ~ 0.154) → 상자 칸 115 → 그림 칸 10개(칸 50) → 맨 위 판(0.889 ~ 0.901) → 앰프 자리 80. 레지 깊이 0.545(손님 쪽 선은 그대로, 직원 쪽으로 0.1). E안에는 없다
   { const { toggleRegisterFlat, toggleRegisterRack, applyRegisterFlat } = await import('../src/presets/ikea_corner.js');
     const base = { props: [{ id: 'r', type: 'register', v: 2, x: -3.0105, z: 1.24, rot: Math.PI / 2, rack: true, rackOut: 0.4 }] };

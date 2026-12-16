@@ -140,9 +140,23 @@ export function buildProp(p) {
         const body = std(c || 0x39433a, { roughness: 0.8 }), oak = std(0x9b7650, { roughness: 0.55 }), ply = std(0xcdb48a, { roughness: 0.7 }), blk = std(0x1a1a1a, { roughness: 0.5 });
         const W = 1.52, D = +p.D || 0.445, H = 1.011, T = 0.03, SP = 0.018, ST = 0.024, zi = -SP / 2, di = D - SP;   // zi·di = 선반 중심 z·깊이(손님 쪽 앞판 안쪽까지)
         g.add(box(W - 2 * SP - 0.02, 0.004, di - 0.02, std(0x3a3a3a, { roughness: 0.9 }), 0, 0.002, zi));   // 12/12: 받침·바닥판을 빼고 바닥에 얇은 매트만(나무 바닥에 물감이 묻지 않게)
-        g.add(box(W, H - T, SP, body, 0, (H - T) / 2, D / 2 - SP / 2));                          // 손님 쪽 앞판
-        for (const sx of [-1, 1]) g.add(box(SP, H - T, D, body, sx * (W / 2 - SP / 2), (H - T) / 2, 0));
-        for (let k = -5; k <= 5; k++) g.add(box(0.006, H - 0.2, 0.004, std(0x2c3329), k * 0.135, 0.52, D / 2 + 0.001));
+        // 12/17 다른 안(p.front === 'wainscot'): 손님 쪽 앞면을 통로 벽 허리 판넬과 같은 액자 몰딩으로 — 걸레받이(0.11)·액자 프레임(0.19 ~ 0.795)·캡(0.875 ~ 0.95) 높이를 벽과 똑같이 맞춰 선이 한 줄로 이어진다
+        const wsFront = p.front === 'wainscot'; let ws = body, wsHi = body;
+        if (wsFront) { const M = buildProp._wsM || (buildProp._wsM = {}), key = p.frontColor || '#a8672f';   // 벽 판넬과 같은 색 보정(editor.js WAINSCOT_GAIN)
+          if (!M[key]) { const lit = new THREE.Color(key).multiply(new THREE.Color(2.4, 2.6, 3.3)); M[key] = [new THREE.MeshStandardMaterial({ color: lit, roughness: 0.7 }), new THREE.MeshStandardMaterial({ color: lit.clone().multiplyScalar(1.22), roughness: 0.7 })]; }
+          [ws, wsHi] = M[key]; }
+        g.add(box(W, H - T, SP, ws, 0, (H - T) / 2, D / 2 - SP / 2));                            // 손님 쪽 앞판
+        for (const sx of [-1, 1]) g.add(box(SP, H - T, D, ws, sx * (W / 2 - SP / 2), (H - T) / 2, 0));
+        if (!wsFront) for (let k = -5; k <= 5; k++) g.add(box(0.006, H - 0.2, 0.004, std(0x2c3329), k * 0.135, 0.52, D / 2 + 0.001));
+        else { const fg = new THREE.Group(); fg.name = 'register_front_wainscot'; g.add(fg); const zf = D / 2;
+          const fb = (w, y0, y1, d, x, mat, z0 = zf, name) => { const m = box(w, y1 - y0, d, mat, x, (y0 + y1) / 2, z0 + d / 2); if (name) m.name = name; fg.add(m); return m; };
+          fb(W, 0, 0.085, 0.010, 0, ws); fb(W, 0.085, 0.11, 0.016, 0, ws);                        // 걸레받이(두 단)
+          fb(W, 0.875, 0.90, 0.008, 0, wsHi); fb(W, 0.90, 0.925, 0.015, 0, ws); fb(W, 0.925, 0.95, 0.022, 0, wsHi);   // 캡 3단(벽 판넬 캡과 같은 높이)
+          const margin = 0.14, gap = 0.16, L = W - 2 * margin, n = Math.max(1, Math.round((L + gap) / (0.72 + gap))), fw0 = (L - (n - 1) * gap) / n, yb = 0.19, yt = 0.795, fw = 0.035, fi = 0.015, mm = (fw - fi) / 2;
+          for (let k = 0; k < n; k++) { const l = -W / 2 + margin + k * (fw0 + gap), r = l + fw0, cx = (l + r) / 2;
+            fb(fw0, yb, yb + fw, 0.008, cx, ws, zf, 'register_front_frame'); fb(fw0, yt - fw, yt, 0.008, cx, ws); fb(fw, yb, yt, 0.008, l + fw / 2, ws); fb(fw, yb, yt, 0.008, r - fw / 2, ws);
+            fb(fw0 - 2 * mm, yb + mm, yb + mm + fi, 0.007, cx, wsHi, zf + 0.008); fb(fw0 - 2 * mm, yt - mm - fi, yt - mm, 0.007, cx, wsHi, zf + 0.008);
+            fb(fi, yb + mm, yt - mm, 0.007, l + mm + fi / 2, wsHi, zf + 0.008); fb(fi, yb + mm, yt - mm, 0.007, r - mm - fi / 2, wsHi, zf + 0.008); } }
         { const top = box(W, T, D, oak, 0, H - T / 2, 0); top.name = 'register_top'; g.add(top); }                // 상판(앞면이 통로 벽 면과 한 줄)
         const tops = p.flat && !p.rack ? [0.354, 0.728] : [0.354, 0.608, 0.862];                 // 선반 윗면 높이 — 칸 안 높이 330 / 230 / 230 / 119. 12/16 그림 칸 안(p.flat)은 선반 2단: 330 / 350 / 253
         // 12/12 다른 안(p.rack): 남쪽(−X) 끝 안쪽 폭 0.57 을 그림 종이(750 × 520) 경사 수납 왜건 자리로 — 선반·물감은 칸막이(18 t) 북쪽 0.896 구간만
@@ -200,7 +214,7 @@ export function buildProp(p) {
           else for (const bz of [-0.1175, 0.0875].map((v) => v + (D - 0.445) / 2)) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.116, 0.2), [edge, edge, face, face, edge, edge]); st.position.set(xN + 0.02 + 0.375, tops[2] + 0.058, bz); st.name = 'register_flat_boxes'; g.add(st); }
           if (!sec) { g.add(box(0.42, 0.014, 0.3, std(0xffffff, { roughness: 0.9 }), 0.3, tops[2] + 0.007, -0.05)); g.add(box(0.24, 0.03, 0.33, std(0xdfe9f5, { roughness: 0.9 }), 0.6, tops[2] + 0.015, -0.03)); } }   // 수납 칸 안(p.rack)에서는 상자가 북쪽 구간으로 와서 종이·봉투 자리가 없다
         // 상판 위(남쪽 −X 부터): 레지 0.45 → 그림 고르는 자리 0.32 → 그림 말리는 자리 0.75
-        const sign = labelPlate('RECEPTION\n受付 · 접수', 0.36, 0.14, '#2b2118', '#e9d9b6'); sign.position.set(-0.535, 0.82, D / 2 + 0.002); g.add(sign);
+        const sign = labelPlate('RECEPTION\n受付 · 접수', 0.36, 0.14, '#2b2118', '#e9d9b6'); sign.position.set(wsFront ? -0.35 : -0.535, wsFront ? 0.6 : 0.82, D / 2 + 0.002); g.add(sign);   // 액자 몰딩 안에서는 남쪽 프레임 한가운데로
         const px = -0.56; g.add(box(0.03, 0.12, 0.03, blk, px, H + 0.06, -0.08));
         const tab = box(0.25, 0.18, 0.012, std(0x111111, { roughness: 0.3 }), px, H + 0.14, -0.07); tab.rotation.x = -0.35; g.add(tab);
         const scr = box(0.22, 0.15, 0.002, std(0x3a6f8a, { emissive: 0x23455a, emissiveIntensity: 0.6 }), px, H + 0.14, -0.062); scr.rotation.x = -0.35; g.add(scr);
