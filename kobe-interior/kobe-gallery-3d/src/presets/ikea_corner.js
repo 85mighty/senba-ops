@@ -488,9 +488,18 @@ export function applyRegisterSit(base) {
   const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
   if (r && r.flat) r.sit = true; d.editedAt = Date.now(); return d;
 }
+// 12/17: 앉는 자리에 의자에 앉은 직원(키 1.67 m) 모형을 보이기 / 숨기기
+export function applyRegisterPerson(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
+  if (r && r.sit) r.person = true; d.editedAt = Date.now(); return d;
+}
+export function toggleRegisterPerson(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
+  if (r) { if (r.person) delete r.person; else if (r.sit) r.person = true; } d.editedAt = Date.now(); return d;
+}
 export function toggleRegisterSit(base) {
   const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
-  if (r) { if (r.sit) delete r.sit; else if (r.flat) r.sit = true; } d.editedAt = Date.now(); return d;
+  if (r) { if (r.sit) { delete r.sit; delete r.person; } else if (r.flat) r.sit = true; } d.editedAt = Date.now(); return d;
 }
 // 12/17 확정: F안 레지 앞면을 통로 벽 허리 판넬과 단차 없이 이어지는 액자 몰딩으로(이미 단추로 켜 둔 경우에도 들임만 맞춘다)
 export function applyRegisterFront(base) {
