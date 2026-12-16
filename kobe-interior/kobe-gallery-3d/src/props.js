@@ -144,7 +144,7 @@ export function buildProp(p) {
         for (const sx of [-1, 1]) g.add(box(SP, H - T, D, body, sx * (W / 2 - SP / 2), (H - T) / 2, 0));
         for (let k = -5; k <= 5; k++) g.add(box(0.006, H - 0.2, 0.004, std(0x2c3329), k * 0.135, 0.52, D / 2 + 0.001));
         { const top = box(W, T, D, oak, 0, H - T / 2, 0); top.name = 'register_top'; g.add(top); }                // 상판(앞면이 통로 벽 면과 한 줄)
-        const tops = [0.354, 0.608, 0.862];                                                      // 선반 윗면 높이 — 칸 안 높이 330 / 230 / 230 / 119
+        const tops = p.flat && !p.rack ? [0.354, 0.728] : [0.354, 0.608, 0.862];                 // 선반 윗면 높이 — 칸 안 높이 330 / 230 / 230 / 119. 12/16 그림 칸 안(p.flat)은 선반 2단: 330 / 350 / 253
         // 12/12 다른 안(p.rack): 남쪽(−X) 끝 안쪽 폭 0.57 을 그림 종이(750 × 520) 경사 수납 왜건 자리로 — 선반·물감은 칸막이(18 t) 북쪽 0.896 구간만
         // 12/16(p.flat): 남쪽 끝 안쪽 폭 0.76, 판은 모두 12 t — 아래부터 옷·신발 칸 142 → 상자 선반 → 상자 칸 115 → 그림 종이(750 × 520)를 눕혀 넣는 칸 10개(칸 높이 50, 깊이 525) → 앰프 자리 80(상판 바로 밑). 레지 깊이를 0.545(p.D)로 늘려 몸통 안에 다 들어간다
         const rack = !!p.rack, flat = !!p.flat && !rack, RW = flat ? 0.76 : 0.57, sec = rack || flat, xS = -W / 2 + SP, xN = sec ? xS + RW + SP : xS, LN = W / 2 - SP - xN, cN = xN + LN / 2;
@@ -198,7 +198,7 @@ export function buildProp(p) {
           const edge = new THREE.MeshStandardMaterial({ map: buildProp._boxEdge, roughness: 0.8 }), face = std(0xf6f4ee, { roughness: 0.8 });
           if (flat) for (let k = 0; k < 3; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.102, 0.165), [edge, edge, face, face, edge, edge]); st.position.set(xS + RW / 2, yBox + 0.051, D / 2 - SP - 0.0825 - k * 0.17); st.name = 'register_flat_boxes'; g.add(st); }   // 상자 750 × 165 × 3 t — 34장(102) × 3줄 = 102장, 그림 칸 밑 상자 칸(115)에
           else for (const bz of [-0.1175, 0.0875].map((v) => v + (D - 0.445) / 2)) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.116, 0.2), [edge, edge, face, face, edge, edge]); st.position.set(xN + 0.02 + 0.375, tops[2] + 0.058, bz); st.name = 'register_flat_boxes'; g.add(st); }
-          if (!rack) { g.add(box(0.42, 0.014, 0.3, std(0xffffff, { roughness: 0.9 }), 0.3, tops[2] + 0.007, -0.05)); g.add(box(0.24, 0.03, 0.33, std(0xdfe9f5, { roughness: 0.9 }), 0.6, tops[2] + 0.015, -0.03)); } }   // 수납 칸 안(p.rack)에서는 상자가 북쪽 구간으로 와서 종이·봉투 자리가 없다
+          if (!sec) { g.add(box(0.42, 0.014, 0.3, std(0xffffff, { roughness: 0.9 }), 0.3, tops[2] + 0.007, -0.05)); g.add(box(0.24, 0.03, 0.33, std(0xdfe9f5, { roughness: 0.9 }), 0.6, tops[2] + 0.015, -0.03)); } }   // 수납 칸 안(p.rack)에서는 상자가 북쪽 구간으로 와서 종이·봉투 자리가 없다
         // 상판 위(남쪽 −X 부터): 레지 0.45 → 그림 고르는 자리 0.32 → 그림 말리는 자리 0.75
         const sign = labelPlate('RECEPTION\n受付 · 접수', 0.36, 0.14, '#2b2118', '#e9d9b6'); sign.position.set(-0.535, 0.82, D / 2 + 0.002); g.add(sign);
         const px = -0.56; g.add(box(0.03, 0.12, 0.03, blk, px, H + 0.06, -0.08));
