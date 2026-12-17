@@ -23,7 +23,7 @@ const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10
   { id: 'f_wainscot_20261126', name: 'F안: 쑥빛 벽 + 원목 허리 판넬 (검은 띠 덮기)', seedSlot: 'F', afterSync: true, apply: applyFPlan, base: () => store.getSlot('E'), armText: (sl) => `${sl}안을 F안 느낌(쑥빛 벽 + 원목 허리 판넬)으로 바꿉니다. 다시 누르세요` },
   { id: 'restore_furniture', name: '치운 가구·소품 다시 놓기 (이젤·의자·테이블 등)', apply: restoreFurniture, armText: (sl) => `${sl}안에 치워 둔 가구·소품을 다시 놓습니다. 다시 누르세요` },
   { id: 'register_flat', name: '레지 밑 그림 선반 10칸 넣기 / 빼기 (깊이 0.545 ↔ 0.445)', apply: toggleRegisterFlat, armText: (sl) => `${sl}안 레지 남쪽 끝 밑의 그림 선반 10칸을 넣거나 뺍니다. 다시 누르세요` },
-  { id: 'register_sit', name: '레지 높이: 앉는 자리 650 (높이 1054) ↔ 예전 높이 1011', apply: toggleRegisterSit, armText: (sl) => `${sl}안 레지 왼쪽 칸 아래를 직원이 앉는 자리(650)로 비운 높이 1054 와 예전 높이 1011 을 바꿉니다. 다시 누르세요` },
+  { id: 'register_sit', name: '레지 높이: 앉는 자리 680 (높이 1054) ↔ 예전 높이 1011', apply: toggleRegisterSit, armText: (sl) => `${sl}안 레지 왼쪽 칸 아래를 직원이 앉는 자리(680)로 비운 높이 1054 와 예전 높이 1011 을 바꿉니다. 다시 누르세요` },
   { id: 'register_person', name: '레지에 앉은 직원 (167 cm) 보이기 ↔ 숨기기', apply: toggleRegisterPerson, armText: (sl) => `${sl}안 레지 앉는 자리에 의자에 앉은 직원 모형을 보이거나 숨깁니다. 다시 누르세요` },
   { id: 'register_front', name: '레지 앞면: 허리 판넬 액자 몰딩 ↔ 세로 홈 (예전 모습)', apply: toggleRegisterFront, armText: (sl) => `${sl}안 레지 손님 쪽 앞면을 통로 벽 판넬과 이어지는 액자 몰딩으로 바꾸거나 되돌립니다. 다시 누르세요` },
   { id: 'register_rack', name: '레지 밑 그림 수납 왜건: 넣기 → 꺼낸 모습 → 빼기 (다른 안)', apply: toggleRegisterRack, armText: (sl) => `${sl}안 레지 남쪽 끝 밑의 그림 수납 왜건을 바꿉니다(넣기 → 꺼낸 모습 → 빼기). 다시 누르세요` },

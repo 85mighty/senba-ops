@@ -162,7 +162,7 @@ export function buildProp(p) {
     case 'register': {      // 1인용 레지 카운터(110×45.5×100 cm, 11/11 실측 치수): 손님 쪽 = +Z(정면 안내판), 직원 쪽 = −Z(태블릿 POS·카드 단말·선반·스툴)
       if (p.v === 2) {      // 12/12 고베 레지(신사이바시와 같은 높이·깊이): 고정 1.52 × 0.445 × H 1.011 + 북쪽(+X) 보조 상판 0.45. 밑은 세로 기둥 없는 물감 선반(안 높이 0.33 / 0.23 / 0.23 / 0.119). 바닥 받침·바닥판 없음 — 병은 바닥(매트 위)에 바로
         const body = std(c || 0x39433a, { roughness: 0.8 }), oak = std(0x9b7650, { roughness: 0.55 }), ply = std(0xcdb48a, { roughness: 0.7 }), blk = std(0x1a1a1a, { roughness: 0.5 });
-        const sit = !!p.sit && !!p.flat && !p.rack;   // 12/17(p.sit): 북쪽 구간 아래 650 을 직원이 의자에 앉는 자리(무릎 공간)로 비우고 그 위 선반 1단(칸 350) — 전체 높이 1.054(= 650 + 24 + 350 + 상판 30). 남쪽 구간은 위에서부터 그대로, 맨 밑 칸만 142 → 185
+        const sit = !!p.sit && !!p.flat && !p.rack;   // 12/17(p.sit): 북쪽 구간 아래 680 을 직원이 의자에 앉는 자리(무릎 공간)로 비우고 그 위 선반 1단(칸 320) — 전체 높이 1.054(= 680 + 24 + 320 + 상판 30. 처음에는 650 / 350). 남쪽 구간은 위에서부터 그대로, 맨 밑 칸만 142 → 185
         const W = 1.52, D = +p.D || 0.445, H = sit ? 1.054 : 1.011, T = 0.03, SP = 0.018, ST = 0.024, zi = -SP / 2, di = D - SP;   // zi·di = 선반 중심 z·깊이(손님 쪽 앞판 안쪽까지)
         g.add(box(W - 2 * SP - 0.02, 0.004, di - 0.02, std(0x3a3a3a, { roughness: 0.9 }), 0, 0.002, zi));   // 12/12: 받침·바닥판을 빼고 바닥에 얇은 매트만(나무 바닥에 물감이 묻지 않게)
         // 12/17 다른 안(p.front === 'wainscot'): 손님 쪽 앞면을 통로 벽 허리 판넬과 같은 액자 몰딩으로 — 걸레받이(0.11)·액자 프레임(0.19 ~ 0.795)·캡(0.875 ~ 0.95) 높이를 벽과 똑같이 맞춰 선이 한 줄로 이어진다
@@ -187,7 +187,7 @@ export function buildProp(p) {
             fb(fi, yb + mm, yt - mm, 0.007, l + mm + fi / 2, wsHi, zf + 0.008); fb(fi, yb + mm, yt - mm, 0.007, r - mm - fi / 2, wsHi, zf + 0.008); } }
         const TI = wsFront ? 0.034 : 0;   // 액자 몰딩 안: 상판만 손님 쪽으로 34 내밀어 벽 판넬 캡 바깥 선(통로 선)과 한 줄
         { const top = box(W, T, D + TI, oak, 0, H - T / 2, TI / 2); top.name = 'register_top'; g.add(top); }                // 상판(앞면이 통로 벽 면과 한 줄)
-        const tops = sit ? [0.674] : p.flat && !p.rack ? [0.354, 0.728] : [0.354, 0.608, 0.862];                 // 선반 윗면 높이 — 칸 안 높이 330 / 230 / 230 / 119. 12/16 그림 칸 안(p.flat)은 선반 2단: 330 / 350 / 253
+        const tops = sit ? [0.704] : p.flat && !p.rack ? [0.354, 0.728] : [0.354, 0.608, 0.862];                 // 선반 윗면 높이 — 칸 안 높이 330 / 230 / 230 / 119. 12/16 그림 칸 안(p.flat)은 선반 2단: 330 / 350 / 253
         // 12/12 다른 안(p.rack): 남쪽(−X) 끝 안쪽 폭 0.57 을 그림 종이(750 × 520) 경사 수납 왜건 자리로 — 선반·물감은 칸막이(18 t) 북쪽 0.896 구간만
         // 12/16(p.flat): 남쪽 끝 안쪽 폭 0.77(북쪽 선반 구간 0.696), 판은 모두 12 t — 아래부터 옷·신발 칸 142 → 상자 선반 → 상자 칸 115 → 그림 종이(750 × 520)를 눕혀 넣는 칸 10개(칸 높이 50, 깊이 525) → 앰프 자리 80(상판 바로 밑). 레지 깊이를 0.545(p.D)로 늘려 몸통 안에 다 들어간다
         const rack = !!p.rack, flat = !!p.flat && !rack, RW = flat ? 0.77 : 0.57, sec = rack || flat, xS = -W / 2 + SP, xN = sec ? xS + RW + SP : xS, LN = W / 2 - SP - xN, cN = xN + LN / 2;
@@ -224,7 +224,7 @@ export function buildProp(p) {
               st.position.set(xr, y0 + SL / 2 * sn + off * cs, zb + SL / 2 * cs - off * sn); st.rotation.x = Math.PI / 2 - TH; st.name = 'register_sheets'; rk.add(st); } }
         }
         // ① 맨 아래 칸: 리필 물감 2L(높이 285 · 지름 120) 12개 × 3줄
-        { const cols = [0xe4572e, 0xf2c14e, 0x4d9de0, 0x7b5ea7, 0x3a9d6e, 0xf08fb0, 0xf5f5f0, 0x8c5a3c, 0xd9a036, 0x2f6fb0, 0xc0392b, 0x6fbf73];   // 앉는 자리 안(p.sit): 맨 아래가 무릎 공간이라 위 칸(350) 직원 쪽 2줄에 5개 × 2 = 10개
+        { const cols = [0xe4572e, 0xf2c14e, 0x4d9de0, 0x7b5ea7, 0x3a9d6e, 0xf08fb0, 0xf5f5f0, 0x8c5a3c, 0xd9a036, 0x2f6fb0, 0xc0392b, 0x6fbf73];   // 앉는 자리 안(p.sit): 맨 아래가 무릎 공간이라 위 칸(320) 직원 쪽 2줄에 5개 × 2 = 10개(통 높이 285 — 위로 35 여유)
           const per = rack ? 7 : flat ? 5 : 12, rows = sit ? 2 : D > 0.53 ? 4 : 3, n = per * rows, y0 = sit ? tops[0] : 0.004, bg = new THREE.CylinderGeometry(0.058, 0.06, 0.22, 14), cg = new THREE.CylinderGeometry(0.024, 0.024, 0.065, 10);
           const bm = new THREE.InstancedMesh(bg, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 }), n), cm = new THREE.InstancedMesh(cg, blk, n); const m4 = new THREE.Matrix4(), col = new THREE.Color();
           for (let i = 0; i < n; i++) { const bk = i % per, bx = xN + 0.066 + bk * 0.1225, bz = -D / 2 + 0.07 + Math.floor(i / per) * 0.13;

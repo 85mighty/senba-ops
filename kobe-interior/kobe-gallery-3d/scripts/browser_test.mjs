@@ -328,7 +328,7 @@ try {
     if (d.had !== 'wainscot' || d.inset !== 0.034 || !fr.patched || fr.e || d.n !== 2 || d.y[0] !== 0 || d.y[1] !== 0.95 || fr.wall == null || Math.abs(d.x[0] - fr.wall) > 0.001 /* 앞판 면 = 벽 판넬 면(단차 없음) */ || Math.abs(d.x[0] + 2.822) > 0.001 || Math.abs(d.x[1] + 2.788) > 0.001 /* 캡 바깥 선 = 벽 캡 바깥 선 */
       || Math.abs(d.z[1] - 2.002) > 0.001 /* 벽 판넬 끝과 틈 없이 */ || Math.abs(d.top[1] + 2.788) > 0.001 || Math.abs(d.leaf + 2.788) > 0.001 || fr.off.n || Math.abs(fr.off.top[1] + 2.788) > 0.001 || Math.abs(fr.off.top[0] + 3.333) > 0.001 || fr.back.n !== 2) throw new Error('레지 앞면 액자 몰딩 이상 ' + JSON.stringify(fr));
     console.log('레지 앞면 액자 몰딩(벽과 한 면) OK', JSON.stringify(d), 'wall', fr.wall); }
-  // 12/17 확정: F안 레지 높이 1.054 — 북쪽 구간 아래 650 = 직원이 앉는 자리(비움), 선반 1단(0.65 ~ 0.674), 그 위 칸 350. 단추로 끄면 예전(높이 1.011, 선반 2단, 2L 물감 20)
+  // 12/17 확정: F안 레지 높이 1.054 — 북쪽 구간 아래 680 = 직원이 앉는 자리(비움), 선반 1단(0.68 ~ 0.704), 그 위 칸 320. 단추로 끄면 예전(높이 1.011, 선반 2단, 2L 물감 20)
   { const { applyRegisterSit, toggleRegisterSit, applyRegisterPerson, toggleRegisterPerson } = await import('../src/presets/ikea_corner.js');
     const b0 = { props: [{ id: 'r', type: 'register', v: 2, flat: true, D: 0.545 }] }, b1 = { props: [{ id: 'r', type: 'register', v: 2 }] }, q = (t) => t.props[0];
     const s1 = applyRegisterSit(b0), s2 = toggleRegisterSit(s1), s3 = toggleRegisterSit(s2);
@@ -341,8 +341,8 @@ try {
       const on = { sit: r.sit, person: r.person, ...probe() }; delete r.person; e.buildProps(); const noman = probe(); r.person = true; delete r.sit; e.buildProps(); const off = probe(); r.sit = true; e.buildProps(); const back = probe();
       return { on, noman, off, back, e: s.getSlot('E').props.some((p) => p.sit || p.person), patched: (s.design.patches || []).includes('f_register_sit_20261217') && (s.design.patches || []).includes('f_register_staff_20261217') }; });
     const o = st.on;
-    if (o.sit !== true || !st.patched || st.e || o.h !== 1.054 || o.under !== 1.024 || o.sh.length !== 1 || o.sh[0][0] !== 0.65 /* 앉는 자리 높이 650 */ || o.sh[0][1] !== 0.674 || +(o.under - o.sh[0][1]).toFixed(3) !== 0.35 /* 위 칸 350 */ || o.sh[0][2] !== 0.696 || o.paint !== 10 || o.py !== 0.674 /* 2L 물감 10개는 위 칸 선반 위 */ || !(o.stool < 0.65) /* 의자가 선반 밑으로 들어간다 */
-      || o.person !== true || !o.man || !(o.head > 1.30 && o.head < 1.35) /* 키 1.67 앉은 머리 끝 약 1.33 */ || !(o.thigh > 0.5 && o.thigh < 0.65) /* 허벅지가 선반(0.65) 밑으로 */ || o.man[0] < -3.9 /* 벽 2 판넬에 닿지 않는다 */ || st.noman.man || st.off.man || !st.back.man
+    if (o.sit !== true || !st.patched || st.e || o.h !== 1.054 || o.under !== 1.024 || o.sh.length !== 1 || o.sh[0][0] !== 0.68 /* 앉는 자리 높이 680 */ || o.sh[0][1] !== 0.704 || +(o.under - o.sh[0][1]).toFixed(3) !== 0.32 /* 위 칸 320 */ || o.sh[0][2] !== 0.696 || o.paint !== 10 || o.py !== 0.704 /* 2L 물감 10개는 위 칸 선반 위 */ || !(o.stool < 0.68) /* 의자가 선반 밑으로 들어간다 */
+      || o.person !== true || !o.man || !(o.head > 1.30 && o.head < 1.35) /* 키 1.67 앉은 머리 끝 약 1.33 */ || !(o.thigh > 0.5 && o.thigh < 0.68) /* 허벅지가 선반(0.68) 밑으로 */ || o.man[0] < -3.9 /* 벽 2 판넬에 닿지 않는다 */ || st.noman.man || st.off.man || !st.back.man
       || st.off.h !== 1.011 || st.off.sh.length !== 2 || st.off.paint !== 20 || st.back.h !== 1.054 || st.back.sh.length !== 1) throw new Error('F안 레지 앉는 자리 이상 ' + JSON.stringify(st));
     console.log('레지 앉는 자리(높이 1054) · 앉은 직원 OK', JSON.stringify(o)); }
   // 12/16 확정: F안 레지 남쪽 구간(안 폭 770 × 깊이 525, 판 12 t) — 아래부터 옷·신발 칸 142 → 상자 선반(0.142 ~ 0.154) → 상자 칸 115 → 그림 칸 10개(칸 50) → 맨 위 판(0.889 ~ 0.901) → 앰프 자리 80. 레지 깊이 0.545(손님 쪽 선은 그대로, 직원 쪽으로 0.1). E안에는 없다
