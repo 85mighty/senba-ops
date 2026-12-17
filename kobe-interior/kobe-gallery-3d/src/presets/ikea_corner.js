@@ -507,6 +507,11 @@ export function toggleRegisterSit(base) {
   if (r) { if (r.sit) { delete r.sit; delete r.person; } else if (r.flat) r.sit = true; } d.editedAt = Date.now(); return d;
 }
 // 12/17 확정: F안 레지 앞면을 통로 벽 허리 판넬과 단차 없이 이어지는 액자 몰딩으로(이미 단추로 켜 둔 경우에도 들임만 맞춘다)
+// 12/17 저녁: 업자 의견(벽 판넬과 이으면 상판 밑이 떠 보여 별로) — 예전 세로 홈 앞면으로 되돌린다(단추로 다시 볼 수 있다)
+export function removeRegisterFront(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
+  if (r) setRegisterFront(d, r, false); d.editedAt = Date.now(); return d;
+}
 export function applyRegisterFront(base) {
   const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
   if (r) setRegisterFront(d, r, true); d.editedAt = Date.now(); return d;
