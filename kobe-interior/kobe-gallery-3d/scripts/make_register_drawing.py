@@ -1,6 +1,6 @@
 """레지 카운터 도면 (F안, 고정식) — A3 가로 1장, 단위 mm. 직원 쪽 정면 / 남쪽 구간 단면 / 평면.
 A = 받침대 없음(희망): 3D(src/props.js 의 register v2 + flat + sit + D 0.545)와 같은 치수(옆판이 바닥까지, 바닥판 없음). 높이 1054, 북쪽 아래 680(앉는 자리) · 위 320.
-B = 받침대(台輪) 있음(받침대가 필요할 때): 안 높이는 A 와 같고 받침대 60 + 바닥판 18 만큼 전체 높이만 올라간다(높이 0 = 바닥판 윗면). 받침대는 남쪽 구간만, 앉는 자리는 바닥까지 열림.
+B = 받침대(台輪) 있음(받침대가 필요할 때): 안 높이는 A 와 같고 받침대 60 + 바닥판 18 만큼 전체 높이만 올라간다(높이 0 = 바닥판 윗면). 받침대 · 바닥판은 레지 아래 전체(앉는 자리 밑에도).
 손님 쪽 앞면(12/17): 통로 벽 허리 판넬과 같은 액자 몰딩 — 앞판 면 = 벽 판넬 면, 상판만 34 내밈(깊이 579). 몰딩 높이는 바닥 기준.
 사용법: python3 scripts/make_register_drawing.py  →  ../도면/레지_도면_F안_(A_받침없음|B_받침있음).(png|pdf), ../도면/レジ図面_F案_(A_台輪なし|B_台輪あり).(png|pdf),
         A4 가로 4쪽 한 파일 ../도면/(레지_도면_F안|レジ図面_F案)_A4.pdf, A3 2쪽 한 파일 ../도면/(레지_도면_F안|レジ図面_F案)_A3.pdf"""
@@ -50,7 +50,7 @@ TXT = {
         v1="① 직원 쪽에서 본 정면", v2="② 남쪽 구간 단면 (그림 칸)", v3="③ 평면 (위에서 본 모습)",
         north="북쪽", south="남쪽 (벽 W11)", cust="손님 쪽", staff="직원 쪽", leaf="보조 상판 450\n(접이식, 올린 모습)",
         box="앰프 자리 80", slot="그림 칸", empty=f"옷 · 신발 칸 {SHOE} (여유 공간)", boxc="상자 칸 115", top="상판 30 t", shelf="선반 24 t",
-        c1="직원이 앉는 자리\n(의자 · 무릎 공간 — 비워 둠)", c2=f"2L 물감 10개 (5 × 2줄 · 높이 {BOT_H}) + 수납", seatb="받침대 · 바닥판 없이 바닥까지 열림",
+        c1="직원이 앉는 자리\n(의자 · 무릎 공간 — 비워 둠)", c2=f"2L 물감 10개 (5 × 2줄 · 높이 {BOT_H}) + 수납", seatb="발밑은 바닥판 위 (바닥에서 +78)",
         chain="632\n= 칸 50 × 10\n+ 판 12 × 11\n(판 12 t 일 때)", floor="바닥", sheet="그림 750 × 520", boxes="상자 750 × 165 × 3 t",
         board="판 12 t · 깊이 525", front="앞판 18 t", inner="안 깊이 527", part="칸막이 18 t", side="옆판 18 t",
         custline="상판 앞선 = 통로 벽 판넬 캡 바깥 선  ·  앞판 면 = 벽 판넬 면 (단차 없음)", staffline="직원 쪽 — 벽 2 판넬 면까지 약 470 (실측 기준)", wall="남쪽 벽 W11",
@@ -77,15 +77,15 @@ TXT = {
                    nofloor="높이 숫자는 모두 바닥판 윗면 기준",
                    n0=f"【 치수 】 길이 1520 × 깊이 545 (상판 579) × 높이 {H + 78} (받침대 60 + 바닥판 18 + 안~상판 윗면 {H})  +  보조 상판 450",
                    n8=f"【 옷 · 신발 칸 】 바닥판 ~ 약 {SHOE} — 여유 공간(높이는 판 두께에 따라 달라져도 됨), 그 위 상자 선반",
-                   n9=f"【 북쪽 구간 】 아래 {SEAT} (바닥에서 {SEAT + 78}) = 직원이 의자에 앉는 자리(비워 둠) · 선반 1단 24 t (윗면 {TOPS[0]}) · 고정 방법 자유",
-                   n11=f"【 맨 아래 】 B안: 받침대 60 + 바닥판 18 (가, 업자 표준 치수로 가능) — 남쪽 구간만. 앉는 자리는 받침대 없이 바닥까지 열림(높이 {SEAT + 78})"))),
+                   n9=f"【 북쪽 구간 】 아래 {SEAT} (바닥판에서) = 직원이 의자에 앉는 자리(비워 둠) · 선반 1단 24 t (윗면 {TOPS[0]}) · 고정 방법 자유",
+                   n11="【 맨 아래 】 B안: 받침대 60 + 바닥판 18 (가, 업자 표준 치수로 가능) — 레지 아래 전체. 안 높이는 A안과 같고 전체 높이만 +78"))),
     "ja": dict(
         font=["IPAPGothic", "WenQuanYi Zen Hei", "DejaVu Sans"], out="レジ図面_F案",
         title="レジカウンター図面 — F案（固定式）", sub=f"船場美術館 神戸店（三宮）   {DATE}   単位 mm",
         v1="① スタッフ側から見た正面", v2="② 南側区画の断面（絵用紙の棚）", v3="③ 平面（上から見た図）",
         north="北側", south="南側（壁 W11）", cust="お客様側", staff="スタッフ側", leaf="補助天板 450\n（折りたたみ・上げた状態）",
         box="アンプ置き場 80", slot="絵用紙の段", empty=f"服・靴の段 {SHOE}（余裕スペース）", boxc="箱の段 115", top="天板 30 t", shelf="棚板 24 t",
-        c1="スタッフが座るスペース\n（椅子・足元 — 空けておく）", c2=f"2L 絵具 10 本（5 × 2 列・高さ {BOT_H}）＋ 収納", seatb="台輪・地板なし、床まで開放",
+        c1="スタッフが座るスペース\n（椅子・足元 — 空けておく）", c2=f"2L 絵具 10 本（5 × 2 列・高さ {BOT_H}）＋ 収納", seatb="足元は地板の上（床から +78）",
         chain="632\n= 段 50 × 10\n+ 板 12 × 11\n（板 12 t の場合）", floor="床", sheet="絵用紙 750 × 520", boxes="箱 750 × 165 × 3 t",
         board="板 12 t・奥行 525", front="前板 18 t", inner="内寸奥行 527", part="仕切り 18 t", side="側板 18 t",
         custline="天板の先端 = 通路壁の腰壁 笠木の外面  ／  前板の面 = 腰壁パネルの面（段差なし）", staffline="スタッフ側 — 壁 W2 のパネル面まで約 470（実測ベース）", wall="南の壁 W11",
@@ -112,8 +112,8 @@ TXT = {
                    nofloor="高さの数値はすべて地板の上面から",
                    n0=f"【 寸法 】 長さ 1520 × 奥行 545（天板 579）× 高さ {H + 78}（台輪 60 + 地板 18 + 内部〜天板上面 {H}）  ＋  補助天板 450",
                    n8=f"【 服・靴の段 】 地板 〜 約 {SHOE} — 余裕スペース（板厚により高さは前後して可）、その上に箱の棚板",
-                   n9=f"【 北側区画 】 下 {SEAT}（床から {SEAT + 78}）= スタッフが椅子に座るスペース（空けておく）・棚 1 段 24 t（上面 {TOPS[0]}）・固定方法は自由",
-                   n11=f"【 足元 】 B案: 台輪 60 + 地板 18（仮・業者標準の寸法で可）— 南側区画のみ。座るスペースは台輪なしで床まで開放（高さ {SEAT + 78}）"))),
+                   n9=f"【 北側区画 】 下 {SEAT}（地板から）= スタッフが椅子に座るスペース（空けておく）・棚 1 段 24 t（上面 {TOPS[0]}）・固定方法は自由",
+                   n11="【 足元 】 B案: 台輪 60 + 地板 18（仮・業者標準の寸法で可）— レジの下全体。内部の高さは A案と同じ、全高のみ +78"))),
 }
 
 
@@ -145,16 +145,15 @@ def elevation(ax, t):
     B = PL + BT
     ax.plot([-560, W + 330], [-B, -B], color=INK, lw=1.2)                                 # 바닥
     if B:
-        rect(ax, xp, -B, W - xp, PL, BODY); rect(ax, xp, -BT, W - xp, BT, PLY, lw=0.6)    # 받침대 · 바닥판 — 남쪽 구간만(앉는 자리는 바닥까지 열림)
-        ax.text((xp + W) / 2, -BT - PL / 2, t["pl"], ha="center", va="center", fontsize=6.5, color=INK)
-        rect(ax, SP, -B, LN, B, "#f3f5f2", ec="none"); rect(ax, 0, -B, SP, B, BODY)       # 앉는 자리: 옆판이 바닥까지
+        rect(ax, 0, -B, W, PL, BODY); rect(ax, 0, -BT, W, BT, PLY, lw=0.6)                # 받침대 · 바닥판 — 레지 아래 전체(앉는 자리 밑에도 있음, 12/17 사용자 확인)
+        ax.text(W / 2, -BT - PL / 2, t["pl"], ha="center", va="center", fontsize=6.5, color=INK)
     rect(ax, 0, 0, W, UNDER, "#f3f5f2", ec="none")                                        # 안쪽(손님 쪽 앞판이 보임)
     for x in (0, xp, W - SP): rect(ax, x, 0, SP, UNDER, BODY)                             # 옆판 · 칸막이
     rect(ax, 0, UNDER, W, T, OAK, lw=0.9)                                                 # 상판
     rect(ax, -LEAF, UNDER, LEAF, T, "none", ec=MUTE, lw=0.7, ls="--"); ax.text(-LEAF / 2, UNDER - 28, t["leaf"], ha="center", va="top", fontsize=6.5, color=MUTE)
     # 북쪽: 아래 = 직원이 앉는 자리(바닥까지 열림) → 선반 1단 → 위 칸
     for ty in TOPS: rect(ax, xn0, ty - ST, LN, ST, PLY)
-    vdim(ax, xn0 + 70, -B, SEAT, str(SEAT + B), fs=10, color=RED); ax.text((xn0 + xn1) / 2 + 60, (SEAT - B) / 2, t["c1"] + (f"\n{t['seatb']}" if B else ""), ha="center", va="center", fontsize=8.5, color=RED, linespacing=1.5)
+    vdim(ax, xn0 + 70, 0, SEAT, str(SEAT), fs=10, color=RED); ax.text((xn0 + xn1) / 2 + 60, SEAT / 2, t["c1"] + (f"\n{t['seatb']}" if B else ""), ha="center", va="center", fontsize=8.5, color=RED, linespacing=1.5)
     for k in range(BOT_N):                                                                # 2L 물감(앞줄 5개) — 몸통 + 뚜껑
         bx = xn0 + 150 + k * 108; rect(ax, bx, TOPS[0], 100, 220, "#e9edf2", ec=MUTE, lw=0.4); rect(ax, bx + 28, TOPS[0] + 220, 44, BOT_H - 220, "#3a3a3a", ec="none")
     vdim(ax, xn0 + 70, TOPS[0], UNDER, str(UPPER), fs=9, color=BLUE); ax.text((xn0 + xn1) / 2 + 70, TOPS[0] + 110, t["c2"], ha="center", va="center", fontsize=7, color=INK, bbox=dict(fc="white", ec="none", pad=1.2, alpha=0.92))
