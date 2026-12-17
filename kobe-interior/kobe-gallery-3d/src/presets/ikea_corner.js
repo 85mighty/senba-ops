@@ -493,6 +493,11 @@ export function applyRegisterPerson(base) {
   const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
   if (r && r.sit) r.person = true; d.editedAt = Date.now(); return d;
 }
+// 12/17 사용자: "3D 에 사람 제거" — 모형을 뺀다(단추로 다시 볼 수 있다)
+export function removeRegisterPerson(base) {
+  const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
+  if (r) delete r.person; d.editedAt = Date.now(); return d;
+}
 export function toggleRegisterPerson(base) {
   const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2);
   if (r) { if (r.person) delete r.person; else if (r.sit) r.person = true; } d.editedAt = Date.now(); return d;
