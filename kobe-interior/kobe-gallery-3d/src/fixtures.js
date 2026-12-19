@@ -210,19 +210,34 @@ export function leafMosaicMaterial() {
 // 상자 영역의 네 안쪽 면을 타일로 덮는다(문 자리는 비움). region: {x, z, holes:[{face, from, to, y1}], span:{face:[a,b]}}. face: w=x0면 e=x1면 s=z0면 n=z1면
 // region.finish: {face: 'tile' | 'paint'} — 기본 tile. 'paint' = 무지 크림색 페인트 벽 + 같은 크림 톤 체어레일(H 0.92)·걸레받이(참고 사진의 거울에 비친 문 쪽 벽)
 export const WASHROOM_PAINT = { wall: '#e4d8c3', rail: '#ece2d0', railY: 0.92, railH: 0.045, railD: 0.018, baseH: 0.10, baseD: 0.012 };   // 11/11: 참고 사진처럼 무지 크림 벽, 체어레일·걸레받이도 같은 크림 톤(조금 밝게)
-// fin(12/19, 실제 자재): { tileMat, upperMat, lowerMat } — 거울 벽 벽지 / 나머지 벽 위쪽 / 아래쪽(체어레일 윗선까지, 체어레일·걸레받이도 같은 색). 없으면 예전 리프 타일 + 크림 페인트
+// fin(12/19, 실제 자재): { tileMat, upperMat, lowerMat, frames } — 거울 벽 벽지 / 나머지 벽 위쪽 / 아래쪽(체어레일 윗선까지, 체어레일·걸레받이도 같은 색). 없으면 예전 리프 타일 + 크림 페인트
+// frames = true: 아래쪽을 홀 허리 판넬과 같은 모양으로(높이 0.95 — 걸레받이 2단 0.11 · 액자 프레임 0.19 ~ 0.795 · 위끝 캡 3단 0.075), 색만 아래쪽 색
 export function buildWashroomTile(meta, region, ceilH = 2.38, fin = null) {
   const g = new THREE.Group(); g.name = 'washroom_tile'; const mat = fin?.tileMat || leafMosaicMaterial(); const T = mat.userData.tileM || 0.2;
   const sizeOf = (m) => { const s = m?.userData?.wallpaperSize; return s ? (Array.isArray(s) ? s : [s, s]) : [T, T]; };   // 벽지면 한 장 크기 [가로, 세로], 타일이면 타일 크기
   const off = 0.03;   // 홀 마감(판 0.017 + 見切り 0.025)보다 앞에 붙여 그 위를 덮는다
   const paintM = fin?.upperMat || std(new THREE.Color(WASHROOM_PAINT.wall).getHex(), { roughness: 0.85, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 }), lowerM = fin?.lowerMat || null;
   const railM = lowerM ? (() => { const m = lowerM.clone(); m.polygonOffset = false; m.side = THREE.FrontSide; return m; })() : std(new THREE.Color(WASHROOM_PAINT.rail).getHex(), { roughness: 0.7, metalness: 0 });
-  const ySplit = WASHROOM_PAINT.railY + WASHROOM_PAINT.railH;   // 아래쪽 색의 윗선 = 체어레일 윗선
+  const WS = !!(fin?.frames && lowerM), WSH = 0.95;   // 액자 몰딩(허리 판넬 모양)으로 그릴지 · 그 높이(홀 허리 판넬과 같다)
+  const ySplit = WS ? WSH : WASHROOM_PAINT.railY + WASHROOM_PAINT.railH;   // 아래쪽 색의 윗선 = 체어레일(캡) 윗선
+  const hiM = WS ? (() => { const m = railM.clone(); m.color.multiplyScalar(1.22); return m; })() : null;   // 몰딩 단은 살짝 밝게(홀 허리 판넬과 같은 규칙)
+  // 면(key) 위 길이 a ~ b, 높이 y0 ~ y1 에 면에서 o0 만큼 띄운 두께 dep 상자
+  const boxOn = (key, f, a, b, y0, y1, dep, o0, m, tag) => { const nrm = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), f.rot); const mid = (a + b) / 2, y = (y0 + y1) / 2;
+    const bx = new THREE.Mesh(new THREE.BoxGeometry(b - a, y1 - y0, dep), m); bx.position.copy((key === 'w' || key === 'e') ? new THREE.Vector3(f.at, y, mid) : new THREE.Vector3(mid, y, f.at)).addScaledVector(nrm, o0 + dep / 2); bx.rotation.y = f.rot; bx.userData.surface = tag; g.add(bx); };
+  // 홀 허리 판넬(editor.wainscot)과 같은 치수: 걸레받이 2단 · 캡 3단 · 액자 프레임(양 끝 여백 0.14 · 사이 0.16 · 목표 폭 0.72, 띠 폭 35 + 안쪽 단 15)
+  const wains = (key, f, a, b) => { const H = WSH, R = 'washroom_rail', F = 'washroom_frame';
+    boxOn(key, f, a, b, 0, 0.085, 0.014, 0, railM, R); boxOn(key, f, a, b, 0.085, 0.11, 0.024, 0, railM, R);
+    boxOn(key, f, a, b, H - 0.075, H - 0.05, 0.010, 0, hiM, R); boxOn(key, f, a, b, H - 0.05, H - 0.025, 0.022, 0, railM, R); boxOn(key, f, a, b, H - 0.025, H, 0.034, 0, hiM, R);
+    const margin = 0.14, gap = 0.16, target = 0.72, fw = 0.035, fi = 0.015, yb = 0.19, yt = H - 0.075 - 0.08, L = b - a - 2 * margin; if (L < 0.30) return;
+    const n = Math.max(1, Math.round((L + gap) / (target + gap))), w = (L - (n - 1) * gap) / n; if (w < 0.28) return;
+    for (let i = 0; i < n; i++) { const l = a + margin + i * (w + gap), r = l + w, m = (fw - fi) / 2;
+      boxOn(key, f, l, r, yb, yb + fw, 0.008, 0, railM, F); boxOn(key, f, l, r, yt - fw, yt, 0.008, 0, railM, F); boxOn(key, f, l, l + fw, yb, yt, 0.008, 0, railM, F); boxOn(key, f, r - fw, r, yb, yt, 0.008, 0, railM, F);
+      boxOn(key, f, l + m, r - m, yb + m, yb + m + fi, 0.007, 0.008, hiM, F); boxOn(key, f, l + m, r - m, yt - m - fi, yt - m, 0.007, 0.008, hiM, F); boxOn(key, f, l + m, l + m + fi, yb + m, yt - m, 0.007, 0.008, hiM, F); boxOn(key, f, r - m - fi, r - m, yb + m, yt - m, 0.007, 0.008, hiM, F); } };
   const quad = (w, h, pos, rotY, kind = 'tile', u0 = 0, pm = null) => {   // u0: 조각의 길이방향 시작(월드) — 조각끼리 무늬가 이어지도록 UV 를 월드 기준으로
     const useM = kind === 'tile' ? mat : (pm || paintM); const S = sizeOf(useM);
     const geo = new THREE.PlaneGeometry(w, h); const uv = geo.attributes.uv; const y0 = pos.y - h / 2; for (let i = 0; i < uv.count; i++) uv.setXY(i, (u0 + uv.getX(i) * w) / S[0], (y0 + uv.getY(i) * h) / S[1]);
     const mm = new THREE.Mesh(geo, useM); mm.position.copy(pos); mm.rotation.y = rotY; mm.userData.surface = kind === 'tile' ? 'washroom_tile' : 'washroom_paint'; g.add(mm);
-    if (kind !== 'tile') {   // 체어레일·걸레받이: 면 법선 쪽으로 튀어나온 상자(구멍 구간은 사각형 분할에서 이미 빠짐)
+    if (kind !== 'tile' && !WS) {   // 체어레일·걸레받이: 면 법선 쪽으로 튀어나온 상자(구멍 구간은 사각형 분할에서 이미 빠짐)
       const P = WASHROOM_PAINT; const nrm = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY); const y0 = pos.y - h / 2, y1 = pos.y + h / 2;
       for (const [cy, ch, cd] of [[P.railY + P.railH / 2, P.railH, P.railD], [P.baseH / 2, P.baseH, P.baseD]]) {
         if (cy - ch / 2 < y0 - 1e-3 || cy + ch / 2 > y1 + 1e-3) continue;
@@ -251,7 +266,7 @@ export function buildWashroomTile(meta, region, ceilH = 2.38, fin = null) {
     const top = (region.heights || {})[key] || ceilH;   // heights: 천장에서 띄운 신설 벽의 면은 그 높이까지만
     for (const [a, b, c0, c1] of subtractRects([len[0], len[1], 0, top], holes)) {
       const put = (d0, d1, pm) => { if (d1 - d0 < 1e-4) return; const mid = (a + b) / 2, y = (d0 + d1) / 2; const pos = (key === 'w' || key === 'e') ? new THREE.Vector3(f.at, y, mid) : new THREE.Vector3(mid, y, f.at); quad(b - a, d1 - d0, pos, f.rot, kind, a, pm); };
-      if (kind !== 'tile' && lowerM) { put(c0, Math.min(c1, ySplit), lowerM); put(Math.max(c0, ySplit), c1, null); } else put(c0, c1, null);   // 아래쪽 색이 있으면 체어레일 윗선에서 위·아래로 나눠 칠한다
+      if (kind !== 'tile' && lowerM) { put(c0, Math.min(c1, ySplit), lowerM); put(Math.max(c0, ySplit), c1, null); if (WS && c0 < 0.01 && c1 >= ySplit - 1e-3) wains(key, f, a, b); } else put(c0, c1, null);   // 아래쪽 색이 있으면 체어레일 윗선에서 위·아래로 나눠 칠한다
     }
   }
   return g;
