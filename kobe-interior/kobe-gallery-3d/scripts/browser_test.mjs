@@ -393,7 +393,28 @@ try {
     if (r.lit !== 'white' || Math.abs(r.sx[0] - 1.05) > 1e-6 || r.sx[1] !== 1) throw new Error('간판 흰색 조명/배율 이상 ' + JSON.stringify(r));
     if (r.back.x !== r.x0 || r.back.y !== r.y0 || r.back.z !== r.z0 || r.back.scale !== 1 || r.back.home) throw new Error('간판 원위치 이상 ' + JSON.stringify(r)); }
 
-  if (r.active !== 'F' || r.lower?.style !== 'wainscot' || r.sage !== '#6b8272' || r.damask !== 'tex:wall_damask_red' || !r.hasE || r.ws < 200) throw new Error('F안 이상 ' + JSON.stringify(r));
+  // 12/19: 고른 실제 자재 — 초록 벽지 FE78306(#939f8d) · 간판 벽 FE78746(리피트 0.308 × 0.642) · 화장실 앞 거울 벽 FE78759(0.231 × 0.214) · 허리 판넬 19-70L(#d1a768) · 화장실 앞 아래 22-50D / 위 LV-2153. E안에는 없다
+  { const { applyRealMaterials, toggleRealMaterials, REAL, SAGE, HONEY } = await import('../src/presets/ikea_corner.js');
+    const b0 = { global: { lower: { paint: HONEY, style: 'wainscot' } }, surfaces: { a: { paint: SAGE }, b: { paint: '#ffffff' }, wall_rec_back_in: { paint: 'tex:wall_damask_red' } }, props: [] };
+    const a1 = applyRealMaterials(b0), a2 = applyRealMaterials(a1), t1 = toggleRealMaterials(a1), t2 = toggleRealMaterials(t1); const key = (d) => JSON.stringify([d.surfaces.a.paint, d.surfaces.b.paint, d.surfaces.wall_rec_back_in.paint, d.global.lower.paint, d.washroom || null]);
+    if (key(a1) !== JSON.stringify([REAL.green, '#ffffff', REAL.sign, REAL.mold, { wall: REAL.mirror, upper: REAL.wUpper, lower: REAL.wLower }]) || key(a2) !== key(a1) || key(t1) !== JSON.stringify([SAGE, '#ffffff', 'tex:wall_damask_red', HONEY, null]) || key(t2) !== key(a1) || key(b0) !== key(t1)
+      || REAL.green !== '#939f8d' || REAL.mold !== '#d1a768' || REAL.wLower !== '#857862' || REAL.wUpper !== '#f7f6ef') throw new Error('실제 자재 단추·패치 이상 ' + [key(a1), key(a2), key(t1), key(t2)].join(' / '));
+    const rm = await pf.evaluate(() => { const T = window.__THREE, e = window.__editor, s = window.__store, RC = window.__realColors; const c3 = (c) => [c.r, c.g, c.b].map((v) => +v.toFixed(3));
+      const probe = () => { const o = { tile: 0, tileWp: null, lowerN: 0, upperN: 0, straddle: 0, rails: 0, lowC: null, upC: null, railC: null };
+        e.closureG.traverse((m) => { if (!m.isMesh) return; const u = m.userData.surface; if (u === 'washroom_tile') { o.tile++; o.tileWp = m.material.userData.wallpaperSize || null; }
+          if (u === 'washroom_paint') { const b = new T.Box3().setFromObject(m); if (b.max.y <= 0.966) { o.lowerN++; o.lowC = c3(m.material.color); } else { o.upperN++; o.upC = c3(m.material.color); if (b.min.y < 0.964) o.straddle++; } }
+          if (u === 'washroom_rail') { o.rails++; o.railC = c3(m.material.color); } }); return o; };
+      let sign = null, green = null; e.overlays.traverse((m) => { if (!m.isMesh) return; if (m.userData.surface === 'wall_rec_back_in' && m.material.map) sign = m.material.userData.wallpaperSize; if (m.userData.surface === 'wall_x_1' && !m.material.map) green = c3(m.material.color); });
+      const on = probe(); const keep = s.design.washroom; delete s.design.washroom; e.rebuildAll(); const off = probe(); s.design.washroom = keep; e.rebuildAll(); const back = probe();
+      return { on, off, back, sign, green, ws: e._wsLit?.['#d1a768'] ? c3(e._wsLit['#d1a768'].color) : null, wash: keep, lower: s.design.global.lower.paint, rc: { g: RC['#939f8d'].wall, w: RC['#d1a768'].ws, l: RC['#857862'].wall, u: RC['#f7f6ef'].wall },
+        e: !!s.getSlot('E').washroom || Object.values(s.getSlot('E').surfaces || {}).some((x) => x?.paint === '#939f8d'), patched: (s.design.patches || []).includes('f_real_materials_20261219') }; });
+    const same = (x, y) => x && y && x.length === y.length && x.every((v, i) => Math.abs(v - y[i]) < 2e-3);
+    if (!rm.patched || rm.e || rm.lower !== '#d1a768' || JSON.stringify(rm.wash) !== JSON.stringify({ wall: 'tex:wall_fe78759', upper: '#f7f6ef', lower: '#857862' })
+      || !same(rm.sign, [0.308, 0.642]) /* 간판 벽 FE78746 리피트 */ || !same(rm.green, rm.rc.g) /* 초록 벽: 견본 색 보정값 */ || !same(rm.ws, rm.rc.w) /* 허리 판넬 19-70L */
+      || rm.on.tile < 2 || !same(rm.on.tileWp, [0.231, 0.214]) /* 거울 벽 FE78759 */ || rm.on.lowerN < 3 || rm.on.upperN < 3 || rm.on.straddle /* 체어레일 윗선에서 위·아래로 나뉜다 */ || rm.on.rails < 3 || !same(rm.on.lowC, rm.rc.l) || !same(rm.on.railC, rm.rc.l) || !same(rm.on.upC, rm.rc.u)
+      || rm.off.tileWp || rm.off.lowerN || !rm.off.straddle /* 끄면 예전 리프 타일 + 크림 페인트 */ || JSON.stringify(rm.back) !== JSON.stringify(rm.on)) throw new Error('F안 실제 자재 이상 ' + JSON.stringify(rm));
+    console.log('실제 자재(벽지 · 도장 색) OK', JSON.stringify({ sign: rm.sign, green: rm.green, ws: rm.ws, wash: rm.on })); }
+  if (r.active !== 'F' || r.lower?.style !== 'wainscot' || r.sage !== '#939f8d' /* 12/19: FE78306 */ || r.damask !== 'tex:wall_fe78746' /* 12/19: FE78746 */ || !r.hasE || r.ws < 200) throw new Error('F안 이상 ' + JSON.stringify(r));
   await pf.close(); console.log('F안 OK', JSON.stringify(r));
 }
 // 일본어 화면(ja.html): E안만, 패널·북마크에 한글이 남지 않아야 한다

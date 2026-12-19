@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { tr } from './i18n.js';
+import { REAL_COLORS } from './design.js';
 import { SIGN_UPM, SIGN_GLYPHS } from './sign_glyphs.js';
 
 const std = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...opts });
@@ -168,7 +169,7 @@ export function buildProp(p) {
         // 12/17 다른 안(p.front === 'wainscot'): 손님 쪽 앞면을 통로 벽 허리 판넬과 같은 액자 몰딩으로 — 걸레받이(0.11)·액자 프레임(0.19 ~ 0.795)·캡(0.875 ~ 0.95) 높이를 벽과 똑같이 맞춰 선이 한 줄로 이어진다
         const wsFront = p.front === 'wainscot'; let ws = body, wsHi = body;
         if (wsFront) { const M = buildProp._wsM || (buildProp._wsM = {}), key = p.frontColor || '#a8672f';   // 벽 판넬과 같은 색 보정(editor.js WAINSCOT_GAIN)
-          if (!M[key]) { const lit = new THREE.Color(key).multiply(new THREE.Color(2.4, 2.6, 3.3)); M[key] = [new THREE.MeshStandardMaterial({ color: lit, roughness: 0.7 }), new THREE.MeshStandardMaterial({ color: lit.clone().multiplyScalar(1.22), roughness: 0.7 })]; }
+          if (!M[key]) { const rc = REAL_COLORS[String(key).toLowerCase()]; const lit = rc?.ws ? new THREE.Color().setRGB(...rc.ws) : new THREE.Color(key).multiply(new THREE.Color(2.4, 2.6, 3.3)); M[key] = [new THREE.MeshStandardMaterial({ color: lit, roughness: 0.7 }), new THREE.MeshStandardMaterial({ color: lit.clone().multiplyScalar(1.22), roughness: 0.7 })]; }
           [ws, wsHi] = M[key]; }
         const SX = wsFront ? 0.002 : 0;   // 액자 몰딩 안: 앞판·걸레받이·캡을 남쪽으로 2 mm 더 — 통로 벽 판넬 끝(벽 끝에서 2 mm 뒤)과 틈 없이 맞닿게
         g.add(box(W + SX, H - T, SP, ws, -SX / 2, (H - T) / 2, D / 2 - SP / 2));                // 손님 쪽 앞판

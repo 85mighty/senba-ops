@@ -250,6 +250,19 @@ export function applyFPlan(base) {
 }
 
 // 11/26: F안 허리 판넬을 나무 결 없는 단색 + 액자형 몰딩으로(이미 만든 F안의 색 값 갱신)
+// 12/19: 실제 자재 품번의 색·무늬 — 초록 벽지 Sangetsu FE78306, 간판 벽 FE78746, 화장실 앞 거울 벽 FE78759, 허리 판넬 도장 日塗工 19-70L,
+// 화장실 앞 나머지 벽: 위 Lilycolor LV-2153 · 아래(체어레일·걸레받이 포함) 22-50D. 색 값은 design.js REAL_COLORS / editor.js WALLPAPER
+export const REAL = { green: '#939f8d', sign: 'tex:wall_fe78746', mirror: 'tex:wall_fe78759', mold: '#d1a768', wUpper: '#f7f6ef', wLower: '#857862' };
+function setRealMaterials(d, on) {
+  const from = on ? SAGE : REAL.green, to = on ? REAL.green : SAGE;
+  for (const k of Object.keys(d.surfaces || {})) { const s = d.surfaces[k]; if (s && s.paint === from) s.paint = to; }
+  const sg = d.surfaces?.wall_rec_back_in; if (sg && sg.paint === (on ? 'tex:wall_damask_red' : REAL.sign)) sg.paint = on ? REAL.sign : 'tex:wall_damask_red';
+  const lo = d.global?.lower; if (lo && lo.style === 'wainscot' && lo.paint === (on ? HONEY : REAL.mold)) lo.paint = on ? REAL.mold : HONEY;
+  const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2); if (r && r.frontColor === (on ? HONEY : REAL.mold)) r.frontColor = on ? REAL.mold : HONEY;
+  if (on) d.washroom = { wall: REAL.mirror, upper: REAL.wUpper, lower: REAL.wLower }; else delete d.washroom;
+}
+export function applyRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, true); d.editedAt = Date.now(); return d; }
+export function toggleRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, !d.washroom); d.editedAt = Date.now(); return d; }
 export function applyFlatWainscot(base) { const d = JSON.parse(JSON.stringify(base || {})); d.global = { ...(d.global || {}), lower: { paint: HONEY, style: 'wainscot', noFrame: (d.global?.lower?.noFrame) || [] } }; d.editedAt = Date.now(); return d; }
 
 // 11/26: 창 벽(W9)은 액자 프레임 없이 판넬만 — 이미 만든 F안에도 반영
