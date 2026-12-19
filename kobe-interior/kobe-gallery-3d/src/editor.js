@@ -632,7 +632,7 @@ export class Editor {
   static wainscotLit(hex) { const rc = REAL_COLORS[String(hex).toLowerCase()]; return rc?.ws ? new THREE.Color().setRGB(...rc.ws) : new THREE.Color(hex).multiply(new THREE.Color(...Editor.WAINSCOT_GAIN)); }
   // 화장실 앞 포토 스폿 마감(design.washroom = { wall, upper, lower }): 거울 벽 벽지 · 나머지 벽 위쪽 벽지 · 아래쪽(체어레일·걸레받이 포함) 색. 없으면 예전 리프 타일 + 크림 페인트
   washroomFinish() { const f = this.s.design.washroom; if (!f) return null; const mk = (p) => { if (!p) return null; const m = this.paintMat(p); if (!m.userData.shared) m.polygonOffsetFactor = -2; return m; };
-    return { tileMat: mk(f.wall), upperMat: mk(f.upper), lowerMat: mk(f.lower) }; }
+    return { tileMat: mk(f.wall), upperMat: mk(f.upper), lowerMat: mk(f.lower), frames: !!f.frames }; }
   buildOverlays() {
     disposeTree(this.overlays);
     for (const w of this.walls()) {

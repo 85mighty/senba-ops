@@ -259,8 +259,11 @@ function setRealMaterials(d, on) {
   const sg = d.surfaces?.wall_rec_back_in; if (sg && sg.paint === (on ? 'tex:wall_damask_red' : REAL.sign)) sg.paint = on ? REAL.sign : 'tex:wall_damask_red';
   const lo = d.global?.lower; if (lo && lo.style === 'wainscot' && lo.paint === (on ? HONEY : REAL.mold)) lo.paint = on ? REAL.mold : HONEY;
   const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2); if (r && r.frontColor === (on ? HONEY : REAL.mold)) r.frontColor = on ? REAL.mold : HONEY;
-  if (on) d.washroom = { wall: REAL.mirror, upper: REAL.wUpper, lower: REAL.wLower }; else delete d.washroom;
+  if (on) d.washroom = { wall: REAL.mirror, upper: REAL.wUpper, lower: REAL.wLower, frames: true }; else delete d.washroom;   // frames(12/19): 화장실 앞 아래쪽도 홀처럼 액자 몰딩
 }
+// 12/19 사용자: 화장실 앞 아래쪽(22-50D)에도 홀처럼 액자 몰딩 — 실제 자재 마감이 켜져 있을 때만
+export function applyWashroomFrames(base) { const d = JSON.parse(JSON.stringify(base || {})); if (d.washroom) d.washroom.frames = true; d.editedAt = Date.now(); return d; }
+export function toggleWashroomFrames(base) { const d = JSON.parse(JSON.stringify(base || {})); if (d.washroom) { if (d.washroom.frames) delete d.washroom.frames; else d.washroom.frames = true; } d.editedAt = Date.now(); return d; }
 export function applyRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, true); d.editedAt = Date.now(); return d; }
 export function toggleRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, !d.washroom); d.editedAt = Date.now(); return d; }
 export function applyFlatWainscot(base) { const d = JSON.parse(JSON.stringify(base || {})); d.global = { ...(d.global || {}), lower: { paint: HONEY, style: 'wainscot', noFrame: (d.global?.lower?.noFrame) || [] } }; d.editedAt = Date.now(); return d; }
