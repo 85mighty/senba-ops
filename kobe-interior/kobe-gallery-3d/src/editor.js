@@ -1,7 +1,7 @@
 // 편집기 — 번호 매긴 면(벽 세그먼트·기둥·천장·바닥 타일) 선택, 마감/몰딩/액자/거울/실측, 창·커튼, 소품, 랜드마크, 측정, 저장.
 import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
-import { PALETTE_WALL, PALETTE_FLOOR, PALETTE_CEIL, PALETTE_CURTAIN, PALETTE_TRIM, PALETTE_LOWER, FRAME_STYLES, PROP_TYPES } from './design.js';
+import { REAL_COLORS, PALETTE_WALL, PALETTE_FLOOR, PALETTE_CEIL, PALETTE_CURTAIN, PALETTE_TRIM, PALETTE_LOWER, FRAME_STYLES, PROP_TYPES } from './design.js';
 import { buildProp, buildWindow, buildCurtain, measureLine, WALL_MOUNT } from './props.js';
 import { disposeTree } from './viewer.js';
 import { isFixtureWall, isExteriorWall, exteriorSpans, doorOpenings, openingOn, serviceOf, subtractRects, floorKept, inExterior, closureWallsAll, closureOn, closureWalls, closureOf, closureShift, closureXform, inOutside, isDemolished } from './scope.js';
@@ -115,8 +115,8 @@ export class Editor {
   placeOnWall(obj, w, t, y, off) { this.i.placeOnWall(obj, w, t, y, off); }
   // 벽 안쪽(또는 양면) 사각형 메쉬
   wallQuad(w, t0, t1, y0, y1, off, mat, side = null) {
-    const geo = new THREE.PlaneGeometry(t1 - t0, y1 - y0); const S = mat?.userData?.wallpaperSize;
-    if (S) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (t0 + uv.getX(i) * (t1 - t0)) / S, (y0 + uv.getY(i) * (y1 - y0)) / S); }   // 벽 길이방향 t·높이 y 기준 → 조각이 갈려도 무늬가 이어진다
+    const geo = new THREE.PlaneGeometry(t1 - t0, y1 - y0); const S0 = mat?.userData?.wallpaperSize, S = S0 ? (Array.isArray(S0) ? S0 : [S0, S0]) : null;   // 한 장 크기: 숫자(정사각) 또는 [가로, 세로]
+    if (S) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (t0 + uv.getX(i) * (t1 - t0)) / S[0], (y0 + uv.getY(i) * (y1 - y0)) / S[1]); }   // 벽 길이방향 t·높이 y 기준 → 조각이 갈려도 무늬가 이어진다
     const m = new THREE.Mesh(geo, mat); const sw = side ? { ...w, inward: side } : w;
     this.placeOnWall(m, sw, (t0 + t1) / 2, (y0 + y1) / 2, off); return m;
   }
@@ -176,7 +176,7 @@ export class Editor {
     if (!this.closureG) { this.closureG = new THREE.Group(); this.closureG.name = 'closures'; this.root.add(this.closureG); }
     disposeTree(this.closureG); this.closureG.visible = this.modelOn !== false; const mat = new THREE.MeshStandardMaterial({ color: 0xa9a59f, roughness: 0.9 });
     const on = []; for (const c of this.meta.closures || []) { if (!this.s.design.closures?.[c.id]) continue; const xf = closureXform(this.s.design, c.id); on.push(`${c.id}:${xf.dx},${xf.dz},${xf.rot}`); const T = this.meta.wall_thickness_m || 0.1;
-      if (c.kind === 'tile') { this.closureG.add(buildWashroomTile(this.meta, c.region, this.ceil)); continue; }   // 세면실 타일 벽(끌기 없음)
+      if (c.kind === 'tile') { this.closureG.add(buildWashroomTile(this.meta, c.region, this.ceil, this.washroomFinish())); continue; }   // 세면실 타일 벽(끌기 없음)
       const cg = new THREE.Group(); cg.name = 'closure'; cg.userData.pick = { kind: 'closure', id: c.id, axis: closureWalls(c, this.s.design)[0].axis }; this.closureG.add(cg);   // 길게 눌러 끌면 앞뒤로 옮겨진다(현재 방향 기준)
       const HT = c.height || this.ceil;   // 11/18: N2~N7 은 천장에서 띄움(에어컨 바람) — closure.height
       if (HT < this.ceil - 0.05) {   // 띄운 구간(벽 위끝~천장)에 세로 살 격자(欄間): 위 가로대 + 0.10 간격 세로 살, 살 사이로 공기가 통한다
@@ -226,7 +226,7 @@ export class Editor {
         cg.add(am); continue; }
       for (const w of closureWalls(c, this.s.design)) { const m = new THREE.Mesh(new THREE.BoxGeometry(w.to - w.from, HT, T), mat); m.userData.surface = w.id; this.placeOnWall(m, { ...w, sid: w.id }, (w.from + w.to) / 2, HT / 2, -T / 2); cg.add(m); }
       // 11/26: 아무 벽과도 이어지지 않은 벽 끝(날개벽·가림벽의 노출 단면)은 회색 단면이 그대로 보인다 → 그 벽 색으로 끝을 감싼다: 허리 판넬 높이까지는 판넬색, 그 위는 벽 칠(양 면으로 0.8 cm 씩 나옴)
-      { const lowG = this.s.design.global?.lower; const hasWs = lowG?.style === 'wainscot'; const WH = Editor.WAINSCOT_H; const wsMat = hasWs ? (this._wsLit?.[lowG.paint || '#a8672f'] || new THREE.MeshStandardMaterial({ color: new THREE.Color(lowG.paint || '#a8672f').multiply(new THREE.Color(...Editor.WAINSCOT_GAIN)), roughness: 0.7 })) : null; const all = this.allWalls().concat((this.meta.closures || []).filter((cc) => cc.arch).flatMap((cc) => closureWalls(cc, this.s.design))); const seen = this._capSeen = new Set(); const sizeOf = (x) => x.two_sided ? [x.offset - T / 2, x.offset + T / 2] : [Math.min(x.offset, x.offset - x.inward * T), Math.max(x.offset, x.offset - x.inward * T)];
+      { const lowG = this.s.design.global?.lower; const hasWs = lowG?.style === 'wainscot'; const WH = Editor.WAINSCOT_H; const wsMat = hasWs ? (this._wsLit?.[lowG.paint || '#a8672f'] || new THREE.MeshStandardMaterial({ color: Editor.wainscotLit(lowG.paint || '#a8672f'), roughness: 0.7 })) : null; const all = this.allWalls().concat((this.meta.closures || []).filter((cc) => cc.arch).flatMap((cc) => closureWalls(cc, this.s.design))); const seen = this._capSeen = new Set(); const sizeOf = (x) => x.two_sided ? [x.offset - T / 2, x.offset + T / 2] : [Math.min(x.offset, x.offset - x.inward * T), Math.max(x.offset, x.offset - x.inward * T)];
         for (const w of closureWalls(c, this.s.design)) { const mid = w.two_sided ? w.offset : w.offset - w.inward * T / 2;
           for (const end of ['from', 'to']) { const e = w[end], q = e + (end === 'from' ? -0.03 : 0.03);
             const covered = all.some((x) => { if (x.id === w.id) return false; const o2 = sizeOf(x); return x.axis === w.axis ? (Math.abs(x.offset - w.offset) < 0.12 && q > x.from - 0.004 && q < x.to + 0.004) : (q > o2[0] - 0.004 && q < o2[1] + 0.004 && mid > x.from - 0.004 && mid < x.to + 0.004); });
@@ -341,7 +341,7 @@ export class Editor {
     const H = Editor.WAINSCOT_H, off0 = 0.012, tBack = 0.016, face = off0 + tBack, ww = { ...f, inward: sd, sid };
     this._wsMats = this._wsMats || {}; const mk = (c) => this._wsMats[c] || (this._wsMats[c] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, metalness: 0 }));
     // 장면 조명이 세로 벽면에 어둡게 닿아(≈ 0.27 배) 같은 색이 화면에서 어둡게 보인다 → 고른 색이 화면에서 그 색으로 보이도록 선형 보정(실측: 이전 허니 오크 판넬 #a66431 에 맞춤)
-    const gain = new THREE.Color(Editor.WAINSCOT_GAIN[0], Editor.WAINSCOT_GAIN[1], Editor.WAINSCOT_GAIN[2]); const lit = new THREE.Color(color).multiply(gain);
+    const lit = Editor.wainscotLit(color);
     this._wsLit = this._wsLit || {}; const m0 = this._wsLit[color] || (this._wsLit[color] = new THREE.MeshStandardMaterial({ color: lit, roughness: 0.7, metalness: 0 }));   // 뒷판·몰딩 모두 같은 도장 색(단색)
     const ext = isCol ? face : 0; let from = f.from - ext, to = f.to + ext;
     // 12/12: 한 평면으로 이어진 벽 묶음(design.global.lower.join — 예: 사진 코너 뒤 벽 15 + 막은 주방 입구)은 첫 벽이 전체 길이를 한 줄로 그린다 → 판넬이 이음 없이 이어지고 액자 프레임도 전체 폭 기준으로 나뉜다
@@ -613,17 +613,26 @@ export class Editor {
     this.select({ kind: pk.kind, id: pk.id }); return true;
   }
   shade(hex, k) { const c = new THREE.Color(hex); c.multiplyScalar(k); return '#' + c.getHexString(); }
-  static WALLPAPER = { damask_red: { file: 'wall_damask_red.jpg', size: 0.64, fallback: '#8d1c2c' } };   // 'tex:wall_<id>' — 무늬 벽지(칠 대신). size = 한 장 크기(m)
+  static WALLPAPER = { damask_red: { file: 'wall_damask_red.jpg', size: 0.64, fallback: '#8d1c2c' },
+    // 12/19: 실제 벽지(산게츠 FINE 2026-2029) — 리피트 한 장 크기 [가로, 세로] m. tint = 화면에서 견본 색으로 보이게 하는 재질 색(선형 RGB 배수)
+    fe78746: { file: 'wall_fe78746.jpg', size: [0.308, 0.642], fallback: '#90614f', tint: [1.168, 0.974, 0.933] }, fe78759: { file: 'wall_fe78759.jpg', size: [0.231, 0.214], fallback: '#fdfaf0', tint: [1.332, 1.381, 1.31] } };   // 'tex:wall_<id>' — 무늬 벽지(칠 대신). size = 한 장 크기(m)
   paintMat(hex) {
     if (typeof hex === 'string' && hex.startsWith('tex:wall_')) {   // 벽지: 한 장 크기마다 반복. 면 위치(월드)를 기준으로 UV 를 잡아 조각이 이어진다 → wallQuad 에서 uv 보정
       const id = hex.slice(9), wp = Editor.WALLPAPER[id]; if (wp) {
         this._wpMat = this._wpMat || {}; if (this._wpMat[id]) return this._wpMat[id];
         const tex = new THREE.TextureLoader().load(`../assets/textures/${wp.file}`); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.min(8, this.v.renderer.capabilities.getMaxAnisotropy());
-        const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }); m.userData.shared = true; m.userData.wallpaperSize = wp.size; return (this._wpMat[id] = m);
+        const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }); if (wp.tint) m.color.setRGB(...wp.tint); m.userData.shared = true; m.userData.wallpaperSize = wp.size; return (this._wpMat[id] = m);
       }
     }
-    return new THREE.MeshStandardMaterial({ color: hex, roughness: 0.85, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 });
+    const m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.85, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 });
+    const rc = typeof hex === 'string' ? REAL_COLORS[hex.toLowerCase()] : null; if (rc?.wall) m.color.setRGB(...rc.wall);   // 실제 자재 색: 화면에서 견본 색으로 보이게 보정
+    return m;
   }
+  // 허리 판넬 재질 색: 실제 자재 색(REAL_COLORS.ws)이면 그 보정값, 아니면 예전 선형 보정(WAINSCOT_GAIN)
+  static wainscotLit(hex) { const rc = REAL_COLORS[String(hex).toLowerCase()]; return rc?.ws ? new THREE.Color().setRGB(...rc.ws) : new THREE.Color(hex).multiply(new THREE.Color(...Editor.WAINSCOT_GAIN)); }
+  // 화장실 앞 포토 스폿 마감(design.washroom = { wall, upper, lower }): 거울 벽 벽지 · 나머지 벽 위쪽 벽지 · 아래쪽(체어레일·걸레받이 포함) 색. 없으면 예전 리프 타일 + 크림 페인트
+  washroomFinish() { const f = this.s.design.washroom; if (!f) return null; const mk = (p) => { if (!p) return null; const m = this.paintMat(p); if (!m.userData.shared) m.polygonOffsetFactor = -2; return m; };
+    return { tileMat: mk(f.wall), upperMat: mk(f.upper), lowerMat: mk(f.lower) }; }
   buildOverlays() {
     disposeTree(this.overlays);
     for (const w of this.walls()) {

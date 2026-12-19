@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { Viewer } from './viewer.js';
 import { InteriorA, LAYERS } from './interior.js';
-import { DesignStore, PROP_TYPES, SLOTS } from './design.js';
+import { DesignStore, PROP_TYPES, SLOTS, REAL_COLORS } from './design.js';
 import { Editor } from './editor.js';
 import { encodeDesign, decodeDesign, shareCodeFromHash } from './share.js';
 import { Sync, DEFAULT_SYNC_URL } from './sync.js';
@@ -11,7 +11,7 @@ import { TOUR_E, tourAt, playTour, tourDuration } from './tour.js';
 import { LANG, ONLY_SLOT, tr, installDomTranslator } from './i18n.js';
 installDomTranslator();   // 일본어 화면(ja.html)에서만 동작
 import presetCPhone from './presets/c_phone_20261027.json';
-import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox, applyN2SconceCenter, applyN2TeamLamp, applySpeakerEntrance, toggleRegisterRack, toggleRegisterFront, applyRegisterFront, applyRegisterSit, toggleRegisterSit, applyRegisterPerson, toggleRegisterPerson, removeRegisterPerson, removeRegisterFront, toggleRegisterFlat, applyRegisterFlat } from './presets/ikea_corner.js';
+import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox, applyN2SconceCenter, applyN2TeamLamp, applySpeakerEntrance, toggleRegisterRack, toggleRegisterFront, applyRegisterFront, applyRegisterSit, toggleRegisterSit, applyRegisterPerson, toggleRegisterPerson, removeRegisterPerson, removeRegisterFront, applyRealMaterials, toggleRealMaterials, toggleRegisterFlat, applyRegisterFlat } from './presets/ikea_corner.js';
 
 // 저장소에 보관된 디자인 — 어느 기기에서든 불러올 수 있다. seedSlot: 그 안이 비어 있으면 처음 열 때 자동으로 채움
 const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10/27)', seedSlot: 'C', design: presetCPhone },
@@ -24,6 +24,7 @@ const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10
   { id: 'restore_furniture', name: '치운 가구·소품 다시 놓기 (이젤·의자·테이블 등)', apply: restoreFurniture, armText: (sl) => `${sl}안에 치워 둔 가구·소품을 다시 놓습니다. 다시 누르세요` },
   { id: 'register_flat', name: '레지 밑 그림 선반 10칸 넣기 / 빼기 (깊이 0.545 ↔ 0.445)', apply: toggleRegisterFlat, armText: (sl) => `${sl}안 레지 남쪽 끝 밑의 그림 선반 10칸을 넣거나 뺍니다. 다시 누르세요` },
   { id: 'register_sit', name: '레지 높이: 앉는 자리 680 (높이 1054) ↔ 예전 높이 1011', apply: toggleRegisterSit, armText: (sl) => `${sl}안 레지 왼쪽 칸 아래를 직원이 앉는 자리(680)로 비운 높이 1054 와 예전 높이 1011 을 바꿉니다. 다시 누르세요` },
+  { id: 'real_materials', name: '실제 자재 색 (FE78306 · FE78746 · FE78759 · LV-2153 · 19-70L · 22-50D) ↔ 예전 색', apply: toggleRealMaterials, armText: (sl) => `${sl}안 벽지·허리 판넬을 고른 실제 자재 품번의 색으로 바꾸거나 되돌립니다. 다시 누르세요` },
   { id: 'register_person', name: '레지에 앉은 직원 (167 cm) 보이기 ↔ 숨기기', apply: toggleRegisterPerson, armText: (sl) => `${sl}안 레지 앉는 자리에 의자에 앉은 직원 모형을 보이거나 숨깁니다. 다시 누르세요` },
   { id: 'register_front', name: '레지 앞면: 허리 판넬 액자 몰딩 ↔ 세로 홈 (예전 모습)', apply: toggleRegisterFront, armText: (sl) => `${sl}안 레지 손님 쪽 앞면을 통로 벽 판넬과 이어지는 액자 몰딩으로 바꾸거나 되돌립니다. 다시 누르세요` },
   { id: 'register_rack', name: '레지 밑 그림 수납 왜건: 넣기 → 꺼낸 모습 → 빼기 (다른 안)', apply: toggleRegisterRack, armText: (sl) => `${sl}안 레지 남쪽 끝 밑의 그림 수납 왜건을 바꿉니다(넣기 → 꺼낸 모습 → 빼기). 다시 누르세요` },
@@ -118,7 +119,9 @@ const PATCHES = [{ id: 'd_upper_mirrors_20261028', slot: 'D', apply: applyUpperM
   // 12/17 사용자: 3D 에서 사람 모형 제거 — '보관된 디자인' 단추로 다시 볼 수 있다
   { id: 'f_register_staff_off_20261217', slot: 'F', apply: removeRegisterPerson, msg: 'F안: 레지에 앉은 직원 모형을 뺐습니다' },
   // 12/17 저녁: 업자 의견 — 벽 판넬과 잇는 액자 몰딩 앞면은 상판 밑이 떠 보여 별로 → 예전 세로 홈 앞면으로(단추로 다시 볼 수 있다)
-  { id: 'f_register_front_off_20261217', slot: 'F', apply: removeRegisterFront, msg: 'F안: 레지 앞면을 예전 모습(세로 홈)으로 되돌렸습니다' } ];
+  { id: 'f_register_front_off_20261217', slot: 'F', apply: removeRegisterFront, msg: 'F안: 레지 앞면을 예전 모습(세로 홈)으로 되돌렸습니다' },
+  // 12/19 사용자: 고른 자재 품번을 3D 에 — 초록 벽지 FE78306 · 간판 벽 FE78746 · 화장실 앞 거울 벽 FE78759 · 허리 판넬 19-70L · 화장실 앞 아래 22-50D / 위 LV-2153
+  { id: 'f_real_materials_20261219', slot: 'F', apply: applyRealMaterials, msg: 'F안: 고른 실제 자재(벽지 FE78306 · FE78746 · FE78759 · LV-2153, 도장 19-70L · 22-50D)의 색으로 바꿨습니다' } ];
 
 const $ = (s) => document.querySelector(s);
 const errors = []; window.__viewerErrors = errors; window.__viewerReady = false;
@@ -141,7 +144,7 @@ window.__tourPresentation = (on) => { if (viewer.highlight) viewer.highlight.vis
 window.__startTour = () => { if (tourStop) { tourStop(); return; } document.body.classList.add('touring'); window.__tourPresentation(true);
   tourStop = playTour(viewer, { onLabel: (l) => { if (l) toast(`둘러보기 — ${l} (화면을 누르면 중지)`); }, onEnd: () => { tourStop = null; document.body.classList.remove('touring'); window.__tourPresentation(false); if (editor?.autoHide) editor.runAutoHide(); } }); };
 viewer.renderer.domElement.addEventListener('pointerdown', () => { if (tourStop) tourStop(); }, { capture: true });
-const store = new DesignStore(meta); window.__store = store;
+const store = new DesignStore(meta); window.__store = store; window.__realColors = REAL_COLORS;   // 진단용: 실제 자재 색 보정값
 const interior = new InteriorA(viewer, store); window.__interior = interior;
 let editor = null; // 모델 로드 후 생성 (바닥 타일 판정에 복원 바닥 메쉬 필요)
 

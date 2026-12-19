@@ -210,12 +210,18 @@ export function leafMosaicMaterial() {
 // 상자 영역의 네 안쪽 면을 타일로 덮는다(문 자리는 비움). region: {x, z, holes:[{face, from, to, y1}], span:{face:[a,b]}}. face: w=x0면 e=x1면 s=z0면 n=z1면
 // region.finish: {face: 'tile' | 'paint'} — 기본 tile. 'paint' = 무지 크림색 페인트 벽 + 같은 크림 톤 체어레일(H 0.92)·걸레받이(참고 사진의 거울에 비친 문 쪽 벽)
 export const WASHROOM_PAINT = { wall: '#e4d8c3', rail: '#ece2d0', railY: 0.92, railH: 0.045, railD: 0.018, baseH: 0.10, baseD: 0.012 };   // 11/11: 참고 사진처럼 무지 크림 벽, 체어레일·걸레받이도 같은 크림 톤(조금 밝게)
-export function buildWashroomTile(meta, region, ceilH = 2.38) {
-  const g = new THREE.Group(); g.name = 'washroom_tile'; const mat = leafMosaicMaterial(); const T = mat.userData.tileM; const off = 0.03;   // 홀 마감(판 0.017 + 見切り 0.025)보다 앞에 붙여 그 위를 덮는다
-  const paintM = std(new THREE.Color(WASHROOM_PAINT.wall).getHex(), { roughness: 0.85, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 }), railM = std(new THREE.Color(WASHROOM_PAINT.rail).getHex(), { roughness: 0.7, metalness: 0 });
-  const quad = (w, h, pos, rotY, kind = 'tile', u0 = 0) => {   // u0: 조각의 길이방향 시작(월드) — 조각끼리 무늬가 이어지도록 UV 를 월드 기준으로
-    const geo = new THREE.PlaneGeometry(w, h); const uv = geo.attributes.uv; const y0 = pos.y - h / 2; for (let i = 0; i < uv.count; i++) uv.setXY(i, (u0 + uv.getX(i) * w) / T, (y0 + uv.getY(i) * h) / T);
-    const mm = new THREE.Mesh(geo, kind === 'tile' ? mat : paintM); mm.position.copy(pos); mm.rotation.y = rotY; mm.userData.surface = kind === 'tile' ? 'washroom_tile' : 'washroom_paint'; g.add(mm);
+// fin(12/19, 실제 자재): { tileMat, upperMat, lowerMat } — 거울 벽 벽지 / 나머지 벽 위쪽 / 아래쪽(체어레일 윗선까지, 체어레일·걸레받이도 같은 색). 없으면 예전 리프 타일 + 크림 페인트
+export function buildWashroomTile(meta, region, ceilH = 2.38, fin = null) {
+  const g = new THREE.Group(); g.name = 'washroom_tile'; const mat = fin?.tileMat || leafMosaicMaterial(); const T = mat.userData.tileM || 0.2;
+  const sizeOf = (m) => { const s = m?.userData?.wallpaperSize; return s ? (Array.isArray(s) ? s : [s, s]) : [T, T]; };   // 벽지면 한 장 크기 [가로, 세로], 타일이면 타일 크기
+  const off = 0.03;   // 홀 마감(판 0.017 + 見切り 0.025)보다 앞에 붙여 그 위를 덮는다
+  const paintM = fin?.upperMat || std(new THREE.Color(WASHROOM_PAINT.wall).getHex(), { roughness: 0.85, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 }), lowerM = fin?.lowerMat || null;
+  const railM = lowerM ? (() => { const m = lowerM.clone(); m.polygonOffset = false; m.side = THREE.FrontSide; return m; })() : std(new THREE.Color(WASHROOM_PAINT.rail).getHex(), { roughness: 0.7, metalness: 0 });
+  const ySplit = WASHROOM_PAINT.railY + WASHROOM_PAINT.railH;   // 아래쪽 색의 윗선 = 체어레일 윗선
+  const quad = (w, h, pos, rotY, kind = 'tile', u0 = 0, pm = null) => {   // u0: 조각의 길이방향 시작(월드) — 조각끼리 무늬가 이어지도록 UV 를 월드 기준으로
+    const useM = kind === 'tile' ? mat : (pm || paintM); const S = sizeOf(useM);
+    const geo = new THREE.PlaneGeometry(w, h); const uv = geo.attributes.uv; const y0 = pos.y - h / 2; for (let i = 0; i < uv.count; i++) uv.setXY(i, (u0 + uv.getX(i) * w) / S[0], (y0 + uv.getY(i) * h) / S[1]);
+    const mm = new THREE.Mesh(geo, useM); mm.position.copy(pos); mm.rotation.y = rotY; mm.userData.surface = kind === 'tile' ? 'washroom_tile' : 'washroom_paint'; g.add(mm);
     if (kind !== 'tile') {   // 체어레일·걸레받이: 면 법선 쪽으로 튀어나온 상자(구멍 구간은 사각형 분할에서 이미 빠짐)
       const P = WASHROOM_PAINT; const nrm = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY); const y0 = pos.y - h / 2, y1 = pos.y + h / 2;
       for (const [cy, ch, cd] of [[P.railY + P.railH / 2, P.railH, P.railD], [P.baseH / 2, P.baseH, P.baseD]]) {
@@ -232,8 +238,9 @@ export function buildWashroomTile(meta, region, ceilH = 2.38) {
     const P = (u, y) => sh.lineTo(sgn * u, y); sh.moveTo(sgn * h.from, 0); P(h.from, sp);
     for (let i = 0; i <= 24; i++) { const a = Math.PI - (i / 24) * Math.PI; P(h.from + r + Math.cos(a) * r, sp + Math.sin(a) * r); }   // 반원(왼쪽→오른쪽)
     const top = (region.heights || {})[key] || ceilH; P(h.to, 0); P(h.to, top); P(h.from, top); sh.closePath();
-    const geo = new THREE.ShapeGeometry(sh, 4); const uv = geo.attributes.uv, ps = geo.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, sgn * ps.getX(i) / T, ps.getY(i) / T);
-    const m = kind === 'tile' ? mat : paintM; const mm = new THREE.Mesh(geo, kind === 'tile' ? (() => { const c = m.clone(); c.side = THREE.DoubleSide; c.userData.shared = true; return c; })() : paintM);
+    const m = kind === 'tile' ? mat : paintM; const S = sizeOf(m);
+    const geo = new THREE.ShapeGeometry(sh, 4); const uv = geo.attributes.uv, ps = geo.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, sgn * ps.getX(i) / S[0], ps.getY(i) / S[1]);
+    const mm = new THREE.Mesh(geo, kind === 'tile' ? (m.side === THREE.DoubleSide ? m : (() => { const c = m.clone(); c.side = THREE.DoubleSide; c.userData.shared = true; return c; })()) : paintM);
     mm.rotation.y = f.rot; if (key === 'w' || key === 'e') mm.position.set(f.at, 0, 0); else mm.position.set(0, 0, f.at); mm.userData.surface = kind === 'tile' ? 'washroom_tile' : 'washroom_paint'; g.add(mm);
   };
   for (const [key, f] of Object.entries(faces)) {
@@ -243,7 +250,8 @@ export function buildWashroomTile(meta, region, ceilH = 2.38) {
     const len = (region.span || {})[key] || f.len;   // span: 그 면 중 일부만
     const top = (region.heights || {})[key] || ceilH;   // heights: 천장에서 띄운 신설 벽의 면은 그 높이까지만
     for (const [a, b, c0, c1] of subtractRects([len[0], len[1], 0, top], holes)) {
-      const mid = (a + b) / 2, y = (c0 + c1) / 2; const pos = (key === 'w' || key === 'e') ? new THREE.Vector3(f.at, y, mid) : new THREE.Vector3(mid, y, f.at); quad(b - a, c1 - c0, pos, f.rot, kind, a);
+      const put = (d0, d1, pm) => { if (d1 - d0 < 1e-4) return; const mid = (a + b) / 2, y = (d0 + d1) / 2; const pos = (key === 'w' || key === 'e') ? new THREE.Vector3(f.at, y, mid) : new THREE.Vector3(mid, y, f.at); quad(b - a, d1 - d0, pos, f.rot, kind, a, pm); };
+      if (kind !== 'tile' && lowerM) { put(c0, Math.min(c1, ySplit), lowerM); put(Math.max(c0, ySplit), c1, null); } else put(c0, c1, null);   // 아래쪽 색이 있으면 체어레일 윗선에서 위·아래로 나눠 칠한다
     }
   }
   return g;
