@@ -194,7 +194,7 @@ export class Editor {
         const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(W, 0); sh.lineTo(W, HT); sh.lineTo(0, HT); sh.closePath();
         const hole = new THREE.Path(); hole.moveTo(0, 0); hole.lineTo(W, 0); hole.lineTo(W, spring); hole.absarc(r, spring, r, 0, Math.PI, false); hole.lineTo(0, 0); sh.holes.push(hole);
         const geo = new THREE.ExtrudeGeometry(sh, { depth: T, bevelEnabled: false }); const paint = this.s.getSurface(c.id).paint || this.s.getSurface('wall_x_1').paint || '#39433a';
-        const am = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: paint, roughness: 0.9 })); am.userData.surface = c.id;
+        const am = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: paint, roughness: 0.9 })); am.userData.surface = c.id; { const rc = REAL_COLORS[String(paint).toLowerCase()]; if (rc?.wall) am.material.color.setRGB(...rc.wall); }   // 12/19: 아치 위 벽도 실제 자재 색 보정값으로(다른 벽과 같은 색)
         // 금색 아치 몰딩(11/26 재작성): 양쪽 면(앞·뒤)에 반원 + 바닥까지 곧은 다리를 하나의 연속된 테로 만든다.
         //  개구 옆이 직각으로 붙은 벽(날개벽·가림벽·뒤 벽)이 있으면 몰딩 중심선을 개구 가장자리(x=0, x=W)에 두어 반원 끝이 벽에 묻히지 않고 다리와 이어지게 하고,
         //  옆이 같은 면으로 이어지는 벽뿐이면 개구 바깥 3.5 cm 에 둔다.
