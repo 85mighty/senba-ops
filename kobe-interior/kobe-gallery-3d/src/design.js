@@ -1,7 +1,7 @@
 // 디자인 상태 — 면별 마감/몰딩/액자, 기둥 실측·거울, 창·커튼, 랜드마크, 소품. localStorage 자동 저장 + 슬롯 + JSON.
 export const PALETTE_WALL = [
   ['현재 회색(스캔)', null], ['화이트', '#f3f1ec'], ['웜 화이트', '#efe6d6'], ['라이트 그레이', '#c9c7c1'], ['그레이지', '#b8ae9f'],
-  ['세이지', '#9aa58d'], ['크림슨(경성미술관 레드)', '#8a1f2b'], ['다마스크 벽지(경성미술관 레드)', 'tex:wall_damask_red', 'url(../assets/textures/wall_damask_red.jpg) center/260%'], ['Sangetsu FE78306', '#939f8d'], ['Sangetsu FE78746', 'tex:wall_fe78746', 'url(../assets/textures/wall_fe78746.jpg) center/120%'], ['Sangetsu FE78759', 'tex:wall_fe78759', 'url(../assets/textures/wall_fe78759.jpg) center/160%'], ['Lilycolor LV-2153', '#f7f6ef'], ['ダルグリーン(STYLE)', '#39433a'], ['ダルグリーン 진하게', '#2c3529'], ['딥 그린(경성미술관)', '#3f5a52'], ['포레스트 그린', '#2f4a3f'], ['다크 틸', '#2b4a4c'], ['올리브', '#5a6240'],
+  ['세이지', '#9aa58d'], ['크림슨(경성미술관 레드)', '#8a1f2b'], ['다마스크 벽지(경성미술관 레드)', 'tex:wall_damask_red', 'url(../assets/textures/wall_damask_red.jpg) center/260%'], ['Sangetsu FE78306', '#939f8d'], ['Sangetsu FE78236', '#64715c'], ['Sangetsu FE78746', 'tex:wall_fe78746', 'url(../assets/textures/wall_fe78746.jpg) center/120%'], ['Sangetsu FE78759', 'tex:wall_fe78759', 'url(../assets/textures/wall_fe78759.jpg) center/160%'], ['Lilycolor LV-2153', '#f7f6ef'], ['ダルグリーン(STYLE)', '#39433a'], ['ダルグリーン 진하게', '#2c3529'], ['딥 그린(경성미술관)', '#3f5a52'], ['포레스트 그린', '#2f4a3f'], ['다크 틸', '#2b4a4c'], ['올리브', '#5a6240'],
   ['더스티 블루', '#8a9bab'], ['네이비', '#2f3a4f'], ['와인', '#7a2e2e'], ['테라코타', '#b8623f'], ['차콜', '#3a3a3a'], ['블랙', '#1c1c1c'],
 ];
 export const PALETTE_TRIM = [['블랙(현재)', '#1c1c1c'], ['원목(오크)', '#a98457'], ['원목(월넛)', '#6b4a2e'], ['다크 월넛', '#4a3220'], ['화이트', '#f3f1ec'], ['웜 화이트', '#efe6d6'], ['차콜', '#3a3a3a'], ['골드', '#c9a24a']];
@@ -10,6 +10,7 @@ export const PALETTE_LOWER = [['벽지 그대로', null], ['19-70L', '#d1a768'],
 // wall = 벽 면(editor.paintMat) 재질 색, ws = 허리 판넬(editor.wainscot) 재질 색 — 선형 RGB(1 을 넘어도 된다). 값은 12/19 에 화면을 찍어 견본 색과 맞춘 것(흰색 계열은 톤 매핑 때문에 조금 어둡게 남는다)
 export const REAL_COLORS = {
   '#939f8d': { code: 'Sangetsu FE78306', wall: [0.533, 0.676, 0.528] },
+  '#64715c': { code: 'Sangetsu FE78236', wall: [0.27, 0.352, 0.253] },   // 12/19: 초록 벽지의 조금 더 진한 선택지
   '#f7f6ef': { code: 'Lilycolor LV-2153', wall: [2.818, 3.003, 2.828] },
   '#857862': { code: '22-50D', wall: [0.425, 0.396, 0.31] },
   '#d1a768': { code: '19-70L', wall: [1.194, 0.618, 0.206], ws: [1.194, 0.618, 0.206] },

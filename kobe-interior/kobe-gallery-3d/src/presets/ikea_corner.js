@@ -252,10 +252,10 @@ export function applyFPlan(base) {
 // 11/26: F안 허리 판넬을 나무 결 없는 단색 + 액자형 몰딩으로(이미 만든 F안의 색 값 갱신)
 // 12/19: 실제 자재 품번의 색·무늬 — 초록 벽지 Sangetsu FE78306, 간판 벽 FE78746, 화장실 앞 거울 벽 FE78759, 허리 판넬 도장 日塗工 19-70L,
 // 화장실 앞 나머지 벽: 위 Lilycolor LV-2153 · 아래(체어레일·걸레받이 포함) 22-50D. 색 값은 design.js REAL_COLORS / editor.js WALLPAPER
-export const REAL = { green: '#939f8d', sign: 'tex:wall_fe78746', mirror: 'tex:wall_fe78759', mold: '#d1a768', wUpper: '#f7f6ef', wLower: '#857862' };
+export const REAL = { green: '#939f8d', green2: '#64715c' /* FE78236 — 조금 더 진한 초록(선택지) */, sign: 'tex:wall_fe78746', mirror: 'tex:wall_fe78759', mold: '#d1a768', wUpper: '#f7f6ef', wLower: '#857862' };
 function setRealMaterials(d, on) {
   const from = on ? SAGE : REAL.green, to = on ? REAL.green : SAGE;
-  for (const k of Object.keys(d.surfaces || {})) { const s = d.surfaces[k]; if (s && s.paint === from) s.paint = to; }
+  for (const k of Object.keys(d.surfaces || {})) { const s = d.surfaces[k]; if (s && (s.paint === from || (!on && s.paint === REAL.green2))) s.paint = to; }
   const sg = d.surfaces?.wall_rec_back_in; if (sg && sg.paint === (on ? 'tex:wall_damask_red' : REAL.sign)) sg.paint = on ? REAL.sign : 'tex:wall_damask_red';
   const lo = d.global?.lower; if (lo && lo.style === 'wainscot' && lo.paint === (on ? HONEY : REAL.mold)) lo.paint = on ? REAL.mold : HONEY;
   const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2); if (r && r.frontColor === (on ? HONEY : REAL.mold)) r.frontColor = on ? REAL.mold : HONEY;
@@ -264,6 +264,9 @@ function setRealMaterials(d, on) {
 // 12/19 사용자: 화장실 앞 아래쪽(22-50D)에도 홀처럼 액자 몰딩 — 실제 자재 마감이 켜져 있을 때만
 export function applyWashroomFrames(base) { const d = JSON.parse(JSON.stringify(base || {})); if (d.washroom) d.washroom.frames = true; d.editedAt = Date.now(); return d; }
 export function toggleWashroomFrames(base) { const d = JSON.parse(JSON.stringify(base || {})); if (d.washroom) { if (d.washroom.frames) delete d.washroom.frames; else d.washroom.frames = true; } d.editedAt = Date.now(); return d; }
+// 12/19 사용자: 초록 벽지를 조금 더 진한 FE78236 으로 바꿔 보는 선택지 — 초록 벽지 면 전부(아치 위 벽은 wall_x_1 을 따른다)
+export function toggleGreenWallpaper(base) { const d = JSON.parse(JSON.stringify(base || {})); const all = Object.values(d.surfaces || {}); const dark = all.some((s) => s?.paint === REAL.green2), from = dark ? REAL.green2 : REAL.green, to = dark ? REAL.green : REAL.green2;
+  for (const s of all) if (s && s.paint === from) s.paint = to; d.editedAt = Date.now(); return d; }
 export function applyRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, true); d.editedAt = Date.now(); return d; }
 export function toggleRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, !d.washroom); d.editedAt = Date.now(); return d; }
 export function applyFlatWainscot(base) { const d = JSON.parse(JSON.stringify(base || {})); d.global = { ...(d.global || {}), lower: { paint: HONEY, style: 'wainscot', noFrame: (d.global?.lower?.noFrame) || [] } }; d.editedAt = Date.now(); return d; }
