@@ -71,6 +71,7 @@ button.danger { border-color:#7a2e2e; color:#ff9d9d; }
 /* 자재 색 탭(12/20): 화면 아래 작은 창 — 3D 를 보면서 고른다 */
 #matPanel { position:fixed; right:8px; bottom:max(8px, env(safe-area-inset-bottom, 0px)); width:min(400px, calc(100vw - 16px)); max-height:44vh; overflow:auto; background:var(--panel); border:1px solid #333; border-radius:12px; padding:8px 12px 10px; z-index:7; backdrop-filter: blur(6px); }
 #matPanel.hidden { display:none; }
+body.contractor #matToggle, body.contractor #matPanel { display:none !important; }   /* 업체용 화면: 자재 선택지를 보이지 않는다 */
 #matPanel h3 { margin:2px 0 2px; font-size:13px; }
 #matPanel .matlabel { margin:8px 0 4px; font-size:12px; color:var(--mute); }
 #matPanel .matopts { display:flex; flex-wrap:wrap; gap:6px; }
