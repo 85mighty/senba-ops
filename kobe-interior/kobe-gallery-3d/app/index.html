@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
   <title>Kobe Gallery Studio 3D</title>
-  <script type="module" crossorigin src="./assets/main-Co2479Hn.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-DZecdXAd.css">
+  <script type="module" crossorigin src="./assets/main-CU4SSM9Y.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BaYSQT8g.css">
 </head>
 <body>
   <canvas id="c"></canvas>
@@ -20,8 +20,15 @@
       <span id="slotBar" class="slotbar"></span>
       <span id="syncPill" class="syncpill" hidden></span>
     </nav>
+    <button id="matToggle" class="ghost" title="자재 색">🎨 자재</button>
     <button id="panelToggle" class="ghost" title="패널">☰</button>
   </header>
+
+  <aside id="matPanel" class="hidden">
+    <h3>자재 색 — 벽지 · 몰드</h3>
+    <div class="hint">누르면 바로 3D 에 반영됩니다 (지금 보고 있는 안).</div>
+    <div id="matRows"></div>
+  </aside>
 
   <aside id="panel">
     <section>

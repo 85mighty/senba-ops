@@ -394,13 +394,23 @@ try {
     if (r.back.x !== r.x0 || r.back.y !== r.y0 || r.back.z !== r.z0 || r.back.scale !== 1 || r.back.home) throw new Error('간판 원위치 이상 ' + JSON.stringify(r)); }
 
   // 12/19: 고른 실제 자재 — 초록 벽지 FE78306(#939f8d) · 간판 벽 FE78746(리피트 0.308 × 0.642) · 화장실 앞 거울 벽 FE78759(0.231 × 0.214) · 허리 판넬 19-70L(#d1a768) · 화장실 앞 아래 22-50D / 위 LV-2153. E안에는 없다
-  { const { applyRealMaterials, toggleRealMaterials, applyWashroomFrames, toggleWashroomFrames, toggleGreenWallpaper, REAL, SAGE, HONEY } = await import('../src/presets/ikea_corner.js');
+  { const { applyRealMaterials, toggleRealMaterials, applyWashroomFrames, toggleWashroomFrames, toggleGreenWallpaper, toggleSignWallpaper, MATERIAL_ROWS, getMaterial, setMaterial, REAL, SAGE, HONEY } = await import('../src/presets/ikea_corner.js');
     const b0 = { global: { lower: { paint: HONEY, style: 'wainscot' } }, surfaces: { a: { paint: SAGE }, b: { paint: '#ffffff' }, wall_rec_back_in: { paint: 'tex:wall_damask_red' } }, props: [] };
     const a1 = applyRealMaterials(b0), a2 = applyRealMaterials(a1), t1 = toggleRealMaterials(a1), t2 = toggleRealMaterials(t1); const key = (d) => JSON.stringify([d.surfaces.a.paint, d.surfaces.b.paint, d.surfaces.wall_rec_back_in.paint, d.global.lower.paint, d.washroom || null]);
     { const f0 = toggleWashroomFrames(a1), f1 = toggleWashroomFrames(f0), f2 = applyWashroomFrames(f0), f3 = applyWashroomFrames(b0);   // 액자 몰딩 단추·패치: 실제 자재 마감이 있을 때만 켜고 끈다
       if (f0.washroom.frames || !f1.washroom.frames || !f2.washroom.frames || f3.washroom || !a1.washroom.frames) throw new Error('화장실 앞 액자 몰딩 단추·패치 이상'); }
     { const g1 = toggleGreenWallpaper(a1), g2 = toggleGreenWallpaper(g1), g3 = toggleRealMaterials(g1);   // 초록 벽지 FE78306 ↔ FE78236: 초록 면만 전부 바뀌고, 진한 초록에서 예전 색으로도 되돌아간다
       if (g1.surfaces.a.paint !== '#64715c' || REAL.green2 !== '#64715c' || g1.surfaces.b.paint !== '#ffffff' || g1.surfaces.wall_rec_back_in.paint !== REAL.sign || key(g2) !== key(a1) || key(g3) !== key(t1)) throw new Error('초록 벽지 선택지 단추 이상'); }
+    { const s1 = toggleSignWallpaper(a1), s2 = toggleSignWallpaper(s1), s3 = toggleRealMaterials(s1), s0 = toggleSignWallpaper(b0);   // 간판 뒤 벽지 FE78746 ↔ FE78750: 간판 벽만 바뀌고, 예전 색으로도 되돌아간다. 실제 자재가 아닐 때는 그대로
+      if (s1.surfaces.wall_rec_back_in.paint !== 'tex:wall_fe78750' || REAL.sign2 !== 'tex:wall_fe78750' || s1.surfaces.a.paint !== REAL.green || key(s2) !== key(a1) || key(s3) !== key(t1) || key(s0) !== key(b0)) throw new Error('간판 벽지 선택지 단추 이상'); }
+    { // 자재 색 탭(12/20): 줄마다 고른 값이 디자인에 들어가고(get = set), 다른 줄은 그대로. 화장실 앞 값을 다 비우면 washroom 이 없어진다
+      const m0 = { ...a1, surfaces: { ...a1.surfaces, wall_x_1: { paint: REAL.green } } }; const all = (d) => JSON.stringify(MATERIAL_ROWS.map((r) => getMaterial(d, r.id)));
+      if (all(m0) !== JSON.stringify([REAL.green, REAL.sign, REAL.mold, REAL.mirror, REAL.wUpper, REAL.wLower, true])) throw new Error('자재 색 탭: 처음 값 이상 ' + all(m0));
+      for (const r of MATERIAL_ROWS) for (const o of r.opts) { const d1 = setMaterial(m0, r.id, o.v); if (getMaterial(d1, r.id) !== o.v && !(r.id === 'wFrames')) throw new Error(`자재 색 탭: ${r.id} = ${o.v} 가 안 들어감`);
+        for (const q of MATERIAL_ROWS) if (q.id !== r.id && !(r.id === 'wLower' && q.id === 'wFrames') && getMaterial(d1, q.id) !== getMaterial(m0, q.id)) throw new Error(`자재 색 탭: ${r.id} 를 바꿨는데 ${q.id} 도 바뀜`); }
+      const g = setMaterial(m0, 'green', REAL.green2); if (g.surfaces.a.paint !== REAL.green2 || g.surfaces.b.paint !== '#ffffff' || g.surfaces.wall_rec_back_in.paint !== REAL.sign) throw new Error('자재 색 탭: 초록 벽지가 전부 바뀌지 않음');
+      const fr = setMaterial(m0, 'wFrames', false), lo0 = setMaterial(m0, 'wLower', ''), lo1 = setMaterial(lo0, 'wLower', REAL.mold), none = setMaterial(setMaterial(lo0, 'wWall', ''), 'wUpper', '');
+      if (fr.washroom.frames || getMaterial(fr, 'wFrames') || lo0.washroom.lower || lo0.washroom.frames || lo1.washroom.lower !== REAL.mold || !lo1.washroom.frames || none.washroom || m0.washroom.frames !== true) throw new Error('자재 색 탭: 화장실 앞 값 이상'); }
     if (key(a1) !== JSON.stringify([REAL.green, '#ffffff', REAL.sign, REAL.mold, { wall: REAL.mirror, upper: REAL.wUpper, lower: REAL.wLower, frames: true }]) || key(a2) !== key(a1) || key(t1) !== JSON.stringify([SAGE, '#ffffff', 'tex:wall_damask_red', HONEY, null]) || key(t2) !== key(a1) || key(b0) !== key(t1)
       || REAL.green !== '#939f8d' || REAL.mold !== '#d1a768' || REAL.wLower !== '#857862' || REAL.wUpper !== '#f7f6ef') throw new Error('실제 자재 단추·패치 이상 ' + [key(a1), key(a2), key(t1), key(t2)].join(' / '));
     const rm = await pf.evaluate(() => { const T = window.__THREE, e = window.__editor, s = window.__store, RC = window.__realColors; const c3 = (c) => [c.r, c.g, c.b].map((v) => +v.toFixed(3));
@@ -414,17 +424,30 @@ try {
       const archC = () => { const o = []; e.closureG.traverse((m) => { if (m.isMesh && m.geometry.type === 'ExtrudeGeometry' && ['hall_arch', 'toilet_arch'].includes(m.userData.surface)) o.push(c3(m.material.color)); }); return o; };
       const greenC = () => { let g = null; e.overlays.traverse((m) => { if (m.isMesh && m.userData.surface === 'wall_x_1' && !m.material.map) g = c3(m.material.color); }); return g; };
       const arch1 = archC(); const sv = JSON.stringify(s.design.surfaces); for (const k in s.design.surfaces) if (s.design.surfaces[k]?.paint === '#939f8d') s.design.surfaces[k].paint = '#64715c'; e.rebuildAll(); const arch2 = archC(), green2 = greenC(); s.design.surfaces = JSON.parse(sv); e.rebuildAll();
+      const WP = e.constructor.WALLPAPER, wp750 = WP.fe78750 ? [WP.fe78750.file, WP.fe78750.size] : null;
       const on = probe(); const keep = s.design.washroom; delete s.design.washroom; e.rebuildAll(); const off = probe(); s.design.washroom = { ...keep, frames: false }; e.rebuildAll(); const plain = probe(); s.design.washroom = keep; e.rebuildAll(); const back = probe();
-      return { arch1, arch2, green2, g2: RC['#64715c'].wall, on, off, plain, back, sign, green, ws: e._wsLit?.['#d1a768'] ? c3(e._wsLit['#d1a768'].color) : null, wash: keep, lower: s.design.global.lower.paint, rc: { g: RC['#939f8d'].wall, w: RC['#d1a768'].ws, l: RC['#857862'].wall, u: RC['#f7f6ef'].wall },
+      return { wp750, arch1, arch2, green2, g2: RC['#64715c'].wall, on, off, plain, back, sign, green, ws: e._wsLit?.['#d1a768'] ? c3(e._wsLit['#d1a768'].color) : null, wash: keep, lower: s.design.global.lower.paint, rc: { g: RC['#939f8d'].wall, w: RC['#d1a768'].ws, l: RC['#857862'].wall, u: RC['#f7f6ef'].wall },
         e: !!s.getSlot('E').washroom || Object.values(s.getSlot('E').surfaces || {}).some((x) => x?.paint === '#939f8d'), patched: (s.design.patches || []).includes('f_real_materials_20261219') && (s.design.patches || []).includes('f_washroom_frames_20261219') }; });
     const same = (x, y) => x && y && x.length === y.length && x.every((v, i) => Math.abs(v - y[i]) < 2e-3);
     if (!rm.patched || rm.e || rm.lower !== '#d1a768' || JSON.stringify(rm.wash) !== JSON.stringify({ wall: 'tex:wall_fe78759', upper: '#f7f6ef', lower: '#857862', frames: true })
       || !same(rm.sign, [0.308, 0.642]) /* 간판 벽 FE78746 리피트 */ || !same(rm.green, rm.rc.g) /* 초록 벽: 견본 색 보정값 */ || !same(rm.ws, rm.rc.w) /* 허리 판넬 19-70L */
       || rm.on.tile < 2 || !same(rm.on.tileWp, [0.231, 0.214]) /* 거울 벽 FE78759 */ || rm.on.lowerN < 3 || rm.on.upperN < 3 || rm.on.straddle /* 체어레일 윗선에서 위·아래로 나뉜다 */ || rm.on.rails < 3 || !same(rm.on.lowC, rm.rc.l) || !same(rm.on.railC, rm.rc.l) || !same(rm.on.upC, rm.rc.u)
       || !rm.arch1.some((c) => same(c, rm.rc.g)) /* 아치 위 벽 = 초록 벽 색 */ || !same(rm.green2, rm.g2) || !rm.arch2.some((c) => same(c, rm.g2)) || rm.arch2.some((c) => same(c, rm.rc.g)) /* FE78236 으로 바꾸면 벽도 아치 위도 */
+      || JSON.stringify(rm.wp750) !== JSON.stringify(['wall_fe78750.jpg', [0.463, 0.32]]) /* 간판 벽 선택지 FE78750 리피트 */
       || rm.on.frames !== 16 /* 액자 2개(북쪽 문 왼쪽 · 동쪽 벽) × 띠 4 + 안쪽 단 4 — 좁은 조각에는 없다 */ || Math.abs(rm.on.lowTop - 0.95) > 2e-3 /* 홀 허리 판넬과 같은 높이 */
       || rm.plain.frames || Math.abs(rm.plain.lowTop - 0.965) > 2e-3 || rm.plain.rails < 3 || rm.plain.straddle /* 액자 몰딩을 끄면 무지 면 + 체어레일 */ || rm.off.frames
       || rm.off.tileWp || rm.off.lowerN || !rm.off.straddle /* 끄면 예전 리프 타일 + 크림 페인트 */ || JSON.stringify(rm.back) !== JSON.stringify(rm.on)) throw new Error('F안 실제 자재 이상 ' + JSON.stringify(rm));
+    // 자재 색 탭을 실제로 눌러 본다: 🎨 단추 → 창이 열리고, FE78236 · FE78750 을 누르면 디자인과 3D 가 바뀌고 표시(on)가 옮겨 간다. 다시 눌러 원래대로
+    { const ui = async (fn) => pf.evaluate(fn); const state = () => { const s = window.__store, e = window.__editor; let c = null; e.overlays.traverse((m) => { if (m.isMesh && m.userData.surface === 'wall_x_1' && !m.material.map) c = [m.material.color.r, m.material.color.g, m.material.color.b].map((v) => +v.toFixed(3)); });
+        const P = document.querySelector('#matPanel'); return { open: !P.classList.contains('hidden'), on: [...P.querySelectorAll('.matopt.on')].map((b) => b.textContent), n: P.querySelectorAll('.matopt').length, green: s.design.surfaces.wall_x_1.paint, sign: s.design.surfaces.wall_rec_back_in.paint, c }; };
+      const click = (t) => pf.evaluate((t) => [...document.querySelectorAll('#matPanel .matopt')].find((b) => b.textContent.includes(t)).click(), t);
+      await pf.evaluate(() => document.querySelector('#matToggle').click()); await pf.waitForTimeout(200); const u0 = await ui(state);
+      await click('FE78236'); await click('FE78750'); await pf.waitForTimeout(400); const u1 = await ui(state);
+      await click('FE78306'); await click('FE78746'); await pf.waitForTimeout(400); const u2 = await ui(state); await pf.evaluate(() => document.querySelector('#matToggle').click()); const u3 = await ui(state);
+      const n = MATERIAL_ROWS.reduce((a, r) => a + r.opts.length, 0);
+      if (!u0.open || u0.n !== n || u0.on.length !== 7 || !u0.on.includes('FE78306') || u1.green !== '#64715c' || u1.sign !== 'tex:wall_fe78750' || !same(u1.c, rm.g2) || !u1.on.some((t) => t.includes('FE78236')) || !u1.on.some((t) => t.includes('FE78750')) || u1.on.length !== 7
+        || u2.green !== '#939f8d' || u2.sign !== 'tex:wall_fe78746' || !same(u2.c, rm.rc.g) || JSON.stringify(u2.on) !== JSON.stringify(u0.on) || u3.open) throw new Error('자재 색 탭 이상 ' + JSON.stringify({ u0, u1, u2, u3 }));
+      console.log('자재 색 탭 OK', JSON.stringify({ rows: MATERIAL_ROWS.length, opts: u0.n, on: u0.on })); }
     console.log('실제 자재(벽지 · 도장 색) OK', JSON.stringify({ sign: rm.sign, green: rm.green, ws: rm.ws, wash: rm.on })); }
   if (r.active !== 'F' || r.lower?.style !== 'wainscot' || r.sage !== '#939f8d' /* 12/19: FE78306 */ || r.damask !== 'tex:wall_fe78746' /* 12/19: FE78746 */ || !r.hasE || r.ws < 200) throw new Error('F안 이상 ' + JSON.stringify(r));
   await pf.close(); console.log('F안 OK', JSON.stringify(r));
@@ -435,7 +458,7 @@ try {
   await pj.goto(`http://127.0.0.1:${PORT}/app/ja.html`, { waitUntil: 'load' }); await pj.waitForFunction(() => window.__viewerReady === true);
   await pj.evaluate(() => document.querySelector('button[data-mode=interior]').click()); await pj.waitForFunction(() => !window.__viewer.loadingCount); await new Promise((r) => setTimeout(r, 1500));
   const j = await pj.evaluate(() => { const txt = (sel) => [...document.querySelectorAll(sel)].map((b) => b.textContent.trim());
-    const ko = [...document.querySelectorAll('#panel *, #topbar *')].filter((e) => e.children.length === 0 && /[가-힣]/.test(e.textContent)).map((e) => e.textContent.trim());
+    const ko = [...document.querySelectorAll('#panel *, #topbar *, #matPanel *')].filter((e) => e.children.length === 0 && /[가-힣]/.test(e.textContent)).map((e) => e.textContent.trim());
     let plates = 0; window.__editor.props.traverse((o) => { if (o.isMesh && o.material?.map?.image && o.position.y > 1.0 && o.position.y < 1.1) plates++; });
     return { active: window.__store.active, slots: txt('#slotBar button'), bookmarks: txt('#bookmarks button'), ko, lang: document.documentElement.lang, plates }; });
   if (errs.length) throw new Error('ja.html 오류: ' + errs.join(' | '));
@@ -450,7 +473,7 @@ try {
   await pj.goto(`http://127.0.0.1:${PORT}/app/ja-f.html`, { waitUntil: 'load' }); await pj.waitForFunction(() => window.__viewerReady === true);
   await pj.evaluate(() => document.querySelector('button[data-mode=interior]').click()); await pj.waitForFunction(() => !window.__viewer.loadingCount); await pj.waitForFunction(() => window.__store.active === 'F'); await new Promise((r) => setTimeout(r, 1500));
   const j = await pj.evaluate(() => { const txt = (sel) => [...document.querySelectorAll(sel)].map((b) => b.textContent.trim()); const d = window.__store.design;
-    const ko = [...document.querySelectorAll('#panel *, #topbar *')].filter((e) => e.children.length === 0 && /[가-힣]/.test(e.textContent)).map((e) => e.textContent.trim());
+    const ko = [...document.querySelectorAll('#panel *, #topbar *, #matPanel *')].filter((e) => e.children.length === 0 && /[가-힣]/.test(e.textContent)).map((e) => e.textContent.trim());
     return { active: window.__store.active, slots: txt('#slotBar button'), ko, lang: document.documentElement.lang, title: document.title, lower: d.global.lower?.style, crown: !!d.global.crown, sconces: d.props.filter((p) => p.type === 'wall_sconce').length, speakers: d.props.filter((p) => p.type === 'wall_speaker').length }; });
   if (errs.length) throw new Error('ja-f.html 오류: ' + errs.join(' | '));
   if (j.lang !== 'ja' || j.active !== 'F' || j.slots.join() !== 'F案' || !j.title.includes('F案')) throw new Error('ja-f.html: F안만 보여야 함 ' + JSON.stringify(j));

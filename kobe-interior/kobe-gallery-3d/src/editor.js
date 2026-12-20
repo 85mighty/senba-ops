@@ -615,7 +615,7 @@ export class Editor {
   shade(hex, k) { const c = new THREE.Color(hex); c.multiplyScalar(k); return '#' + c.getHexString(); }
   static WALLPAPER = { damask_red: { file: 'wall_damask_red.jpg', size: 0.64, fallback: '#8d1c2c' },
     // 12/19: 실제 벽지(산게츠 FINE 2026-2029) — 리피트 한 장 크기 [가로, 세로] m. tint = 화면에서 견본 색으로 보이게 하는 재질 색(선형 RGB 배수)
-    fe78746: { file: 'wall_fe78746.jpg', size: [0.308, 0.642], fallback: '#90614f', tint: [1.168, 0.974, 0.933] }, fe78759: { file: 'wall_fe78759.jpg', size: [0.231, 0.214], fallback: '#fdfaf0', tint: [1.332, 1.381, 1.31] } };   // 'tex:wall_<id>' — 무늬 벽지(칠 대신). size = 한 장 크기(m)
+    fe78746: { file: 'wall_fe78746.jpg', size: [0.308, 0.642], fallback: '#90614f', tint: [1.168, 0.974, 0.933] }, fe78750: { file: 'wall_fe78750.jpg', size: [0.463, 0.32], fallback: '#6a3940', tint: [1.397, 1.585, 1.568] } /* 12/20: 간판 벽 선택지 — 와인색 다마스크(리피트 ヨコ 463 × タテ 320) */, fe78759: { file: 'wall_fe78759.jpg', size: [0.231, 0.214], fallback: '#fdfaf0', tint: [1.332, 1.381, 1.31] } };   // 'tex:wall_<id>' — 무늬 벽지(칠 대신). size = 한 장 크기(m)
   paintMat(hex) {
     if (typeof hex === 'string' && hex.startsWith('tex:wall_')) {   // 벽지: 한 장 크기마다 반복. 면 위치(월드)를 기준으로 UV 를 잡아 조각이 이어진다 → wallQuad 에서 uv 보정
       const id = hex.slice(9), wp = Editor.WALLPAPER[id]; if (wp) {

@@ -252,11 +252,11 @@ export function applyFPlan(base) {
 // 11/26: F안 허리 판넬을 나무 결 없는 단색 + 액자형 몰딩으로(이미 만든 F안의 색 값 갱신)
 // 12/19: 실제 자재 품번의 색·무늬 — 초록 벽지 Sangetsu FE78306, 간판 벽 FE78746, 화장실 앞 거울 벽 FE78759, 허리 판넬 도장 日塗工 19-70L,
 // 화장실 앞 나머지 벽: 위 Lilycolor LV-2153 · 아래(체어레일·걸레받이 포함) 22-50D. 색 값은 design.js REAL_COLORS / editor.js WALLPAPER
-export const REAL = { green: '#939f8d', green2: '#64715c' /* FE78236 — 조금 더 진한 초록(선택지) */, sign: 'tex:wall_fe78746', mirror: 'tex:wall_fe78759', mold: '#d1a768', wUpper: '#f7f6ef', wLower: '#857862' };
+export const REAL = { green: '#939f8d', green2: '#64715c' /* FE78236 — 조금 더 진한 초록(선택지) */, sign: 'tex:wall_fe78746', sign2: 'tex:wall_fe78750' /* 간판 벽 선택지 — 와인색 다마스크 */, mirror: 'tex:wall_fe78759', mold: '#d1a768', wUpper: '#f7f6ef', wLower: '#857862' };
 function setRealMaterials(d, on) {
   const from = on ? SAGE : REAL.green, to = on ? REAL.green : SAGE;
   for (const k of Object.keys(d.surfaces || {})) { const s = d.surfaces[k]; if (s && (s.paint === from || (!on && s.paint === REAL.green2))) s.paint = to; }
-  const sg = d.surfaces?.wall_rec_back_in; if (sg && sg.paint === (on ? 'tex:wall_damask_red' : REAL.sign)) sg.paint = on ? REAL.sign : 'tex:wall_damask_red';
+  const sg = d.surfaces?.wall_rec_back_in; if (sg && (sg.paint === (on ? 'tex:wall_damask_red' : REAL.sign) || (!on && sg.paint === REAL.sign2))) sg.paint = on ? REAL.sign : 'tex:wall_damask_red';
   const lo = d.global?.lower; if (lo && lo.style === 'wainscot' && lo.paint === (on ? HONEY : REAL.mold)) lo.paint = on ? REAL.mold : HONEY;
   const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2); if (r && r.frontColor === (on ? HONEY : REAL.mold)) r.frontColor = on ? REAL.mold : HONEY;
   if (on) d.washroom = { wall: REAL.mirror, upper: REAL.wUpper, lower: REAL.wLower, frames: true }; else delete d.washroom;   // frames(12/19): 화장실 앞 아래쪽도 홀처럼 액자 몰딩
@@ -267,6 +267,29 @@ export function toggleWashroomFrames(base) { const d = JSON.parse(JSON.stringify
 // 12/19 사용자: 초록 벽지를 조금 더 진한 FE78236 으로 바꿔 보는 선택지 — 초록 벽지 면 전부(아치 위 벽은 wall_x_1 을 따른다)
 export function toggleGreenWallpaper(base) { const d = JSON.parse(JSON.stringify(base || {})); const all = Object.values(d.surfaces || {}); const dark = all.some((s) => s?.paint === REAL.green2), from = dark ? REAL.green2 : REAL.green, to = dark ? REAL.green : REAL.green2;
   for (const s of all) if (s && s.paint === from) s.paint = to; d.editedAt = Date.now(); return d; }
+// 12/20 사용자: 간판 뒤 벽지를 FE78750(와인색 다마스크)으로 바꿔 비교해 보는 선택지
+export function toggleSignWallpaper(base) { const d = JSON.parse(JSON.stringify(base || {})); const sg = d.surfaces?.wall_rec_back_in; if (sg) { if (sg.paint === REAL.sign) sg.paint = REAL.sign2; else if (sg.paint === REAL.sign2) sg.paint = REAL.sign; } d.editedAt = Date.now(); return d; }
+// 12/20 사용자: 이번에 고른 자재(벽지 · 몰드 색)만 모은 '자재 색' 탭 — 고르면 바로 3D 에 반영. 줄마다 선택지(v = 디자인에 들어가는 값)
+export const MATERIAL_ROWS = [
+  { id: 'green', label: '초록 벽지 (홀 전체 · 아치 위)', opts: [{ v: REAL.green, name: 'FE78306' }, { v: REAL.green2, name: 'FE78236 (더 진함)' }, { v: '#aec2b6', name: 'FE78302 (더 밝음)' }, { v: SAGE, name: '예전 색' }] },
+  { id: 'sign', label: '간판 뒤 벽지', opts: [{ v: REAL.sign, name: 'FE78746 (빨강 + 금)' }, { v: REAL.sign2, name: 'FE78750 (와인 다마스크)' }, { v: 'tex:wall_damask_red', name: '예전 다마스크' }] },
+  { id: 'mold', label: '하단 몰드 (허리 판넬) 색', opts: [{ v: REAL.mold, name: '19-70L' }, { v: HONEY, name: '예전 꿀색' }] },
+  { id: 'wWall', label: '화장실 앞: 거울 벽 벽지', opts: [{ v: REAL.mirror, name: 'FE78759' }, { v: '', name: '예전 리프 타일' }] },
+  { id: 'wUpper', label: '화장실 앞: 벽 위쪽 벽지', opts: [{ v: REAL.wUpper, name: 'LV-2153' }, { v: '', name: '예전 크림' }] },
+  { id: 'wLower', label: '화장실 앞: 하단 몰드 색', opts: [{ v: REAL.wLower, name: '22-50D' }, { v: REAL.mold, name: '19-70L (홀과 같은 색)' }, { v: '', name: '없음 (예전)' }] },
+  { id: 'wFrames', label: '화장실 앞: 하단 모양', opts: [{ v: true, name: '액자 몰딩' }, { v: false, name: '무지 면' }] },
+];
+const WKEY = { wWall: 'wall', wUpper: 'upper', wLower: 'lower' };
+export function getMaterial(d, id) { const w = d?.washroom || {};
+  if (id === 'green') return d?.surfaces?.wall_x_1?.paint || ''; if (id === 'sign') return d?.surfaces?.wall_rec_back_in?.paint || ''; if (id === 'mold') return d?.global?.lower?.paint || '';
+  if (WKEY[id]) return w[WKEY[id]] || ''; if (id === 'wFrames') return !!(w.lower && w.frames); return ''; }
+export function setMaterial(base, id, v) { const d = JSON.parse(JSON.stringify(base || {})); const vals = (rid) => new Set(MATERIAL_ROWS.find((r) => r.id === rid).opts.map((o) => o.v));
+  if (id === 'green') { const g = vals('green'); for (const s of Object.values(d.surfaces || {})) if (s && g.has(s.paint)) s.paint = v; }   // 초록 벽지 면 전부(아치 위 벽은 wall_x_1 을 따른다)
+  else if (id === 'sign') { const sg = d.surfaces?.wall_rec_back_in; if (sg) sg.paint = v; }
+  else if (id === 'mold') { const m = vals('mold'), lo = d.global?.lower; if (lo) lo.paint = v; const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2); if (r && m.has(r.frontColor)) r.frontColor = v; }
+  else if (WKEY[id]) { const w = { ...(d.washroom || {}) }; if (v) { if (id === 'wLower' && !w.lower) w.frames = true; w[WKEY[id]] = v; } else delete w[WKEY[id]]; if (!w.lower) delete w.frames; if (w.wall || w.upper || w.lower) d.washroom = w; else delete d.washroom; }
+  else if (id === 'wFrames') { if (d.washroom?.lower) { if (v) d.washroom.frames = true; else delete d.washroom.frames; } }
+  d.editedAt = Date.now(); return d; }
 export function applyRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, true); d.editedAt = Date.now(); return d; }
 export function toggleRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, !d.washroom); d.editedAt = Date.now(); return d; }
 export function applyFlatWainscot(base) { const d = JSON.parse(JSON.stringify(base || {})); d.global = { ...(d.global || {}), lower: { paint: HONEY, style: 'wainscot', noFrame: (d.global?.lower?.noFrame) || [] } }; d.editedAt = Date.now(); return d; }
