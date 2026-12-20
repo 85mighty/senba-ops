@@ -297,6 +297,8 @@ export function setMaterial(base, id, v) { const d = JSON.parse(JSON.stringify(b
   d.editedAt = Date.now(); return d; }
 // 12/20 사용자: 입구에서 레지 앞을 지나 간판 앞까지 붉은 계열 카펫
 export function applyCarpet(base) { const d = JSON.parse(JSON.stringify(base || {})); d.carpet = { color: '#6e1620' }; d.editedAt = Date.now(); return d; }
+// 12/20 사용자 확정: 레지 상판을 바닥과 같은 나무 무늬로(업자: 가능)
+export function applyRegisterWoodTop(base) { const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2); if (r) r.top = 'floor'; d.editedAt = Date.now(); return d; }
 export function applyRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, true); d.editedAt = Date.now(); return d; }
 export function toggleRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, !d.washroom); d.editedAt = Date.now(); return d; }
 export function applyFlatWainscot(base) { const d = JSON.parse(JSON.stringify(base || {})); d.global = { ...(d.global || {}), lower: { paint: HONEY, style: 'wainscot', noFrame: (d.global?.lower?.noFrame) || [] } }; d.editedAt = Date.now(); return d; }

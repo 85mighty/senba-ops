@@ -447,8 +447,8 @@ try {
       await pf.evaluate(() => document.querySelector('#matToggle').click()); await pf.waitForTimeout(200); const u0 = await ui(state);
       await click('FE78236'); await click('FE78750'); await pf.waitForTimeout(400); const u1 = await ui(state);
       const topMap = () => pf.evaluate(() => { let t = null; window.__viewer.scene.traverse((o) => { if (o.name === 'register_top') t = o; }); return !!t?.material?.map; });
-      const tm0 = await topMap(); await click('바닥과 같은 나무'); await pf.waitForTimeout(400); const tm1 = await topMap(); await click('밝은 나무'); await pf.waitForTimeout(400); const tm2 = await topMap();
-      if (tm0 || !tm1 || tm2) throw new Error('자재 색 탭: 레지 상판(바닥과 같은 나무) 이상 ' + [tm0, tm1, tm2]);
+      const tm0 = await topMap(); await click('밝은 나무'); await pf.waitForTimeout(400); const tm1 = await topMap(); await click('바닥과 같은 나무'); await pf.waitForTimeout(400); const tm2 = await topMap();   // 12/20: 기본값 = 바닥과 같은 나무(패치 f_register_top_wood_20261220)
+      if (!tm0 || tm1 || !tm2 || !(await pf.evaluate(() => (window.__store.design.patches || []).includes('f_register_top_wood_20261220')))) throw new Error('자재 색 탭: 레지 상판(바닥과 같은 나무) 이상 ' + [tm0, tm1, tm2]);
       await click('FE78306'); await click('FE78746'); await pf.waitForTimeout(400); const u2 = await ui(state); await pf.evaluate(() => document.querySelector('#matToggle').click()); const u3 = await ui(state);
       const n = MATERIAL_ROWS.reduce((a, r) => a + r.opts.length, 0);
       if (!u0.open || u0.n !== n || u0.on.length !== MATERIAL_ROWS.length || !u0.on.includes('FE78306') || u1.green !== '#64715c' || u1.sign !== 'tex:wall_fe78750' || !same(u1.c, rm.g2) || !u1.on.some((t) => t.includes('FE78236')) || !u1.on.some((t) => t.includes('FE78750')) || u1.on.length !== MATERIAL_ROWS.length
