@@ -586,7 +586,7 @@ function frostedTexture() {
   _frosted = new THREE.CanvasTexture(c); _frosted.wrapS = _frosted.wrapT = THREE.RepeatWrapping; _frosted.colorSpace = THREE.SRGBColorSpace; return _frosted;
 }
 // 일본식 알루미늄 미닫이창: 바깥 틀 + N짝(앞뒤 레일 번갈아) + 가로살 + 간유리 + 크레센트 잠금 + 커튼박스
-function buildJpSliding(win, placeOnWall) {
+function buildJpSliding(win, placeOnWall, opts = {}) {
   const g = new THREE.Group(); g.name = 'window'; g.userData.windowId = win.id;
   const W = win.to - win.from, H = win.y1 - win.y0; const n = Math.max(2, win.panes || 4); const fr = std(win.frame || '#9a9da0', { metalness: 0.55, roughness: 0.45 });
   const tex = frostedTexture().clone(); tex.needsUpdate = true; tex.repeat.set(W / 0.12, H / 0.12);
@@ -604,14 +604,14 @@ function buildJpSliding(win, placeOnWall) {
     g.add(sash);
   }
   for (let k = 1; k < n; k += 2) { const lx = -W / 2 + t / 2 + pw * (k + 0.5) - pw / 2; g.add(box(0.025, 0.06, 0.03, std(0x8d9195, { metalness: 0.6 }), lx, -0.05, 0.05)); }   // 크레센트
-  if (win.valance) { const vb = std('#aeb0b2', { roughness: 0.7 }); g.add(box(W + 0.18, 0.16, 0.14, vb, 0, H / 2 + 0.1, 0.06)); }   // 커튼박스
+  if (win.valance) { const vb = std('#aeb0b2', { roughness: 0.7 }); if (opts.trim) vb.color.copy(opts.trim); const vm = box(W + 0.18, 0.16, 0.14, vb, 0, H / 2 + 0.1, 0.06); vm.name = 'valance'; g.add(vm); }   // 커튼박스
   g.add(box(W + 0.06, 0.025, 0.07, std('#b7b8b9'), 0, -H / 2 - 0.02, 0.03));                          // 창턱
   placeOnWall(g, (win.from + win.to) / 2, (win.y0 + win.y1) / 2, 0.012);
   return g;
 }
 
-export function buildWindow(win, placeOnWall) {
-  if (win.style === 'jp_sliding') return buildJpSliding(win, placeOnWall);
+export function buildWindow(win, placeOnWall, opts = {}) {
+  if (win.style === 'jp_sliding') return buildJpSliding(win, placeOnWall, opts);
   const g = new THREE.Group(); g.name = 'window'; g.userData.windowId = win.id;
   const W = win.to - win.from, H = win.y1 - win.y0; const frame = std(win.frame || '#8a8f94', { metalness: 0.4, roughness: 0.5 });
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshPhysicalMaterial({ color: 0xdfe9f2, transparent: true, opacity: 0.55, roughness: 0.35, transmission: 0, side: THREE.DoubleSide }));

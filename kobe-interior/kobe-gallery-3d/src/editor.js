@@ -181,12 +181,12 @@ export class Editor {
       const HT = c.height || this.ceil;   // 11/18: N2~N7 은 천장에서 띄움(에어컨 바람) — closure.height
       if (HT < this.ceil - 0.05) {   // 띄운 구간(벽 위끝~천장)에 세로 살 격자(欄間): 위 가로대 + 0.10 간격 세로 살, 살 사이로 공기가 통한다
         const ws0 = closureWalls(c, this.s.design); const w0 = ws0[0]; const mid = ws0.reduce((s, x) => s + x.offset, 0) / ws0.length; const gap = this.ceil - HT; const railH = 0.035, barW = 0.022, barD = 0.04, pitch = 0.10;
-        const woodM = this._slatM || (this._slatM = new THREE.MeshStandardMaterial({ color: '#3a2a1f', roughness: 0.55 })); const L = w0.to - w0.from; const grille = new THREE.Group(); grille.name = 'slats'; grille.userData.surface = c.id;
+        const tc = this.s.design.trim || ''; const woodM = (this._slatMs || (this._slatMs = {}))[tc] || (this._slatMs[tc] = new THREE.MeshStandardMaterial({ color: tc ? Editor.trimColor(tc) : '#3a2a1f', roughness: 0.55 })); const L = w0.to - w0.from; const grille = new THREE.Group(); grille.name = 'slats'; grille.userData.surface = c.id;
         const place = (m, t, y) => { if (w0.axis === 'z') m.position.set(t, y, mid); else m.position.set(mid, y, t); grille.add(m); };
         place(new THREE.Mesh(new THREE.BoxGeometry(w0.axis === 'z' ? L : barD, railH, w0.axis === 'z' ? barD : L), woodM), (w0.from + w0.to) / 2, this.ceil - railH / 2);
         place(new THREE.Mesh(new THREE.BoxGeometry(w0.axis === 'z' ? L : barD, 0.025, w0.axis === 'z' ? barD : L), woodM), (w0.from + w0.to) / 2, HT + 0.0125);   // 벽 위 笠木
-        if ((this.s.design.slatStyle || 'v') === 'h') {   // 가로 살: 위 가로대·笠木 사이에 가로 살 3개 + 양 끝 세로 기둥
-          const y0 = HT + 0.025, y1 = this.ceil - railH, k = 3; for (let i = 1; i <= k; i++) place(new THREE.Mesh(new THREE.BoxGeometry(w0.axis === 'z' ? L : barD, barW, w0.axis === 'z' ? barD : L), woodM), (w0.from + w0.to) / 2, y0 + ((y1 - y0) * i) / (k + 1));
+        if ((this.s.design.slatStyle || 'v') === 'h') {   // 가로 살: 위 가로대·笠木 사이에 가로 살 2개(12/20: 3 → 2) + 양 끝 세로 기둥
+          const y0 = HT + 0.025, y1 = this.ceil - railH, k = 2; for (let i = 1; i <= k; i++) place(new THREE.Mesh(new THREE.BoxGeometry(w0.axis === 'z' ? L : barD, barW, w0.axis === 'z' ? barD : L), woodM), (w0.from + w0.to) / 2, y0 + ((y1 - y0) * i) / (k + 1));
           for (const t of [w0.from + barW / 2, w0.to - barW / 2]) place(new THREE.Mesh(new THREE.BoxGeometry(w0.axis === 'z' ? barW : barD, y1 - y0, w0.axis === 'z' ? barD : barW), woodM), t, (y0 + y1) / 2);
         } else { const n = Math.max(1, Math.round(L / pitch)); for (let i = 1; i < n; i++) place(new THREE.Mesh(new THREE.BoxGeometry(w0.axis === 'z' ? barW : barD, gap - railH - 0.025, w0.axis === 'z' ? barD : barW), woodM), w0.from + (L * i) / n, HT + 0.025 + (gap - railH - 0.025) / 2); }
         grille.traverse((o) => { if (o.isMesh) o.userData.surface = c.id; }); cg.add(grille); }
@@ -630,6 +630,8 @@ export class Editor {
     return m;
   }
   // 허리 판넬 재질 색: 실제 자재 색(REAL_COLORS.ws)이면 그 보정값, 아니면 예전 선형 보정(WAINSCOT_GAIN)
+  // 커튼박스 · 벽 위 격자 색: 실제 도료 색(REAL_COLORS.trim)이면 화면에서 견본 색으로 보이게 보정
+  static trimColor(hex) { const rc = REAL_COLORS[String(hex).toLowerCase()]; return rc?.trim ? new THREE.Color().setRGB(...rc.trim) : new THREE.Color(hex); }
   static wainscotLit(hex) { const rc = REAL_COLORS[String(hex).toLowerCase()]; return rc?.ws ? new THREE.Color().setRGB(...rc.ws) : new THREE.Color(hex).multiply(new THREE.Color(...Editor.WAINSCOT_GAIN)); }
   // 화장실 앞 포토 스폿 마감(design.washroom = { wall, upper, lower }): 거울 벽 벽지 · 나머지 벽 위쪽 벽지 · 아래쪽(체어레일·걸레받이 포함) 색. 없으면 예전 리프 타일 + 크림 페인트
   washroomFinish() { const f = this.s.design.washroom; if (!f) return null; const mk = (p) => { if (!p) return null; const m = this.paintMat(p); if (!m.userData.shared) m.polygonOffsetFactor = -2; return m; };
@@ -677,7 +679,7 @@ export class Editor {
     disposeTree(this.windows);
     for (const w of this.walls()) for (const win of this.s.windowsOf(w.id)) {
       const place = (obj, t, y, off) => this.placeOnWall(obj, w, t, y, off);
-      const wm = buildWindow(win, place); wm.userData.pick = { kind: 'window', id: win.id, wall: w.id }; wm.traverse((o) => { o.userData.windowOf = w.id; }); this.windows.add(wm);
+      const wm = buildWindow(win, place, { trim: this.s.design.trim ? Editor.trimColor(this.s.design.trim) : null }); wm.userData.pick = { kind: 'window', id: win.id, wall: w.id }; wm.traverse((o) => { o.userData.windowOf = w.id; }); this.windows.add(wm);
       if (win.curtain?.on) {
         const others = this.s.windowsOf(w.id).filter((x) => x !== win); let ext = 0.18;   // 옆 창과 봉이 겹치지 않게
         for (const o of others) { const gap = o.from >= win.to ? o.from - win.to : win.from >= o.to ? win.from - o.to : null; if (gap !== null) ext = Math.min(ext, gap / 2 - 0.015); }

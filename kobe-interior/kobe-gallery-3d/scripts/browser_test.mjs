@@ -406,10 +406,11 @@ try {
       if (s1.surfaces.wall_rec_back_in.paint !== 'tex:wall_fe78750' || REAL.sign2 !== 'tex:wall_fe78750' || s1.surfaces.a.paint !== REAL.green || key(s2) !== key(a1) || key(s3) !== key(t1) || key(s0) !== key(b0)) throw new Error('간판 벽지 선택지 단추 이상'); }
     { // 자재 색 탭(12/20): 줄마다 고른 값이 디자인에 들어가고(get = set), 다른 줄은 그대로. 화장실 앞 값을 다 비우면 washroom 이 없어진다
       const m0 = { ...a1, surfaces: { ...a1.surfaces, wall_x_1: { paint: REAL.green } }, props: [{ type: 'register', v: 2 }] }; const all = (d) => JSON.stringify(MATERIAL_ROWS.map((r) => getMaterial(d, r.id)));
-      if (all(m0) !== JSON.stringify([REAL.green, REAL.sign, REAL.mold, '', '', REAL.mirror, REAL.wUpper, REAL.wLower, true])) throw new Error('자재 색 탭: 처음 값 이상 ' + all(m0));
+      if (all(m0) !== JSON.stringify([REAL.green, REAL.sign, REAL.mold, '' /* trim */, '', '', REAL.mirror, REAL.wUpper, REAL.wLower, true])) throw new Error('자재 색 탭: 처음 값 이상 ' + all(m0));
       for (const r of MATERIAL_ROWS) for (const o of r.opts) { const d1 = setMaterial(m0, r.id, o.v); if (getMaterial(d1, r.id) !== o.v && !(r.id === 'wFrames')) throw new Error(`자재 색 탭: ${r.id} = ${o.v} 가 안 들어감`);
         for (const q of MATERIAL_ROWS) if (q.id !== r.id && !(r.id === 'wLower' && q.id === 'wFrames') && getMaterial(d1, q.id) !== getMaterial(m0, q.id)) throw new Error(`자재 색 탭: ${r.id} 를 바꿨는데 ${q.id} 도 바뀜`); }
       { const c1 = setMaterial(m0, 'carpet', '#6e1620'), c0 = setMaterial(c1, 'carpet', ''), t1 = setMaterial(m0, 'regTop', 'floor'), t0 = setMaterial(t1, 'regTop', '');   // 카펫 · 레지 상판
+        { const r1 = setMaterial(m0, 'trim', '#584338'), r0 = setMaterial(r1, 'trim', ''); if (r1.trim !== '#584338' || 'trim' in r0) throw new Error('자재 색 탭: 커튼박스 · 격자 색 값 이상'); }
         if (c1.carpet?.color !== '#6e1620' || c0.carpet || !c0.floorOff?.reception || t1.props[0].top !== 'floor' || 'top' in t0.props[0]) throw new Error('자재 색 탭: 카펫 · 레지 상판 값 이상'); }
       const g = setMaterial(m0, 'green', REAL.green2); if (g.surfaces.a.paint !== REAL.green2 || g.surfaces.b.paint !== '#ffffff' || g.surfaces.wall_rec_back_in.paint !== REAL.sign) throw new Error('자재 색 탭: 초록 벽지가 전부 바뀌지 않음');
       const fr = setMaterial(m0, 'wFrames', false), lo0 = setMaterial(m0, 'wLower', ''), lo1 = setMaterial(lo0, 'wLower', REAL.mold), none = setMaterial(setMaterial(lo0, 'wWall', ''), 'wUpper', '');
@@ -453,7 +454,20 @@ try {
       const n = MATERIAL_ROWS.reduce((a, r) => a + r.opts.length, 0);
       if (!u0.open || u0.n !== n || u0.on.length !== MATERIAL_ROWS.length || !u0.on.some((t) => t.includes('FE78236')) || u1.green !== '#939f8d' || u1.sign !== 'tex:wall_fe78750' || !same(u1.c, rm.rc.g) || !u1.on.some((t) => t.includes('FE78306')) || !u1.on.some((t) => t.includes('FE78750')) || u1.on.length !== MATERIAL_ROWS.length
         || u2.green !== '#64715c' || u2.sign !== 'tex:wall_fe78746' || !same(u2.c, rm.g2) || JSON.stringify(u2.on) !== JSON.stringify(u0.on) || u3.open) throw new Error('자재 색 탭 이상 ' + JSON.stringify({ u0, u1, u2, u3 }));
-      console.log('자재 색 탭 OK', JSON.stringify({ rows: MATERIAL_ROWS.length, opts: u0.n, on: u0.on })); }
+      console.log('자재 색 탭 OK', JSON.stringify({ rows: MATERIAL_ROWS.length, opts: u0.n, on: u0.on }));
+      // 12/20: 커튼박스 · 벽 위 격자 색(日塗工 17-30F 기본 · 15-30D · 15-30B) + 가로 살 2단 + 화면 밝기 보정(이 기기만)
+      const trimState = () => pf.evaluate(() => { const s = window.__store, e = window.__editor, R = window.__realColors; const col = (m) => [m.material.color.r, m.material.color.g, m.material.color.b].map((v) => +v.toFixed(4)); const val = [], sl = [], kids = [];
+        e.windows.traverse((m) => { if (m.name === 'valance') val.push(col(m)); }); e.closureG.traverse((g) => { if (g.name === 'slats') { kids.push(g.children.length); sl.push(col(g.children[0])); } });
+        return { trim: s.design.trim || '', style: s.design.slatStyle, patched: (s.design.patches || []).includes('f_trim_color_20261220'), val, sl, kids, rc: R[s.design.trim]?.trim || null }; });
+      await pf.evaluate(() => document.querySelector('#matToggle').click()); await pf.waitForTimeout(200);
+      const t0 = await trimState(); await click('15-30B'); await pf.waitForTimeout(400); const t1 = await trimState(); await click('짙은 밤색'); await pf.waitForTimeout(400); const t2 = await trimState(); await click('17-30F'); await pf.waitForTimeout(400); const t3 = await trimState();
+      const allc = (t) => t.val.length >= 2 && t.sl.length >= 5 && [...t.val, ...t.sl].every((c) => same(c, t.rc));
+      if (t0.trim !== '#5c422f' || !t0.patched || t0.style !== 'h' || !t0.kids.every((k) => k === 6) /* 위 가로대 + 笠木 + 가로 살 2 + 양 끝 기둥 2 */ || !allc(t0) || t1.trim !== '#514540' || !allc(t1) || same(t1.rc, t0.rc)
+        || t2.trim !== '' || t2.rc || t2.val.some((c) => same(c, t0.rc)) || t2.sl.some((c) => same(c, t0.rc)) || JSON.stringify(t3) !== JSON.stringify(t0)) throw new Error('커튼박스 · 격자 색 이상 ' + JSON.stringify({ t0, t1, t2, t3 }));
+      const bright = (v) => pf.evaluate((v) => { const r = document.querySelector('#brightRange'); if (v) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); } return { v: +r.value, exp: +window.__viewer.renderer.toneMappingExposure.toFixed(4), ls: localStorage.getItem('kobe3d_bright'), txt: document.querySelector('#brightVal').textContent }; }, v);
+      const b0 = await bright(), b1 = await bright(80), b2 = await bright(100); await pf.evaluate(() => { localStorage.removeItem('kobe3d_bright'); document.querySelector('#matToggle').click(); });
+      if (b0.v !== 100 || b0.exp !== 0.85 || b1.exp !== 0.68 || b1.ls !== '80' || b1.txt !== '80%' || b2.exp !== 0.85) throw new Error('화면 밝기 보정 이상 ' + JSON.stringify({ b0, b1, b2 }));
+      console.log('커튼박스 · 격자 색 + 가로 살 2단 + 밝기 보정 OK', JSON.stringify({ trim: t0.trim, kids: t0.kids, val: t0.val[0], b1 })); }
     console.log('실제 자재(벽지 · 도장 색) OK', JSON.stringify({ sign: rm.sign, green: rm.green, ws: rm.ws, wash: rm.on })); }
   if (r.active !== 'F' || r.lower?.style !== 'wainscot' || r.sage !== '#64715c' /* 12/20 확정: FE78236 */ || r.damask !== 'tex:wall_fe78746' /* 12/19: FE78746 */ || !r.hasE || r.ws < 200) throw new Error('F안 이상 ' + JSON.stringify(r));
   await pf.close(); console.log('F안 OK', JSON.stringify(r));
