@@ -187,7 +187,10 @@ export function buildProp(p) {
             fb(fw0 - 2 * mm, yb + mm, yb + mm + fi, 0.007, cx, wsHi, zf + 0.008); fb(fw0 - 2 * mm, yt - mm - fi, yt - mm, 0.007, cx, wsHi, zf + 0.008);
             fb(fi, yb + mm, yt - mm, 0.007, l + mm + fi / 2, wsHi, zf + 0.008); fb(fi, yb + mm, yt - mm, 0.007, r - mm - fi / 2, wsHi, zf + 0.008); } }
         const TI = wsFront ? 0.034 : 0;   // 액자 몰딩 안: 상판만 손님 쪽으로 34 내밀어 벽 판넬 캡 바깥 선(통로 선)과 한 줄
-        { const top = box(W, T, D + TI, oak, 0, H - T / 2, TI / 2); top.name = 'register_top'; g.add(top); }                // 상판(앞면이 통로 벽 면과 한 줄)
+        let topM = oak; if (p.top === 'floor') {   // 12/20(p.top === 'floor'): 상판을 바닥과 같은 나무 무늬로(업자: 바닥 같은 나무 색 가능)
+          if (!buildProp._floorTop) { const t = new THREE.TextureLoader().load('../assets/textures/floor_wood_real.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(0.9, 0.3); buildProp._floorTop = new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 }); }
+          topM = buildProp._floorTop; }
+        { const top = box(W, T, D + TI, topM, 0, H - T / 2, TI / 2); top.name = 'register_top'; g.add(top); }                // 상판(앞면이 통로 벽 면과 한 줄)
         const tops = sit ? [0.704] : p.flat && !p.rack ? [0.354, 0.728] : [0.354, 0.608, 0.862];                 // 선반 윗면 높이 — 칸 안 높이 330 / 230 / 230 / 119. 12/16 그림 칸 안(p.flat)은 선반 2단: 330 / 350 / 253
         // 12/12 다른 안(p.rack): 남쪽(−X) 끝 안쪽 폭 0.57 을 그림 종이(750 × 520) 경사 수납 왜건 자리로 — 선반·물감은 칸막이(18 t) 북쪽 0.896 구간만
         // 12/16(p.flat): 남쪽 끝 안쪽 폭 0.77(북쪽 선반 구간 0.696), 판은 모두 12 t — 아래부터 옷·신발 칸 142 → 상자 선반 → 상자 칸 115 → 그림 종이(750 × 520)를 눕혀 넣는 칸 10개(칸 높이 50, 깊이 525) → 앰프 자리 80(상판 바로 밑). 레지 깊이를 0.545(p.D)로 늘려 몸통 안에 다 들어간다
