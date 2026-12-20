@@ -303,6 +303,8 @@ function setupEditorUI() {
     b.addEventListener('click', () => { if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = p.armText ? p.armText(store.active) : p.apply ? `지금 ${store.active}안에 코너를 더합니다(그 자리 소품은 치움). 다시 누르세요` : `지금 ${store.active}안을 덮어씁니다. 다시 누르세요`; setTimeout(() => { delete b.dataset.arm; b.textContent = label; }, 4000); return; }
       delete b.dataset.arm; b.textContent = label; store.putSlot(store.active, p.apply ? p.apply(store.design) : p.design); editor.renderChips(); refreshBookmarks(); toast(`${p.name}을 ${store.active}안에 불러옴`); });
     $('#presetList').appendChild(b); }
+  // 12/21 사용자: 업체에게 주는 화면(ja.html · ja-f.html)에는 선택지를 주지 않는다 — 자재 색 탭 · 보관된 디자인 단추를 숨긴다(확정된 마감만 보임)
+  if (ONLY_SLOT) { document.body.classList.add('contractor'); const pl = $('#presetList'); if (pl) { pl.style.display = 'none'; if (pl.previousElementSibling?.tagName === 'H3') pl.previousElementSibling.style.display = 'none'; } }
   // 자재 색 탭(12/20 사용자): 이번에 고른 벽지 · 몰드 색만 모아 둔 작은 창 — 누르면 바로 3D 에 반영(지금 안)
   { const matPanel = $('#matPanel'), matRows = $('#matRows');
     const swatch = (v) => (!v ? 'repeating-linear-gradient(45deg, #666 0 4px, #333 4px 8px)' : v.startsWith('tex:') ? `url(../assets/textures/${v.slice(4)}.jpg) center/cover` : v);

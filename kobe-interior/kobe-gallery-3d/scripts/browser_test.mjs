@@ -505,6 +505,9 @@ try {
   if (errs.length) throw new Error('ja-f.html 오류: ' + errs.join(' | '));
   if (j.lang !== 'ja' || j.active !== 'F' || j.slots.join() !== 'F案' || !j.title.includes('F案')) throw new Error('ja-f.html: F안만 보여야 함 ' + JSON.stringify(j));
   if (j.lower !== 'wainscot' || !j.crown || j.sconces !== 7 || j.speakers !== 4) throw new Error('ja-f.html: 새 브라우저의 F안 내용이 다름 ' + JSON.stringify(j));
+  { const c = await pj.evaluate(() => { const vis = (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).display !== 'none'; }; document.querySelector('#matToggle').click(); const d = window.__store.design, r = d.props.find((p) => p.type === 'register' && p.v === 2);
+      return { tab: vis('#matToggle'), panel: vis('#matPanel'), presets: vis('#presetList'), fin: [d.surfaces.wall_x_1.paint, d.surfaces.wall_rec_back_in.paint, d.global.lower.paint, d.trim, d.washroom.wall, d.washroom.upper, d.washroom.lower, r.frontWp].join() }; });
+    if (c.tab || c.panel || c.presets || c.fin !== '#64715c,tex:wall_fe78746,#d1a768,#514540,tex:wall_fe78759,#eae8d2,#857862,lv2269') throw new Error('ja-f.html: 업체용 화면에 선택지가 보이거나 확정 마감이 아님 ' + JSON.stringify(c)); }
   if (j.ko.length) throw new Error('ja-f.html 에 한글 남음: ' + j.ko.slice(0, 5).join(' / '));
   await ctx.close(); console.log('ja-f.html OK', JSON.stringify({ slots: j.slots, sconces: j.sconces, crown: j.crown }));
 }
