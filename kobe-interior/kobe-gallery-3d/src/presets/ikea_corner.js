@@ -310,6 +310,8 @@ export function applyGreenDecided(base) { return setMaterial(base, 'green', REAL
 export function applyTrimColor(base) { return setMaterial(base, 'trim', '#5c422f'); }
 // 12/20 사용자: 레지 앞면에 벽지 Lilycolor LV-2269(월넛 나무결)를 넣어 본다
 export function applyRegisterFrontWp(base) { return setMaterial(base, 'regFront', 'lv2269'); }
+// 12/20 사용자 확정 목록: 화장실 문 쪽(포토 스페이스 위쪽) 벽지 = LV-2155, 벽 위 격자 틀 · 커튼박스 = 日塗工 P15-30B
+export function applyDecided1220(base) { return setMaterial(setMaterial(base, 'trim', '#514540'), 'wUpper', '#eae8d2'); }
 export function applyRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, true); d.editedAt = Date.now(); return d; }
 export function toggleRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, !d.washroom); d.editedAt = Date.now(); return d; }
 export function applyFlatWainscot(base) { const d = JSON.parse(JSON.stringify(base || {})); d.global = { ...(d.global || {}), lower: { paint: HONEY, style: 'wainscot', noFrame: (d.global?.lower?.noFrame) || [] } }; d.editedAt = Date.now(); return d; }
