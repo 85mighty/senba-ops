@@ -426,16 +426,16 @@ try {
       // 아치 위 벽(스팬드럴)도 초록 벽과 같은 보정 색이어야 한다 · 진한 초록(FE78236)으로 바꾸면 벽·아치 위 모두 따라 바뀐다
       const archC = () => { const o = []; e.closureG.traverse((m) => { if (m.isMesh && m.geometry.type === 'ExtrudeGeometry' && ['hall_arch', 'toilet_arch'].includes(m.userData.surface)) o.push(c3(m.material.color)); }); return o; };
       const greenC = () => { let g = null; e.overlays.traverse((m) => { if (m.isMesh && m.userData.surface === 'wall_x_1' && !m.material.map) g = c3(m.material.color); }); return g; };
-      const arch1 = archC(); const sv = JSON.stringify(s.design.surfaces); for (const k in s.design.surfaces) if (s.design.surfaces[k]?.paint === '#939f8d') s.design.surfaces[k].paint = '#64715c'; e.rebuildAll(); const arch2 = archC(), green2 = greenC(); s.design.surfaces = JSON.parse(sv); e.rebuildAll();
+      const arch1 = archC(); const sv = JSON.stringify(s.design.surfaces); for (const k in s.design.surfaces) if (s.design.surfaces[k]?.paint === '#64715c') s.design.surfaces[k].paint = '#939f8d'; /* 12/20: 기본값 = FE78236, 여기서 FE78306 으로 바꿔 본다 */ e.rebuildAll(); const arch2 = archC(), green2 = greenC(); s.design.surfaces = JSON.parse(sv); e.rebuildAll();
       const WP = e.constructor.WALLPAPER, wp750 = WP.fe78750 ? [WP.fe78750.file, WP.fe78750.size] : null;
       const on = probe(); const keep = s.design.washroom; delete s.design.washroom; e.rebuildAll(); const off = probe(); s.design.washroom = { ...keep, frames: false }; e.rebuildAll(); const plain = probe(); s.design.washroom = keep; e.rebuildAll(); const back = probe();
       return { wp750, arch1, arch2, green2, g2: RC['#64715c'].wall, on, off, plain, back, sign, green, ws: e._wsLit?.['#d1a768'] ? c3(e._wsLit['#d1a768'].color) : null, wash: keep, lower: s.design.global.lower.paint, rc: { g: RC['#939f8d'].wall, w: RC['#d1a768'].ws, l: RC['#857862'].wall, u: RC['#f7f6ef'].wall },
-        e: !!s.getSlot('E').washroom || Object.values(s.getSlot('E').surfaces || {}).some((x) => x?.paint === '#939f8d'), patched: (s.design.patches || []).includes('f_real_materials_20261219') && (s.design.patches || []).includes('f_washroom_frames_20261219') }; });
+        e: !!s.getSlot('E').washroom || Object.values(s.getSlot('E').surfaces || {}).some((x) => x?.paint === '#939f8d' || x?.paint === '#64715c'), patched: (s.design.patches || []).includes('f_green_fe78236_20261220') && (s.design.patches || []).includes('f_real_materials_20261219') && (s.design.patches || []).includes('f_washroom_frames_20261219') }; });
     const same = (x, y) => x && y && x.length === y.length && x.every((v, i) => Math.abs(v - y[i]) < 2e-3);
     if (!rm.patched || rm.e || rm.lower !== '#d1a768' || JSON.stringify(rm.wash) !== JSON.stringify({ wall: 'tex:wall_fe78759', upper: '#f7f6ef', lower: '#857862', frames: true })
-      || !same(rm.sign, [0.308, 0.642]) /* 간판 벽 FE78746 리피트 */ || !same(rm.green, rm.rc.g) /* 초록 벽: 견본 색 보정값 */ || !same(rm.ws, rm.rc.w) /* 허리 판넬 19-70L */
+      || !same(rm.sign, [0.308, 0.642]) /* 간판 벽 FE78746 리피트 */ || !same(rm.green, rm.g2) /* 초록 벽: FE78236 견본 색 보정값(12/20 확정) */ || !same(rm.ws, rm.rc.w) /* 허리 판넬 19-70L */
       || rm.on.tile < 2 || !same(rm.on.tileWp, [0.231, 0.214]) /* 거울 벽 FE78759 */ || rm.on.lowerN < 3 || rm.on.upperN < 3 || rm.on.straddle /* 체어레일 윗선에서 위·아래로 나뉜다 */ || rm.on.rails < 3 || !same(rm.on.lowC, rm.rc.l) || !same(rm.on.railC, rm.rc.l) || !same(rm.on.upC, rm.rc.u)
-      || !rm.arch1.some((c) => same(c, rm.rc.g)) /* 아치 위 벽 = 초록 벽 색 */ || !same(rm.green2, rm.g2) || !rm.arch2.some((c) => same(c, rm.g2)) || rm.arch2.some((c) => same(c, rm.rc.g)) /* FE78236 으로 바꾸면 벽도 아치 위도 */
+      || !rm.arch1.some((c) => same(c, rm.g2)) /* 아치 위 벽 = 초록 벽 색 */ || !same(rm.green2, rm.rc.g) || !rm.arch2.some((c) => same(c, rm.rc.g)) || rm.arch2.some((c) => same(c, rm.g2)) /* FE78236 으로 바꾸면 벽도 아치 위도 */
       || JSON.stringify(rm.wp750) !== JSON.stringify(['wall_fe78750.jpg', [0.463, 0.32]]) /* 간판 벽 선택지 FE78750 리피트 */
       || rm.on.frames !== 16 /* 액자 2개(북쪽 문 왼쪽 · 동쪽 벽) × 띠 4 + 안쪽 단 4 — 좁은 조각에는 없다 */ || Math.abs(rm.on.lowTop - 0.95) > 2e-3 /* 홀 허리 판넬과 같은 높이 */
       || rm.plain.frames || Math.abs(rm.plain.lowTop - 0.965) > 2e-3 || rm.plain.rails < 3 || rm.plain.straddle /* 액자 몰딩을 끄면 무지 면 + 체어레일 */ || rm.off.frames
@@ -445,17 +445,17 @@ try {
         const P = document.querySelector('#matPanel'); return { open: !P.classList.contains('hidden'), on: [...P.querySelectorAll('.matopt.on')].map((b) => b.textContent), n: P.querySelectorAll('.matopt').length, green: s.design.surfaces.wall_x_1.paint, sign: s.design.surfaces.wall_rec_back_in.paint, c }; };
       const click = (t) => pf.evaluate((t) => [...document.querySelectorAll('#matPanel .matopt')].find((b) => b.textContent.includes(t)).click(), t);
       await pf.evaluate(() => document.querySelector('#matToggle').click()); await pf.waitForTimeout(200); const u0 = await ui(state);
-      await click('FE78236'); await click('FE78750'); await pf.waitForTimeout(400); const u1 = await ui(state);
+      await click('FE78306'); await click('FE78750'); await pf.waitForTimeout(400); const u1 = await ui(state);
       const topMap = () => pf.evaluate(() => { let t = null; window.__viewer.scene.traverse((o) => { if (o.name === 'register_top') t = o; }); return !!t?.material?.map; });
       const tm0 = await topMap(); await click('밝은 나무'); await pf.waitForTimeout(400); const tm1 = await topMap(); await click('바닥과 같은 나무'); await pf.waitForTimeout(400); const tm2 = await topMap();   // 12/20: 기본값 = 바닥과 같은 나무(패치 f_register_top_wood_20261220)
       if (!tm0 || tm1 || !tm2 || !(await pf.evaluate(() => (window.__store.design.patches || []).includes('f_register_top_wood_20261220')))) throw new Error('자재 색 탭: 레지 상판(바닥과 같은 나무) 이상 ' + [tm0, tm1, tm2]);
-      await click('FE78306'); await click('FE78746'); await pf.waitForTimeout(400); const u2 = await ui(state); await pf.evaluate(() => document.querySelector('#matToggle').click()); const u3 = await ui(state);
+      await click('FE78236'); await click('FE78746'); await pf.waitForTimeout(400); const u2 = await ui(state); await pf.evaluate(() => document.querySelector('#matToggle').click()); const u3 = await ui(state);
       const n = MATERIAL_ROWS.reduce((a, r) => a + r.opts.length, 0);
-      if (!u0.open || u0.n !== n || u0.on.length !== MATERIAL_ROWS.length || !u0.on.includes('FE78306') || u1.green !== '#64715c' || u1.sign !== 'tex:wall_fe78750' || !same(u1.c, rm.g2) || !u1.on.some((t) => t.includes('FE78236')) || !u1.on.some((t) => t.includes('FE78750')) || u1.on.length !== MATERIAL_ROWS.length
-        || u2.green !== '#939f8d' || u2.sign !== 'tex:wall_fe78746' || !same(u2.c, rm.rc.g) || JSON.stringify(u2.on) !== JSON.stringify(u0.on) || u3.open) throw new Error('자재 색 탭 이상 ' + JSON.stringify({ u0, u1, u2, u3 }));
+      if (!u0.open || u0.n !== n || u0.on.length !== MATERIAL_ROWS.length || !u0.on.some((t) => t.includes('FE78236')) || u1.green !== '#939f8d' || u1.sign !== 'tex:wall_fe78750' || !same(u1.c, rm.rc.g) || !u1.on.some((t) => t.includes('FE78306')) || !u1.on.some((t) => t.includes('FE78750')) || u1.on.length !== MATERIAL_ROWS.length
+        || u2.green !== '#64715c' || u2.sign !== 'tex:wall_fe78746' || !same(u2.c, rm.g2) || JSON.stringify(u2.on) !== JSON.stringify(u0.on) || u3.open) throw new Error('자재 색 탭 이상 ' + JSON.stringify({ u0, u1, u2, u3 }));
       console.log('자재 색 탭 OK', JSON.stringify({ rows: MATERIAL_ROWS.length, opts: u0.n, on: u0.on })); }
     console.log('실제 자재(벽지 · 도장 색) OK', JSON.stringify({ sign: rm.sign, green: rm.green, ws: rm.ws, wash: rm.on })); }
-  if (r.active !== 'F' || r.lower?.style !== 'wainscot' || r.sage !== '#939f8d' /* 12/19: FE78306 */ || r.damask !== 'tex:wall_fe78746' /* 12/19: FE78746 */ || !r.hasE || r.ws < 200) throw new Error('F안 이상 ' + JSON.stringify(r));
+  if (r.active !== 'F' || r.lower?.style !== 'wainscot' || r.sage !== '#64715c' /* 12/20 확정: FE78236 */ || r.damask !== 'tex:wall_fe78746' /* 12/19: FE78746 */ || !r.hasE || r.ws < 200) throw new Error('F안 이상 ' + JSON.stringify(r));
   await pf.close(); console.log('F안 OK', JSON.stringify(r));
 }
 // 일본어 화면(ja.html): E안만, 패널·북마크에 한글이 남지 않아야 한다
