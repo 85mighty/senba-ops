@@ -11,7 +11,7 @@ import { TOUR_E, tourAt, playTour, tourDuration } from './tour.js';
 import { LANG, ONLY_SLOT, tr, installDomTranslator } from './i18n.js';
 installDomTranslator();   // 일본어 화면(ja.html)에서만 동작
 import presetCPhone from './presets/c_phone_20261027.json';
-import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox, applyN2SconceCenter, applyN2TeamLamp, applySpeakerEntrance, toggleRegisterRack, toggleRegisterFront, applyRegisterFront, applyRegisterSit, toggleRegisterSit, applyRegisterPerson, toggleRegisterPerson, removeRegisterPerson, removeRegisterFront, applyRealMaterials, toggleRealMaterials, applyWashroomFrames, applyCarpet, applyRegisterWoodTop, applyGreenDecided, MATERIAL_ROWS, getMaterial, setMaterial, toggleRegisterFlat, applyRegisterFlat } from './presets/ikea_corner.js';
+import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox, applyN2SconceCenter, applyN2TeamLamp, applySpeakerEntrance, toggleRegisterRack, toggleRegisterFront, applyRegisterFront, applyRegisterSit, toggleRegisterSit, applyRegisterPerson, toggleRegisterPerson, removeRegisterPerson, removeRegisterFront, applyRealMaterials, toggleRealMaterials, applyWashroomFrames, applyCarpet, applyRegisterWoodTop, applyGreenDecided, applyTrimColor, MATERIAL_ROWS, getMaterial, setMaterial, toggleRegisterFlat, applyRegisterFlat } from './presets/ikea_corner.js';
 
 // 저장소에 보관된 디자인 — 어느 기기에서든 불러올 수 있다. seedSlot: 그 안이 비어 있으면 처음 열 때 자동으로 채움
 const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10/27)', seedSlot: 'C', design: presetCPhone },
@@ -83,7 +83,7 @@ const PATCHES = [{ id: 'd_upper_mirrors_20261028', slot: 'D', apply: applyUpperM
   { id: 'f_flat_wainscot_20261126', slot: 'F', apply: applyFlatWainscot, msg: 'F안: 허리 판넬을 나무 결 없는 단색 + 액자형 몰딩으로 바꿨습니다' },
   { id: 'e_damask_wall_20261126', slot: 'E', apply: applyDamaskWall, msg: 'E안: 레지 뒤 벽(들어서자마자 보이는 면)을 다마스크 무늬 벽지로' },
   { id: 'e_sconces_20261126', slot: 'E', apply: applySconces, msg: 'E안: 사진 코너 거울 양옆에 벽 조명(황동 스콘스) 2개를 달았습니다' },
-  { id: 'e_slats_h_20261118', slot: 'E', apply: applySlatsH, msg: 'E안: 신설 벽 위 격자를 가로 살 3단으로' },
+  { id: 'e_slats_h_20261118', slot: 'E', apply: applySlatsH, msg: 'E안: 신설 벽 위 격자를 가로 살로' },
   { id: 'e_big_rug_20261111', slot: 'E', apply: applyBigRug, msg: 'E안: 사진 코너 러그를 큰 러그(1.8 × 1.2)로 — 날개벽 사이를 채우고 홀 쪽으로 조금 나옴' },
   { id: 'd_air_panel_20261106', slot: 'D', apply: applyAirPanel, msg: 'D안: 아래 벽을 エアサーモパネル로 띠까지 덮었습니다(방법 ③)' },
   { id: 'e_sconce_clean_20261126', slot: 'E', apply: applySconceClean, msg: 'E안: 벽 조명을 내장형으로 — 노출 전선관을 없앴습니다' },
@@ -129,7 +129,8 @@ const PATCHES = [{ id: 'd_upper_mirrors_20261028', slot: 'D', apply: applyUpperM
   // 12/20 사용자 확정: 레지 상판 = 바닥과 같은 나무
   { id: 'f_register_top_wood_20261220', slot: 'F', apply: applyRegisterWoodTop, msg: 'F안: 레지 상판을 바닥과 같은 나무 무늬로 바꿨습니다' },
   // 12/20 사용자 확정: 초록 벽지 = FE78236
-  { id: 'f_green_fe78236_20261220', slot: 'F', apply: applyGreenDecided, msg: 'F안: 초록 벽지를 FE78236 으로 확정했습니다' } ];
+  { id: 'f_green_fe78236_20261220', slot: 'F', apply: applyGreenDecided, msg: 'F안: 초록 벽지를 FE78236 으로 확정했습니다' },
+  { id: 'f_trim_color_20261220', slot: 'F', apply: applyTrimColor, msg: 'F안: 커튼 박스 · 벽 위 격자 색을 17-30F 로 (자재 탭에서 15-30B · 15-30D 로 바꿀 수 있습니다)' } ];
 
 const $ = (s) => document.querySelector(s);
 const errors = []; window.__viewerErrors = errors; window.__viewerReady = false;
@@ -310,7 +311,12 @@ function setupEditorUI() {
           b.addEventListener('click', () => { if (getMaterial(store.design, row.id) === o.v) return; store.putSlot(store.active, setMaterial(store.design, row.id, o.v)); editor.renderChips(); renderMaterials(); }); box.appendChild(b); }
         matRows.appendChild(box); } };
     if (matPanel) { $('#matToggle').addEventListener('click', () => { matPanel.classList.toggle('hidden'); if (!matPanel.classList.contains('hidden')) $('#panel').classList.add('hidden'); renderMaterials(); });
-      $('#panelToggle').addEventListener('click', () => matPanel.classList.add('hidden')); store.onChange(() => renderMaterials()); renderMaterials(); } }
+      $('#panelToggle').addEventListener('click', () => matPanel.classList.add('hidden')); store.onChange(() => renderMaterials()); renderMaterials();
+      // 화면 밝기 보정(이 기기만 · 디자인에는 저장하지 않음): 손에 든 견본과 화면 색을 맞춰 볼 때
+      { const KEY = 'kobe3d_bright'; const BASE = viewer.renderer.toneMappingExposure; let pct = 100; try { const v = +localStorage.getItem(KEY); if (v >= 60 && v <= 115) pct = v; } catch {}
+        const wrap = document.createElement('div'); wrap.className = 'matbright'; wrap.innerHTML = `<div class="matlabel">${tr('화면 밝기 보정 (이 기기만)')} <b id="brightVal"></b></div><input id="brightRange" type="range" min="60" max="115" step="5"><div class="hint">${tr('실제 견본을 화면 옆에 대고 비슷해질 때까지 낮추세요. 다른 사람 화면에는 영향이 없습니다.')}</div>`; matPanel.appendChild(wrap);
+        const rng = wrap.querySelector('#brightRange'), val = wrap.querySelector('#brightVal'); const apply = () => { viewer.renderer.toneMappingExposure = BASE * pct / 100; rng.value = pct; val.textContent = pct + '%'; }; apply();
+        rng.addEventListener('input', () => { pct = +rng.value; apply(); try { localStorage.setItem(KEY, String(pct)); } catch {} }); } } }
   // 공유 링크
   $('#shareLink').addEventListener('click', async () => {
     try { const code = await encodeDesign(store.design); const url = `${location.origin}${location.pathname}#d=${code}`; $('#shareUrl').value = url;
@@ -347,7 +353,7 @@ function setupEditorUI() {
   for (const c of meta.closures || []) { const l = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'close_' + c.id; l.append(cb, ' ' + (c.label || c.id)); cbox.appendChild(l); closeCbs.push([c, cb]);
     cb.addEventListener('change', () => { store.setClosure(c.id, cb.checked); store.commit('closure'); toast(cb.checked ? `${c.label || c.id} — 벽을 세웠습니다 (벽을 눌러 칠·띠 설정)` : `${c.label || c.id} — 벽을 없앴습니다`); }); }
   // 신설 벽 위 격자(欄間) 살 방향 — 세로(기본) / 가로
-  { const l = document.createElement('label'); l.innerHTML = `${tr('신설 벽 위 격자 살')} <select id="slatStyle"><option value="v">${tr('세로 살 (기본)')}</option><option value="h">${tr('가로 살 3단')}</option></select>`; cbox.appendChild(l);
+  { const l = document.createElement('label'); l.innerHTML = `${tr('신설 벽 위 격자 살')} <select id="slatStyle"><option value="v">${tr('세로 살 (기본)')}</option><option value="h">${tr('가로 살 2단')}</option></select>`; cbox.appendChild(l);
     const sel = l.querySelector('select'); sel.addEventListener('change', () => { store.design.slatStyle = sel.value; store.commit('closure'); toast(sel.value === 'h' ? '격자를 가로 살로 바꿨습니다' : '격자를 세로 살로 바꿨습니다'); }); store.onChange(() => { sel.value = store.design.slatStyle || 'v'; }); sel.value = store.design.slatStyle || 'v'; }
   const syncClose = () => { for (const [c, cb] of closeCbs) cb.checked = !!store.design.closures?.[c.id]; }; syncClose(); store.onChange(syncClose);
   $('#exportDesign').addEventListener('click', async () => { const j = store.exportJSON(); $('#designJson').value = j; try { await navigator.clipboard.writeText(j); toast('디자인 JSON 복사됨 (아래 칸에도 표시)'); } catch { toast('아래 칸의 JSON 을 복사하세요'); } });

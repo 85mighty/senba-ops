@@ -274,6 +274,7 @@ export const MATERIAL_ROWS = [
   { id: 'green', label: '초록 벽지 (홀 전체 · 아치 위)', opts: [{ v: REAL.green2, name: 'FE78236 (확정)' }, { v: REAL.green, name: 'FE78306 (더 밝음)' }, { v: '#aec2b6', name: 'FE78302 (가장 밝음)' }, { v: SAGE, name: '예전 색' }] },
   { id: 'sign', label: '간판 뒤 벽지', opts: [{ v: REAL.sign, name: 'FE78746 (빨강 + 금)' }, { v: REAL.sign2, name: 'FE78750 (와인 다마스크)' }, { v: 'tex:wall_damask_red', name: '예전 다마스크' }] },
   { id: 'mold', label: '하단 몰드 (허리 판넬) 색', opts: [{ v: REAL.mold, name: '19-70L' }, { v: HONEY, name: '예전 꿀색' }] },
+  { id: 'trim', label: '커튼 박스 · 벽 위 격자 색', opts: [{ v: '#5c422f', name: '17-30F' }, { v: '#584338', name: '15-30D' }, { v: '#514540', name: '15-30B' }, { v: '', name: '예전 색 (회색 · 짙은 밤색)', sw: '#aeb0b2' }] },
   { id: 'carpet', label: '카펫 (입구 ~ 레지 앞 ~ 간판 앞)', opts: [{ v: '#6e1620', name: '와인 레드' }, { v: '#9a2030', name: '밝은 레드' }, { v: '', name: '없음 (마루)' }] },
   { id: 'regTop', label: '레지 상판', opts: [{ v: 'floor', name: '바닥과 같은 나무', sw: 'tex:floor_wood_real' }, { v: '', name: '밝은 나무', sw: '#b08d68' }] },
   { id: 'wWall', label: '화장실 앞: 거울 벽 벽지', opts: [{ v: REAL.mirror, name: 'FE78759' }, { v: '', name: '예전 리프 타일' }] },
@@ -284,12 +285,13 @@ export const MATERIAL_ROWS = [
 const WKEY = { wWall: 'wall', wUpper: 'upper', wLower: 'lower' };
 export function getMaterial(d, id) { const w = d?.washroom || {};
   if (id === 'green') return d?.surfaces?.wall_x_1?.paint || ''; if (id === 'sign') return d?.surfaces?.wall_rec_back_in?.paint || ''; if (id === 'mold') return d?.global?.lower?.paint || '';
-  if (id === 'carpet') return d?.carpet?.color || ''; if (id === 'regTop') return (d?.props || []).find((p) => p.type === 'register' && p.v === 2)?.top || '';
+  if (id === 'trim') return d?.trim || ''; if (id === 'carpet') return d?.carpet?.color || ''; if (id === 'regTop') return (d?.props || []).find((p) => p.type === 'register' && p.v === 2)?.top || '';
   if (WKEY[id]) return w[WKEY[id]] || ''; if (id === 'wFrames') return !!(w.lower && w.frames); return ''; }
 export function setMaterial(base, id, v) { const d = JSON.parse(JSON.stringify(base || {})); const vals = (rid) => new Set(MATERIAL_ROWS.find((r) => r.id === rid).opts.map((o) => o.v));
   if (id === 'green') { const g = vals('green'); for (const s of Object.values(d.surfaces || {})) if (s && g.has(s.paint)) s.paint = v; }   // 초록 벽지 면 전부(아치 위 벽은 wall_x_1 을 따른다)
   else if (id === 'sign') { const sg = d.surfaces?.wall_rec_back_in; if (sg) sg.paint = v; }
   else if (id === 'mold') { const m = vals('mold'), lo = d.global?.lower; if (lo) lo.paint = v; const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2); if (r && m.has(r.frontColor)) r.frontColor = v; }
+  else if (id === 'trim') { if (v) d.trim = v; else delete d.trim; }
   else if (id === 'carpet') { if (v) d.carpet = { color: v }; else { delete d.carpet; d.floorOff = { ...(d.floorOff || {}), reception: true }; } }   // 없음 = 마루 그대로(예전 카펫도 걷은 상태)
   else if (id === 'regTop') { const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2); if (r) { if (v) r.top = v; else delete r.top; } }
   else if (WKEY[id]) { const w = { ...(d.washroom || {}) }; if (v) { if (id === 'wLower' && !w.lower) w.frames = true; w[WKEY[id]] = v; } else delete w[WKEY[id]]; if (!w.lower) delete w.frames; if (w.wall || w.upper || w.lower) d.washroom = w; else delete d.washroom; }
@@ -301,6 +303,8 @@ export function applyCarpet(base) { const d = JSON.parse(JSON.stringify(base || 
 export function applyRegisterWoodTop(base) { const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2); if (r) r.top = 'floor'; d.editedAt = Date.now(); return d; }
 // 12/20 사용자 확정: 초록 벽지 = Sangetsu FE78236(#64715c) — 초록 벽지 면 전부
 export function applyGreenDecided(base) { return setMaterial(base, 'green', REAL.green2); }
+// 12/20 사용자: 커튼 레일 커버(커튼박스) · 벽 위 격자를 日塗工 15-30B / 15-30D / 17-30F 중 하나로 — 기본 17-30F
+export function applyTrimColor(base) { return setMaterial(base, 'trim', '#5c422f'); }
 export function applyRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, true); d.editedAt = Date.now(); return d; }
 export function toggleRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, !d.washroom); d.editedAt = Date.now(); return d; }
 export function applyFlatWainscot(base) { const d = JSON.parse(JSON.stringify(base || {})); d.global = { ...(d.global || {}), lower: { paint: HONEY, style: 'wainscot', noFrame: (d.global?.lower?.noFrame) || [] } }; d.editedAt = Date.now(); return d; }
@@ -323,7 +327,7 @@ export function applyHerringboneFloor(base) {
   d.surfaces.floor = { ...(d.surfaces.floor || {}), paint: 'tex:herringbone', texture: true }; d.editedAt = Date.now(); return d;
 }
 
-// 11/18: 신설 벽 위 격자를 가로 살 3단으로(E안 결정)
+// 11/18: 신설 벽 위 격자를 가로 살로(E안 결정) — 12/20: 가로 살 3단 → 2단
 export function applySlatsH(base) { const d = JSON.parse(JSON.stringify(base || {})); d.slatStyle = 'h'; d.editedAt = Date.now(); return d; }
 
 // 11/11: 작은 러그 → 큰 러그(1.8 × 1.2). 날개벽 사이(x −1.66~0.264)를 채우고, 사이드보드 앞(z 1.50)에서 홀 쪽 z 0.30 까지
