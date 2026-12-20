@@ -11,7 +11,7 @@ import { TOUR_E, tourAt, playTour, tourDuration } from './tour.js';
 import { LANG, ONLY_SLOT, tr, installDomTranslator } from './i18n.js';
 installDomTranslator();   // 일본어 화면(ja.html)에서만 동작
 import presetCPhone from './presets/c_phone_20261027.json';
-import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox, applyN2SconceCenter, applyN2TeamLamp, applySpeakerEntrance, toggleRegisterRack, toggleRegisterFront, applyRegisterFront, applyRegisterSit, toggleRegisterSit, applyRegisterPerson, toggleRegisterPerson, removeRegisterPerson, removeRegisterFront, applyRealMaterials, toggleRealMaterials, applyWashroomFrames, MATERIAL_ROWS, getMaterial, setMaterial, toggleRegisterFlat, applyRegisterFlat } from './presets/ikea_corner.js';
+import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox, applyN2SconceCenter, applyN2TeamLamp, applySpeakerEntrance, toggleRegisterRack, toggleRegisterFront, applyRegisterFront, applyRegisterSit, toggleRegisterSit, applyRegisterPerson, toggleRegisterPerson, removeRegisterPerson, removeRegisterFront, applyRealMaterials, toggleRealMaterials, applyWashroomFrames, applyCarpet, MATERIAL_ROWS, getMaterial, setMaterial, toggleRegisterFlat, applyRegisterFlat } from './presets/ikea_corner.js';
 
 // 저장소에 보관된 디자인 — 어느 기기에서든 불러올 수 있다. seedSlot: 그 안이 비어 있으면 처음 열 때 자동으로 채움
 const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10/27)', seedSlot: 'C', design: presetCPhone },
@@ -123,7 +123,9 @@ const PATCHES = [{ id: 'd_upper_mirrors_20261028', slot: 'D', apply: applyUpperM
   // 12/19 사용자: 고른 자재 품번을 3D 에 — 초록 벽지 FE78306 · 간판 벽 FE78746 · 화장실 앞 거울 벽 FE78759 · 허리 판넬 19-70L · 화장실 앞 아래 22-50D / 위 LV-2153
   { id: 'f_real_materials_20261219', slot: 'F', apply: applyRealMaterials, msg: 'F안: 고른 실제 자재(벽지 FE78306 · FE78746 · FE78759 · LV-2153, 도장 19-70L · 22-50D)의 색으로 바꿨습니다' },
   // 12/19 사용자: 화장실 앞 아래쪽(22-50D)에도 홀처럼 액자 몰딩
-  { id: 'f_washroom_frames_20261219', slot: 'F', apply: applyWashroomFrames, msg: 'F안: 화장실 앞 벽 아래쪽에도 홀과 같은 액자 몰딩을 넣었습니다' } ];
+  { id: 'f_washroom_frames_20261219', slot: 'F', apply: applyWashroomFrames, msg: 'F안: 화장실 앞 벽 아래쪽에도 홀과 같은 액자 몰딩을 넣었습니다' },
+  // 12/20 사용자: 입구 ~ 레지 앞 ~ 간판 앞까지 붉은 카펫
+  { id: 'f_carpet_20261220', slot: 'F', apply: applyCarpet, msg: 'F안: 입구에서 레지 앞을 지나 간판 앞까지 붉은 카펫을 깔았습니다' } ];
 
 const $ = (s) => document.querySelector(s);
 const errors = []; window.__viewerErrors = errors; window.__viewerReady = false;
@@ -300,7 +302,7 @@ function setupEditorUI() {
       for (const row of MATERIAL_ROWS) { const cur = getMaterial(store.design, row.id); const h = document.createElement('div'); h.className = 'matlabel'; h.textContent = tr(row.label); matRows.appendChild(h);
         const box = document.createElement('div'); box.className = 'matopts';
         for (const o of row.opts) { const b = document.createElement('button'); b.className = 'matopt' + (cur === o.v ? ' on' : ''); b.dataset.mat = row.id;
-          if (typeof o.v === 'string') { const sw = document.createElement('i'); sw.style.background = swatch(o.v); b.appendChild(sw); } b.appendChild(document.createTextNode(tr(o.name)));
+          if (typeof o.v === 'string') { const sw = document.createElement('i'); sw.style.background = swatch(o.sw ?? o.v); b.appendChild(sw); } b.appendChild(document.createTextNode(tr(o.name)));
           b.addEventListener('click', () => { if (getMaterial(store.design, row.id) === o.v) return; store.putSlot(store.active, setMaterial(store.design, row.id, o.v)); editor.renderChips(); renderMaterials(); }); box.appendChild(b); }
         matRows.appendChild(box); } };
     if (matPanel) { $('#matToggle').addEventListener('click', () => { matPanel.classList.toggle('hidden'); if (!matPanel.classList.contains('hidden')) $('#panel').classList.add('hidden'); renderMaterials(); });
