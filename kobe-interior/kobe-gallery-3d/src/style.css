@@ -67,3 +67,14 @@ button.danger { border-color:#7a2e2e; color:#ff9d9d; }
 .syncpill { font-size:12px; padding:5px 8px; border-radius:999px; border:1px solid #3a3e47; color:var(--mute); white-space:nowrap; }
 .syncpill.ok { color:#9be28a; border-color:#3f6b3a; } .syncpill.pending, .syncpill.pushing { color:var(--acc); } .syncpill.offline, .syncpill.auth { color:#ff9d9d; border-color:#7a2e2e; }
 #syncToken, #syncUrl { width:100%; background:#15161a; color:var(--fg); border:1px solid #333; border-radius:6px; padding:6px; margin:4px 0; }
+
+/* 자재 색 탭(12/20): 화면 아래 작은 창 — 3D 를 보면서 고른다 */
+#matPanel { position:fixed; right:8px; bottom:max(8px, env(safe-area-inset-bottom, 0px)); width:min(400px, calc(100vw - 16px)); max-height:44vh; overflow:auto; background:var(--panel); border:1px solid #333; border-radius:12px; padding:8px 12px 10px; z-index:7; backdrop-filter: blur(6px); }
+#matPanel.hidden { display:none; }
+#matPanel h3 { margin:2px 0 2px; font-size:13px; }
+#matPanel .matlabel { margin:8px 0 4px; font-size:12px; color:var(--mute); }
+#matPanel .matopts { display:flex; flex-wrap:wrap; gap:6px; }
+#matPanel .matopt { display:flex; align-items:center; gap:6px; padding:5px 9px; font-size:12px; border-radius:8px; }
+#matPanel .matopt i { width:18px; height:18px; border-radius:4px; border:1px solid #0006; flex:none; }
+#matPanel .matopt.on { background:var(--acc); color:#1a1a1a; border-color:var(--acc); }
+#matToggle { white-space:nowrap; }
