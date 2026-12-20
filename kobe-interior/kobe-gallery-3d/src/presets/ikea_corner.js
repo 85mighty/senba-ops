@@ -271,13 +271,13 @@ export function toggleGreenWallpaper(base) { const d = JSON.parse(JSON.stringify
 export function toggleSignWallpaper(base) { const d = JSON.parse(JSON.stringify(base || {})); const sg = d.surfaces?.wall_rec_back_in; if (sg) { if (sg.paint === REAL.sign) sg.paint = REAL.sign2; else if (sg.paint === REAL.sign2) sg.paint = REAL.sign; } d.editedAt = Date.now(); return d; }
 // 12/20 사용자: 이번에 고른 자재(벽지 · 몰드 색)만 모은 '자재 색' 탭 — 고르면 바로 3D 에 반영. 줄마다 선택지(v = 디자인에 들어가는 값)
 export const MATERIAL_ROWS = [
-  { id: 'green', label: '초록 벽지 (홀 전체 · 아치 위)', opts: [{ v: REAL.green, name: 'FE78306' }, { v: REAL.green2, name: 'FE78236 (더 진함)' }, { v: '#aec2b6', name: 'FE78302 (더 밝음)' }, { v: SAGE, name: '예전 색' }] },
+  { id: 'green', label: '초록 벽지 (홀 전체 · 아치 위)', opts: [{ v: REAL.green2, name: 'FE78236 (확정)' }, { v: REAL.green, name: 'FE78306 (더 밝음)' }, { v: '#aec2b6', name: 'FE78302 (가장 밝음)' }, { v: SAGE, name: '예전 색' }] },
   { id: 'sign', label: '간판 뒤 벽지', opts: [{ v: REAL.sign, name: 'FE78746 (빨강 + 금)' }, { v: REAL.sign2, name: 'FE78750 (와인 다마스크)' }, { v: 'tex:wall_damask_red', name: '예전 다마스크' }] },
   { id: 'mold', label: '하단 몰드 (허리 판넬) 색', opts: [{ v: REAL.mold, name: '19-70L' }, { v: HONEY, name: '예전 꿀색' }] },
   { id: 'carpet', label: '카펫 (입구 ~ 레지 앞 ~ 간판 앞)', opts: [{ v: '#6e1620', name: '와인 레드' }, { v: '#9a2030', name: '밝은 레드' }, { v: '', name: '없음 (마루)' }] },
   { id: 'regTop', label: '레지 상판', opts: [{ v: 'floor', name: '바닥과 같은 나무', sw: 'tex:floor_wood_real' }, { v: '', name: '밝은 나무', sw: '#b08d68' }] },
   { id: 'wWall', label: '화장실 앞: 거울 벽 벽지', opts: [{ v: REAL.mirror, name: 'FE78759' }, { v: '', name: '예전 리프 타일' }] },
-  { id: 'wUpper', label: '화장실 앞: 벽 위쪽 벽지', opts: [{ v: REAL.wUpper, name: 'LV-2153' }, { v: '', name: '예전 크림' }] },
+  { id: 'wUpper', label: '화장실 앞: 벽 위쪽 벽지', opts: [{ v: REAL.wUpper, name: 'LV-2153' }, { v: '#eae8d2', name: 'LV-2155' }, { v: '#c9b597', name: 'LV-2156' }, { v: '', name: '예전 크림' }] },
   { id: 'wLower', label: '화장실 앞: 하단 몰드 색', opts: [{ v: REAL.wLower, name: '22-50D' }, { v: REAL.mold, name: '19-70L (홀과 같은 색)' }, { v: '', name: '없음 (예전)' }] },
   { id: 'wFrames', label: '화장실 앞: 하단 모양', opts: [{ v: true, name: '액자 몰딩' }, { v: false, name: '무지 면' }] },
 ];
@@ -299,6 +299,8 @@ export function setMaterial(base, id, v) { const d = JSON.parse(JSON.stringify(b
 export function applyCarpet(base) { const d = JSON.parse(JSON.stringify(base || {})); d.carpet = { color: '#6e1620' }; d.editedAt = Date.now(); return d; }
 // 12/20 사용자 확정: 레지 상판을 바닥과 같은 나무 무늬로(업자: 가능)
 export function applyRegisterWoodTop(base) { const d = JSON.parse(JSON.stringify(base || {})); const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2); if (r) r.top = 'floor'; d.editedAt = Date.now(); return d; }
+// 12/20 사용자 확정: 초록 벽지 = Sangetsu FE78236(#64715c) — 초록 벽지 면 전부
+export function applyGreenDecided(base) { return setMaterial(base, 'green', REAL.green2); }
 export function applyRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, true); d.editedAt = Date.now(); return d; }
 export function toggleRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, !d.washroom); d.editedAt = Date.now(); return d; }
 export function applyFlatWainscot(base) { const d = JSON.parse(JSON.stringify(base || {})); d.global = { ...(d.global || {}), lower: { paint: HONEY, style: 'wainscot', noFrame: (d.global?.lower?.noFrame) || [] } }; d.editedAt = Date.now(); return d; }
