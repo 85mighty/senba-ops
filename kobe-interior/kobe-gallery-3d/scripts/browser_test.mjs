@@ -406,10 +406,11 @@ try {
       if (s1.surfaces.wall_rec_back_in.paint !== 'tex:wall_fe78750' || REAL.sign2 !== 'tex:wall_fe78750' || s1.surfaces.a.paint !== REAL.green || key(s2) !== key(a1) || key(s3) !== key(t1) || key(s0) !== key(b0)) throw new Error('간판 벽지 선택지 단추 이상'); }
     { // 자재 색 탭(12/20): 줄마다 고른 값이 디자인에 들어가고(get = set), 다른 줄은 그대로. 화장실 앞 값을 다 비우면 washroom 이 없어진다
       const m0 = { ...a1, surfaces: { ...a1.surfaces, wall_x_1: { paint: REAL.green } }, props: [{ type: 'register', v: 2 }] }; const all = (d) => JSON.stringify(MATERIAL_ROWS.map((r) => getMaterial(d, r.id)));
-      if (all(m0) !== JSON.stringify([REAL.green, REAL.sign, REAL.mold, '' /* trim */, '', '', REAL.mirror, REAL.wUpper, REAL.wLower, true])) throw new Error('자재 색 탭: 처음 값 이상 ' + all(m0));
+      if (all(m0) !== JSON.stringify([REAL.green, REAL.sign, REAL.mold, '' /* trim */, '', '', '' /* regFront */, REAL.mirror, REAL.wUpper, REAL.wLower, true])) throw new Error('자재 색 탭: 처음 값 이상 ' + all(m0));
       for (const r of MATERIAL_ROWS) for (const o of r.opts) { const d1 = setMaterial(m0, r.id, o.v); if (getMaterial(d1, r.id) !== o.v && !(r.id === 'wFrames')) throw new Error(`자재 색 탭: ${r.id} = ${o.v} 가 안 들어감`);
         for (const q of MATERIAL_ROWS) if (q.id !== r.id && !(r.id === 'wLower' && q.id === 'wFrames') && getMaterial(d1, q.id) !== getMaterial(m0, q.id)) throw new Error(`자재 색 탭: ${r.id} 를 바꿨는데 ${q.id} 도 바뀜`); }
       { const c1 = setMaterial(m0, 'carpet', '#6e1620'), c0 = setMaterial(c1, 'carpet', ''), t1 = setMaterial(m0, 'regTop', 'floor'), t0 = setMaterial(t1, 'regTop', '');   // 카펫 · 레지 상판
+        { const w1 = setMaterial(m0, 'regFront', 'lv2269'), w0 = setMaterial(w1, 'regFront', ''); if (w1.props[0].frontWp !== 'lv2269' || 'frontWp' in w0.props[0]) throw new Error('자재 색 탭: 레지 앞면 벽지 값 이상'); }
         { const r1 = setMaterial(m0, 'trim', '#584338'), r0 = setMaterial(r1, 'trim', ''); if (r1.trim !== '#584338' || 'trim' in r0) throw new Error('자재 색 탭: 커튼박스 · 격자 색 값 이상'); }
         if (c1.carpet?.color !== '#6e1620' || c0.carpet || !c0.floorOff?.reception || t1.props[0].top !== 'floor' || 'top' in t0.props[0]) throw new Error('자재 색 탭: 카펫 · 레지 상판 값 이상'); }
       const g = setMaterial(m0, 'green', REAL.green2); if (g.surfaces.a.paint !== REAL.green2 || g.surfaces.b.paint !== '#ffffff' || g.surfaces.wall_rec_back_in.paint !== REAL.sign) throw new Error('자재 색 탭: 초록 벽지가 전부 바뀌지 않음');
@@ -467,6 +468,12 @@ try {
       const bright = (v) => pf.evaluate((v) => { const r = document.querySelector('#brightRange'); if (v) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); } return { v: +r.value, exp: +window.__viewer.renderer.toneMappingExposure.toFixed(4), ls: localStorage.getItem('kobe3d_bright'), txt: document.querySelector('#brightVal').textContent }; }, v);
       const b0 = await bright(), b1 = await bright(80), b2 = await bright(100); await pf.evaluate(() => { localStorage.removeItem('kobe3d_bright'); document.querySelector('#matToggle').click(); });
       if (b0.v !== 100 || b0.exp !== 0.85 || b1.exp !== 0.68 || b1.ls !== '80' || b1.txt !== '80%' || b2.exp !== 0.85) throw new Error('화면 밝기 보정 이상 ' + JSON.stringify({ b0, b1, b2 }));
+      // 12/20: 레지 앞면 벽지 LV-2269(기본) ↔ 예전(짙은 초록 · 세로 홈)
+      { const front = () => pf.evaluate(() => { let m = null, n = 0; window.__viewer.scene.traverse((o) => { if (o.name === 'register_front') m = o; }); m.parent.traverse((o) => { if (o.isMesh && Math.abs(o.geometry.parameters?.width - 0.006) < 1e-6) n++; });
+          const r = window.__store.design.props.find((p) => p.type === 'register' && p.v === 2); return { map: !!m.material.map, grooves: n, wp: r.frontWp || '', patched: (window.__store.design.patches || []).includes('f_register_front_lv2269_20261220') }; });
+        await pf.evaluate(() => document.querySelector('#matToggle').click()); const f0 = await front(); await click('세로 홈'); await pf.waitForTimeout(400); const f1 = await front(); await click('LV-2269'); await pf.waitForTimeout(400); const f2 = await front(); await pf.evaluate(() => document.querySelector('#matToggle').click());
+        if (!f0.map || f0.grooves || f0.wp !== 'lv2269' || !f0.patched || f1.map || f1.grooves !== 11 || f1.wp || JSON.stringify(f2) !== JSON.stringify(f0)) throw new Error('레지 앞면 벽지 이상 ' + JSON.stringify({ f0, f1, f2 }));
+        console.log('레지 앞면 벽지 LV-2269 OK', JSON.stringify(f0)); }
       console.log('커튼박스 · 격자 색 + 가로 살 2단 + 밝기 보정 OK', JSON.stringify({ trim: t0.trim, kids: t0.kids, val: t0.val[0], b1 })); }
     console.log('실제 자재(벽지 · 도장 색) OK', JSON.stringify({ sign: rm.sign, green: rm.green, ws: rm.ws, wash: rm.on })); }
   if (r.active !== 'F' || r.lower?.style !== 'wainscot' || r.sage !== '#64715c' /* 12/20 확정: FE78236 */ || r.damask !== 'tex:wall_fe78746' /* 12/19: FE78746 */ || !r.hasE || r.ws < 200) throw new Error('F안 이상 ' + JSON.stringify(r));

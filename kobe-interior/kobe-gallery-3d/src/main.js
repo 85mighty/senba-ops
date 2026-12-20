@@ -5,13 +5,14 @@ import { Viewer } from './viewer.js';
 import { InteriorA, LAYERS } from './interior.js';
 import { DesignStore, PROP_TYPES, SLOTS, REAL_COLORS } from './design.js';
 import { Editor } from './editor.js';
+import { REGISTER_FRONT_WP } from './props.js';
 import { encodeDesign, decodeDesign, shareCodeFromHash } from './share.js';
 import { Sync, DEFAULT_SYNC_URL } from './sync.js';
 import { TOUR_E, tourAt, playTour, tourDuration } from './tour.js';
 import { LANG, ONLY_SLOT, tr, installDomTranslator } from './i18n.js';
 installDomTranslator();   // 일본어 화면(ja.html)에서만 동작
 import presetCPhone from './presets/c_phone_20261027.json';
-import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox, applyN2SconceCenter, applyN2TeamLamp, applySpeakerEntrance, toggleRegisterRack, toggleRegisterFront, applyRegisterFront, applyRegisterSit, toggleRegisterSit, applyRegisterPerson, toggleRegisterPerson, removeRegisterPerson, removeRegisterFront, applyRealMaterials, toggleRealMaterials, applyWashroomFrames, applyCarpet, applyRegisterWoodTop, applyGreenDecided, applyTrimColor, MATERIAL_ROWS, getMaterial, setMaterial, toggleRegisterFlat, applyRegisterFlat } from './presets/ikea_corner.js';
+import { applyIkeaCorner, applyUpperMirrors, applyWindowCurtains, applyRealFloor, applyDullGreen, applyAirPanel, applyRegister, REGISTER_PLANS, applyPhotoEast, applyReception, applyCoupleLayout, applyRegisterGap, applyRegisterLeft, applyPhotoSpot2, applyWallPull, applyElegantChairs, applyLightsRug, applyWings, applyArchDemolish, applyHallArch, applyWashroomPhoto, applyBigRug, applyMeasured1110, applySpots, applyArchWiden, applySlatsH, applyHerringboneFloor, applySconces, applyDamaskWall, applyPlainCrimson, applyFPlan, applyFlatWainscot, applySpeakers, applyNoFrameWindow, applySconceCable, applySconcesMore, applySconceClean, applyCrown, applyHaloSign, HALO_SIGN, applyHaloSignSnap, applyHaloSignPanel, applyNoRecMirror, applyHaloSignBox, applyHaloSignPower, applyRegisterV2, applyPhotoBackWainscot, applyHaloSignRail, applyPhotoCageSconces, applyBrassConeSconces, applyQuoteOnly, restoreFurniture, applyHaloSignWireOff, applyWindowFrames, applyNoCarpet, applyRegisterLine, applyWashroomRoundMirror, applyConduitBox, applyN2SconceCenter, applyN2TeamLamp, applySpeakerEntrance, toggleRegisterRack, toggleRegisterFront, applyRegisterFront, applyRegisterSit, toggleRegisterSit, applyRegisterPerson, toggleRegisterPerson, removeRegisterPerson, removeRegisterFront, applyRealMaterials, toggleRealMaterials, applyWashroomFrames, applyCarpet, applyRegisterWoodTop, applyGreenDecided, applyTrimColor, applyRegisterFrontWp, MATERIAL_ROWS, getMaterial, setMaterial, toggleRegisterFlat, applyRegisterFlat } from './presets/ikea_corner.js';
 
 // 저장소에 보관된 디자인 — 어느 기기에서든 불러올 수 있다. seedSlot: 그 안이 비어 있으면 처음 열 때 자동으로 채움
 const PRESETS = [{ id: 'c_phone_20261027', name: 'C안 (폰에서 만든 것, 10/27)', seedSlot: 'C', design: presetCPhone },
@@ -130,7 +131,8 @@ const PATCHES = [{ id: 'd_upper_mirrors_20261028', slot: 'D', apply: applyUpperM
   { id: 'f_register_top_wood_20261220', slot: 'F', apply: applyRegisterWoodTop, msg: 'F안: 레지 상판을 바닥과 같은 나무 무늬로 바꿨습니다' },
   // 12/20 사용자 확정: 초록 벽지 = FE78236
   { id: 'f_green_fe78236_20261220', slot: 'F', apply: applyGreenDecided, msg: 'F안: 초록 벽지를 FE78236 으로 확정했습니다' },
-  { id: 'f_trim_color_20261220', slot: 'F', apply: applyTrimColor, msg: 'F안: 커튼 박스 · 벽 위 격자 색을 17-30F 로 (자재 탭에서 15-30B · 15-30D 로 바꿀 수 있습니다)' } ];
+  { id: 'f_trim_color_20261220', slot: 'F', apply: applyTrimColor, msg: 'F안: 커튼 박스 · 벽 위 격자 색을 17-30F 로 (자재 탭에서 15-30B · 15-30D 로 바꿀 수 있습니다)' },
+  { id: 'f_register_front_lv2269_20261220', slot: 'F', apply: applyRegisterFrontWp, msg: 'F안: 레지 앞면에 벽지 LV-2269 (나무결) 를 넣었습니다' } ];
 
 const $ = (s) => document.querySelector(s);
 const errors = []; window.__viewerErrors = errors; window.__viewerReady = false;
@@ -153,7 +155,7 @@ window.__tourPresentation = (on) => { if (viewer.highlight) viewer.highlight.vis
 window.__startTour = () => { if (tourStop) { tourStop(); return; } document.body.classList.add('touring'); window.__tourPresentation(true);
   tourStop = playTour(viewer, { onLabel: (l) => { if (l) toast(`둘러보기 — ${l} (화면을 누르면 중지)`); }, onEnd: () => { tourStop = null; document.body.classList.remove('touring'); window.__tourPresentation(false); if (editor?.autoHide) editor.runAutoHide(); } }); };
 viewer.renderer.domElement.addEventListener('pointerdown', () => { if (tourStop) tourStop(); }, { capture: true });
-const store = new DesignStore(meta); window.__store = store; window.__realColors = REAL_COLORS;   // 진단용: 실제 자재 색 보정값
+const store = new DesignStore(meta); window.__store = store; window.__realColors = REAL_COLORS; window.__regFrontWp = REGISTER_FRONT_WP;   // 진단용: 실제 자재 색 보정값
 const interior = new InteriorA(viewer, store); window.__interior = interior;
 let editor = null; // 모델 로드 후 생성 (바닥 타일 판정에 복원 바닥 메쉬 필요)
 

@@ -277,6 +277,7 @@ export const MATERIAL_ROWS = [
   { id: 'trim', label: '커튼 박스 · 벽 위 격자 색', opts: [{ v: '#5c422f', name: '17-30F' }, { v: '#584338', name: '15-30D' }, { v: '#514540', name: '15-30B' }, { v: '', name: '예전 색 (회색 · 짙은 밤색)', sw: '#aeb0b2' }] },
   { id: 'carpet', label: '카펫 (입구 ~ 레지 앞 ~ 간판 앞)', opts: [{ v: '#6e1620', name: '와인 레드' }, { v: '#9a2030', name: '밝은 레드' }, { v: '', name: '없음 (마루)' }] },
   { id: 'regTop', label: '레지 상판', opts: [{ v: 'floor', name: '바닥과 같은 나무', sw: 'tex:floor_wood_real' }, { v: '', name: '밝은 나무', sw: '#b08d68' }] },
+  { id: 'regFront', label: '레지 앞면', opts: [{ v: 'lv2269', name: 'LV-2269 (나무결 벽지)', sw: 'tex:reg_lv2269' }, { v: '', name: '예전 (짙은 초록 · 세로 홈)', sw: '#39433a' }] },
   { id: 'wWall', label: '화장실 앞: 거울 벽 벽지', opts: [{ v: REAL.mirror, name: 'FE78759' }, { v: '', name: '예전 리프 타일' }] },
   { id: 'wUpper', label: '화장실 앞: 벽 위쪽 벽지', opts: [{ v: REAL.wUpper, name: 'LV-2153' }, { v: '#eae8d2', name: 'LV-2155' }, { v: '#c9b597', name: 'LV-2156' }, { v: '', name: '예전 크림' }] },
   { id: 'wLower', label: '화장실 앞: 하단 몰드 색', opts: [{ v: REAL.wLower, name: '22-50D' }, { v: REAL.mold, name: '19-70L (홀과 같은 색)' }, { v: '', name: '없음 (예전)' }] },
@@ -286,6 +287,7 @@ const WKEY = { wWall: 'wall', wUpper: 'upper', wLower: 'lower' };
 export function getMaterial(d, id) { const w = d?.washroom || {};
   if (id === 'green') return d?.surfaces?.wall_x_1?.paint || ''; if (id === 'sign') return d?.surfaces?.wall_rec_back_in?.paint || ''; if (id === 'mold') return d?.global?.lower?.paint || '';
   if (id === 'trim') return d?.trim || ''; if (id === 'carpet') return d?.carpet?.color || ''; if (id === 'regTop') return (d?.props || []).find((p) => p.type === 'register' && p.v === 2)?.top || '';
+  if (id === 'regFront') return (d?.props || []).find((p) => p.type === 'register' && p.v === 2)?.frontWp || '';
   if (WKEY[id]) return w[WKEY[id]] || ''; if (id === 'wFrames') return !!(w.lower && w.frames); return ''; }
 export function setMaterial(base, id, v) { const d = JSON.parse(JSON.stringify(base || {})); const vals = (rid) => new Set(MATERIAL_ROWS.find((r) => r.id === rid).opts.map((o) => o.v));
   if (id === 'green') { const g = vals('green'); for (const s of Object.values(d.surfaces || {})) if (s && g.has(s.paint)) s.paint = v; }   // 초록 벽지 면 전부(아치 위 벽은 wall_x_1 을 따른다)
@@ -294,6 +296,7 @@ export function setMaterial(base, id, v) { const d = JSON.parse(JSON.stringify(b
   else if (id === 'trim') { if (v) d.trim = v; else delete d.trim; }
   else if (id === 'carpet') { if (v) d.carpet = { color: v }; else { delete d.carpet; d.floorOff = { ...(d.floorOff || {}), reception: true }; } }   // 없음 = 마루 그대로(예전 카펫도 걷은 상태)
   else if (id === 'regTop') { const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2); if (r) { if (v) r.top = v; else delete r.top; } }
+  else if (id === 'regFront') { const r = (d.props || []).find((p) => p.type === 'register' && p.v === 2); if (r) { if (v) r.frontWp = v; else delete r.frontWp; } }
   else if (WKEY[id]) { const w = { ...(d.washroom || {}) }; if (v) { if (id === 'wLower' && !w.lower) w.frames = true; w[WKEY[id]] = v; } else delete w[WKEY[id]]; if (!w.lower) delete w.frames; if (w.wall || w.upper || w.lower) d.washroom = w; else delete d.washroom; }
   else if (id === 'wFrames') { if (d.washroom?.lower) { if (v) d.washroom.frames = true; else delete d.washroom.frames; } }
   d.editedAt = Date.now(); return d; }
@@ -305,6 +308,8 @@ export function applyRegisterWoodTop(base) { const d = JSON.parse(JSON.stringify
 export function applyGreenDecided(base) { return setMaterial(base, 'green', REAL.green2); }
 // 12/20 사용자: 커튼 레일 커버(커튼박스) · 벽 위 격자를 日塗工 15-30B / 15-30D / 17-30F 중 하나로 — 기본 17-30F
 export function applyTrimColor(base) { return setMaterial(base, 'trim', '#5c422f'); }
+// 12/20 사용자: 레지 앞면에 벽지 Lilycolor LV-2269(월넛 나무결)를 넣어 본다
+export function applyRegisterFrontWp(base) { return setMaterial(base, 'regFront', 'lv2269'); }
 export function applyRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, true); d.editedAt = Date.now(); return d; }
 export function toggleRealMaterials(base) { const d = JSON.parse(JSON.stringify(base || {})); setRealMaterials(d, !d.washroom); d.editedAt = Date.now(); return d; }
 export function applyFlatWainscot(base) { const d = JSON.parse(JSON.stringify(base || {})); d.global = { ...(d.global || {}), lower: { paint: HONEY, style: 'wainscot', noFrame: (d.global?.lower?.noFrame) || [] } }; d.editedAt = Date.now(); return d; }
