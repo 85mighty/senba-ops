@@ -173,7 +173,7 @@ export function buildProp(p) {
         if (wsFront) { const M = buildProp._wsM || (buildProp._wsM = {}), key = p.frontColor || '#a8672f';   // 벽 판넬과 같은 색 보정(editor.js WAINSCOT_GAIN)
           if (!M[key]) { const rc = REAL_COLORS[String(key).toLowerCase()]; const lit = rc?.ws ? new THREE.Color().setRGB(...rc.ws) : new THREE.Color(key).multiply(new THREE.Color(2.4, 2.6, 3.3)); M[key] = [new THREE.MeshStandardMaterial({ color: lit, roughness: 0.7 }), new THREE.MeshStandardMaterial({ color: lit.clone().multiplyScalar(1.22), roughness: 0.7 })]; }
           [ws, wsHi] = M[key]; }
-        // 12/20(p.frontWp): 손님 쪽 앞판 · 양 끝 판에 벽지를 바른다(평판 — 세로 홈 없음). REGISTER_FRONT_WP: 벽지 견본 그림 · 한 장 크기 · 화면 색 보정
+        // 12/20(p.frontWp): 손님 쪽 앞판 · 양 끝 판에 벽지를 바른다(12/21: 세로 홈은 그대로 살림). REGISTER_FRONT_WP: 벽지 견본 그림 · 한 장 크기 · 화면 색 보정
         const wpDef = !wsFront && p.frontWp ? REGISTER_FRONT_WP[p.frontWp] : null; let frontM = ws, sideM = ws;
         if (wpDef) { const C = buildProp._regWp || (buildProp._regWp = {}), key = `${p.frontWp}|${D}|${H}`;
           if (!C[key]) { const mk = (w, h) => { const t = new THREE.TextureLoader().load('../assets/textures/' + wpDef.file); t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(w / wpDef.size[0], h / wpDef.size[1]);
@@ -182,7 +182,7 @@ export function buildProp(p) {
         const SX = wsFront ? 0.002 : 0;   // 액자 몰딩 안: 앞판·걸레받이·캡을 남쪽으로 2 mm 더 — 통로 벽 판넬 끝(벽 끝에서 2 mm 뒤)과 틈 없이 맞닿게
         { const fp = box(W + SX, H - T, SP, frontM, -SX / 2, (H - T) / 2, D / 2 - SP / 2); fp.name = 'register_front'; g.add(fp); }                // 손님 쪽 앞판
         for (const sx of [-1, 1]) g.add(box(SP, H - T, D, sideM, sx * (W / 2 - SP / 2), (H - T) / 2, 0));
-        if (wpDef) { /* 벽지 앞면: 홈 없음 */ } else if (!wsFront) for (let k = -5; k <= 5; k++) g.add(box(0.006, H - 0.2, 0.004, std(0x2c3329), k * 0.135, 0.52, D / 2 + 0.001));
+        if (!wsFront) { const gm = std(wpDef ? 0x24170f : 0x2c3329); for (let k = -5; k <= 5; k++) g.add(box(0.006, H - 0.2, 0.004, gm, k * 0.135, 0.52, D / 2 + 0.001)); }   // 세로 홈 — 12/21: 벽지(LV-2269)를 발라도 홈은 그대로 살린다(사용자)
         else { const fg = new THREE.Group(); fg.name = 'register_front_wainscot'; g.add(fg); const zf = D / 2;
           const fb = (w, y0, y1, d, x, mat, z0 = zf, name) => { const m = box(w, y1 - y0, d, mat, x, (y0 + y1) / 2, z0 + d / 2); if (name) m.name = name; fg.add(m); return m; };
           // 12/17: 벽 판넬과 한 면 — 앞판 면이 벽 판넬 면과 같은 선(레지 몸통을 직원 쪽으로 FRONT_INSET 만큼 들임)이라 걸레받이·캡이 벽과 똑같은 두께로 끊김 없이 이어진다

@@ -472,7 +472,7 @@ try {
       { const front = () => pf.evaluate(() => { let m = null, n = 0; window.__viewer.scene.traverse((o) => { if (o.name === 'register_front') m = o; }); m.parent.traverse((o) => { if (o.isMesh && Math.abs(o.geometry.parameters?.width - 0.006) < 1e-6) n++; });
           const r = window.__store.design.props.find((p) => p.type === 'register' && p.v === 2); return { map: !!m.material.map, grooves: n, wp: r.frontWp || '', patched: (window.__store.design.patches || []).includes('f_register_front_lv2269_20261220') }; });
         await pf.evaluate(() => document.querySelector('#matToggle').click()); const f0 = await front(); await click('세로 홈'); await pf.waitForTimeout(400); const f1 = await front(); await click('LV-2269'); await pf.waitForTimeout(400); const f2 = await front(); await pf.evaluate(() => document.querySelector('#matToggle').click());
-        if (!f0.map || f0.grooves || f0.wp !== 'lv2269' || !f0.patched || f1.map || f1.grooves !== 11 || f1.wp || JSON.stringify(f2) !== JSON.stringify(f0)) throw new Error('레지 앞면 벽지 이상 ' + JSON.stringify({ f0, f1, f2 }));
+        if (!f0.map || f0.grooves !== 11 /* 12/21: 벽지를 발라도 세로 홈은 그대로 */ || f0.wp !== 'lv2269' || !f0.patched || f1.map || f1.grooves !== 11 || f1.wp || JSON.stringify(f2) !== JSON.stringify(f0)) throw new Error('레지 앞면 벽지 이상 ' + JSON.stringify({ f0, f1, f2 }));
         console.log('레지 앞면 벽지 LV-2269 OK', JSON.stringify(f0)); }
       console.log('커튼박스 · 격자 색 + 가로 살 2단 + 밝기 보정 OK', JSON.stringify({ trim: t0.trim, kids: t0.kids, val: t0.val[0], b1 })); }
     console.log('실제 자재(벽지 · 도장 색) OK', JSON.stringify({ sign: rm.sign, green: rm.green, ws: rm.ws, wash: rm.on })); }
